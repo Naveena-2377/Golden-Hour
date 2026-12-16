@@ -1,0 +1,210 @@
+{
+  "description": "Shared triage() vectors. 'expected' keys not present must be absent/undefined. Also run all 2^11 tile combinations: any non-empty set -> red.",
+  "cases": [
+    {
+      "name": "start",
+      "answers": {},
+      "expected": {
+        "next": "Q1",
+        "reasons": []
+      }
+    },
+    {
+      "name": "two_hurt",
+      "answers": {
+        "casualties": "two"
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "multiple"
+        ]
+      }
+    },
+    {
+      "name": "three_plus",
+      "answers": {
+        "casualties": "three_plus"
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "multiple"
+        ]
+      }
+    },
+    {
+      "name": "unsure_count",
+      "answers": {
+        "casualties": "unsure"
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "multiple"
+        ]
+      }
+    },
+    {
+      "name": "one_ask_awake",
+      "answers": {
+        "casualties": "one"
+      },
+      "expected": {
+        "next": "Q2",
+        "reasons": []
+      }
+    },
+    {
+      "name": "not_awake_ask_breathing",
+      "answers": {
+        "casualties": "one",
+        "awake": "no"
+      },
+      "expected": {
+        "next": "Q3",
+        "reasons": []
+      }
+    },
+    {
+      "name": "not_awake_breathing_yes",
+      "answers": {
+        "casualties": "one",
+        "awake": "no",
+        "breathing": "yes"
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "not_responsive"
+        ]
+      }
+    },
+    {
+      "name": "not_awake_not_breathing",
+      "answers": {
+        "casualties": "one",
+        "awake": "no",
+        "breathing": "no"
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "not_responsive",
+          "breathing"
+        ]
+      }
+    },
+    {
+      "name": "awake_unsure_breathing_unsure",
+      "answers": {
+        "casualties": "one",
+        "awake": "unsure",
+        "breathing": "unsure"
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "not_responsive",
+          "breathing"
+        ]
+      }
+    },
+    {
+      "name": "awake_ask_signs",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes"
+      },
+      "expected": {
+        "next": "Q4",
+        "reasons": []
+      }
+    },
+    {
+      "name": "sign_hip_thigh",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes",
+        "signs": [
+          "T07"
+        ]
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "T07"
+        ]
+      }
+    },
+    {
+      "name": "signs_multiple",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes",
+        "signs": [
+          "T01",
+          "T08"
+        ]
+      },
+      "expected": {
+        "colour": "red",
+        "reasons": [
+          "T01",
+          "T08"
+        ]
+      }
+    },
+    {
+      "name": "no_signs_ask_walk",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes",
+        "signs": []
+      },
+      "expected": {
+        "next": "Q5",
+        "reasons": []
+      }
+    },
+    {
+      "name": "can_walk_green",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes",
+        "signs": [],
+        "canWalk": "yes"
+      },
+      "expected": {
+        "colour": "green",
+        "reasons": []
+      }
+    },
+    {
+      "name": "cannot_walk_yellow",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes",
+        "signs": [],
+        "canWalk": "no"
+      },
+      "expected": {
+        "colour": "yellow",
+        "reasons": []
+      }
+    },
+    {
+      "name": "walk_unsure_yellow",
+      "answers": {
+        "casualties": "one",
+        "awake": "yes",
+        "signs": [],
+        "canWalk": "unsure"
+      },
+      "expected": {
+        "colour": "yellow",
+        "reasons": []
+      }
+    }
+  ]
+}

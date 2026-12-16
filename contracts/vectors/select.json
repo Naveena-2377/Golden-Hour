@@ -1,0 +1,237 @@
+{
+  "description": "Shared select() vectors. Both Python and TS must match 'expected' exactly. Legs: second leg time comes from pack.h2h.",
+  "cases": [
+    {
+      "name": "red_l1_within_range",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "pack": "fixtures/pack.sample.json"
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "red_stabilise_first",
+      "input": {
+        "colour": "red",
+        "point_id": "P0800F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "pack": "fixtures/pack.sample.json"
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 600,
+            "metres": 7000,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 1500,
+            "metres": 24000,
+            "from": "H002"
+          }
+        ],
+        "alternatives": [
+          "H004",
+          "H003"
+        ],
+        "reason": "STABILISE_FIRST",
+        "skipped": []
+      }
+    },
+    {
+      "name": "yellow_gov_l2_l3",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "pack": "fixtures/pack.sample.json"
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 480,
+            "metres": 6000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H001"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "green_nearest_gov",
+      "input": {
+        "colour": "green",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "pack": "fixtures/pack.sample.json"
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 480,
+            "metres": 6000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H001"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "red_ct_exception_skips_h002",
+      "input": {
+        "colour": "red",
+        "point_id": "P0800F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z",
+            "note": "CT under maintenance (sample)"
+          }
+        ],
+        "pack": "fixtures/pack.sample.json"
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H004",
+            "seconds": 900,
+            "metres": 11000,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 1200,
+            "metres": 21000,
+            "from": "H004"
+          }
+        ],
+        "alternatives": [
+          "H003"
+        ],
+        "reason": "STABILISE_FIRST",
+        "skipped": [
+          {
+            "hospital_id": "H002",
+            "capability": "ct",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "red_exception_expired_ignored",
+      "input": {
+        "colour": "red",
+        "point_id": "P0800F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 9,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-10T00:00:00Z",
+            "until_ts": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "pack": "fixtures/pack.sample.json"
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 600,
+            "metres": 7000,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 1500,
+            "metres": 24000,
+            "from": "H002"
+          }
+        ],
+        "alternatives": [
+          "H004",
+          "H003"
+        ],
+        "reason": "STABILISE_FIRST",
+        "skipped": []
+      }
+    },
+    {
+      "name": "night_multiplier_1_5",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "night",
+        "exceptions": [],
+        "pack": "fixtures/pack.sample.json",
+        "override": {
+          "speed.night": 1.5
+        }
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1980,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    }
+  ]
+}

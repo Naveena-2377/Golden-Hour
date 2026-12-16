@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+data/out/golden.db
+data/raw/osm/
+*.pbf
+.DS_Store
+.pytest_cache/
+coverage/

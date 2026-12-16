@@ -1,0 +1,22 @@
+{
+  "_status": "TODO: M1 translates; empty value = missing",
+  "app.demo_banner": "",
+  "common.call_108": "",
+  "common.call_112": "",
+  "common.back": "",
+  "common.not_sure": "",
+  "common.yes": "",
+  "common.no": "",
+  "home.start": "",
+  "home.stay_safe": "",
+  "q1.title": "",
+  "q2.title": "",
+  "q3.title": "",
+  "q4.title": "",
+  "q4.none": "",
+  "q5.title": "",
+  "result.verification.designated_not_verified": "",
+  "result.mock_alert": "",
+  "result.call_108_now": "",
+  "offcoverage.title": ""
+}

@@ -1,0 +1,22 @@
+{
+  "_status": "starter keys only; M1 completes, M4 adds keys as needed. Clinical text stays 'draft' until approved.",
+  "app.demo_banner": "DEMO: not for real emergencies",
+  "common.call_108": "Call 108",
+  "common.call_112": "Call 112",
+  "common.back": "Back",
+  "common.not_sure": "Not sure",
+  "common.yes": "Yes",
+  "common.no": "No",
+  "home.start": "Share location & start",
+  "home.stay_safe": "Stay safe first. Do not move the injured unless there is immediate danger or 108 tells you to.",
+  "q1.title": "How many people are hurt?",
+  "q2.title": "Is the most hurt person awake and talking normally?",
+  "q3.title": "Are they breathing normally?",
+  "q4.title": "Tap everything you see",
+  "q4.none": "None of these",
+  "q5.title": "Can they stand and walk?",
+  "result.verification.designated_not_verified": "Designated, not currently verified",
+  "result.mock_alert": "MOCK: not sent to any hospital",
+  "result.call_108_now": "Tell 108 now",
+  "offcoverage.title": "You are outside the area this app covers. Call 108 or 112."
+}

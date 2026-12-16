@@ -1,0 +1,19 @@
+version: "0.1-demo"
+status: draft            # draft | approved
+approved_by: null
+approved_on: null
+thresholds:
+  red_l1_max_km: 20      # official range 20-30; clinician decides (OQ-4)
+  off_corridor_m: 1000
+  gps_max_error_m: 500
+  stale_data_days: 90
+triage:
+  tiles: [T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11]
+destination:
+  red:    { definitive_level: 1, stabilise_levels: [2, 3] }
+  yellow: { prefer: { ownership: gov, levels: [2, 3] } }
+  green:  { prefer: { ownership: gov, levels: [1, 2, 3] } }
+required_capabilities:   # clinician to confirm
+  red: [emergency, surgery, ct, blood]
+  yellow: [emergency]
+  green: [emergency]

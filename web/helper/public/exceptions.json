@@ -1,0 +1,14 @@
+{
+  "corridor": "corridor-x",
+  "generated_at": "2026-12-16T09:30:00Z",
+  "exceptions": [
+    {
+      "id": 1,
+      "hospital_id": "H002",
+      "capability": "ct",
+      "from_ts": "2026-12-16T00:00:00Z",
+      "until_ts": "2026-12-17T00:00:00Z",
+      "note": "CT under maintenance (sample)"
+    }
+  ]
+}

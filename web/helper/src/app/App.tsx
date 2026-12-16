@@ -1,0 +1,2 @@
+// OWNER: M4. TODO: State machine (HOME, ASKING, RESULT, HANDOVER, KM_ENTRY, OFF_COVERAGE) - M4-02
+export {};

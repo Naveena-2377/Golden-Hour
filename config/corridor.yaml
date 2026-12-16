@@ -1,0 +1,10 @@
+# M1: fill in on Day 0 after the team picks the corridor (FD-1)
+id: corridor-x
+name: TODO corridor name
+highway: NH-XX
+km_min: 0
+km_max: 100
+geometry_file: data/curated/corridor.geojson
+dir_labels:
+  F: { en: "Towards TODO", ta: "" }
+  R: { en: "Towards TODO", ta: "" }

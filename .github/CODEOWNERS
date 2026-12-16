@@ -1,0 +1,22 @@
+# Replace @m1..@m4 with the real GitHub usernames.
+/contracts/                 @m1 @m2 @m3 @m4
+/docs/                      @m1 @m2 @m3 @m4
+/config/                    @m1
+/data/raw/                  @m1
+/data/curated/              @m1
+/pipeline/ingest.py         @m1
+/pipeline/corridor.py       @m1
+/packages/engine/src/triage.ts   @m1
+/tests/field/               @m1
+/pipeline/                  @m2
+/packages/engine/           @m2
+/api/                       @m3
+/db/                        @m3
+/scripts/                   @m3
+/.github/                   @m3
+/docker-compose.yml         @m3
+/web/dashboard/src/features/cards/  @m3
+/web/dashboard/src/features/admin/  @m3
+/web/helper/                @m4
+/web/dashboard/             @m4
+/tests/e2e/                 @m4

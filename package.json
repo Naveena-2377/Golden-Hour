@@ -1,0 +1,11 @@
+{
+  "name": "golden-hour",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test": "pnpm -r test",
+    "dev:helper": "pnpm --filter helper dev",
+    "dev:dashboard": "pnpm --filter dashboard dev"
+  },
+  "packageManager": "pnpm@9.12.0"
+}
