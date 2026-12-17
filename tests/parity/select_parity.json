@@ -1,0 +1,1295 @@
+{
+  "description": "Deterministic cross-language select() parity cases. Both Python and TypeScript tests load this file and compare complete outputs.",
+  "cases": [
+    {
+      "name": "first_leg_rounds_half_away",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "speed.day",
+            "value": 0.5
+          },
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H001",
+                5,
+                1000
+              ],
+              [
+                "H002",
+                9,
+                6000
+              ],
+              [
+                "H003",
+                3,
+                3500
+              ],
+              [
+                "H004",
+                7,
+                26000
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 3,
+            "metres": 1000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H004"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "second_leg_rounds_half_away",
+      "input": {
+        "colour": "red",
+        "point_id": "P0800F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "speed.day",
+            "value": 0.5
+          },
+          {
+            "path": "points.1.cands",
+            "value": [
+              [
+                "H002",
+                5,
+                7000
+              ],
+              [
+                "H004",
+                9,
+                11000
+              ],
+              [
+                "H001",
+                2700,
+                41000
+              ]
+            ]
+          },
+          {
+            "path": "h2h.H002.H001",
+            "value": [
+              9,
+              24000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 3,
+            "metres": 7000,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 5,
+            "metres": 24000,
+            "from": "H002"
+          }
+        ],
+        "alternatives": [
+          "H004"
+        ],
+        "reason": "STABILISE_FIRST",
+        "skipped": []
+      }
+    },
+    {
+      "name": "tie_break_ownership_level_id",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H002",
+                300,
+                6000
+              ],
+              [
+                "H003",
+                300,
+                3500
+              ],
+              [
+                "H001",
+                300,
+                18400
+              ],
+              [
+                "H004",
+                300,
+                26000
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H004",
+            "seconds": 300,
+            "metres": 26000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H001",
+          "H002"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "threshold_exactly_20km",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H001",
+                1320,
+                20000
+              ],
+              [
+                "H002",
+                480,
+                6000
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 20000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "threshold_above_20km_stabilises",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H001",
+                1320,
+                20001
+              ],
+              [
+                "H002",
+                480,
+                6000
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 480,
+            "metres": 6000,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 1500,
+            "metres": 24000,
+            "from": "H002"
+          }
+        ],
+        "alternatives": [],
+        "reason": "STABILISE_FIRST",
+        "skipped": []
+      }
+    },
+    {
+      "name": "rules_threshold_changes_plan",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "rules.thresholds.red_l1_max_km",
+            "value": 10
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H003",
+            "seconds": 300,
+            "metres": 3500,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        ],
+        "alternatives": [
+          "H002",
+          "H004"
+        ],
+        "reason": "STABILISE_FIRST",
+        "skipped": []
+      }
+    },
+    {
+      "name": "yellow_prefers_private_l2",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "rules.destination.yellow.prefer",
+            "value": {
+              "ownership": "private",
+              "levels": [
+                2
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H003",
+            "seconds": 300,
+            "metres": 3500,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H002",
+          "H001"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "green_falls_back_to_private",
+      "input": {
+        "colour": "green",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "rules.destination.green.prefer",
+            "value": {
+              "ownership": "private",
+              "levels": [
+                3
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H003",
+            "seconds": 300,
+            "metres": 3500,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H002",
+          "H001"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "red_stabilise_levels_from_rules",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "rules.thresholds.red_l1_max_km",
+            "value": 10
+          },
+          {
+            "path": "rules.destination.red.stabilise_levels",
+            "value": [
+              3
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 480,
+            "metres": 6000,
+            "from": null
+          },
+          {
+            "hospital_id": "H001",
+            "seconds": 1500,
+            "metres": 24000,
+            "from": "H002"
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H004"
+        ],
+        "reason": "STABILISE_FIRST",
+        "skipped": []
+      }
+    },
+    {
+      "name": "all_candidates_excluded",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H003",
+            "capability": "emergency",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          },
+          {
+            "id": 2,
+            "hospital_id": "H002",
+            "capability": "emergency",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          },
+          {
+            "id": 3,
+            "hospital_id": "H001",
+            "capability": "emergency",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          },
+          {
+            "id": 4,
+            "hospital_id": "H004",
+            "capability": "emergency",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [],
+        "alternatives": [],
+        "reason": "NONE",
+        "skipped": [
+          {
+            "hospital_id": "H003",
+            "capability": "emergency",
+            "until_ts": "2026-12-17T00:00:00Z"
+          },
+          {
+            "hospital_id": "H002",
+            "capability": "emergency",
+            "until_ts": "2026-12-17T00:00:00Z"
+          },
+          {
+            "hospital_id": "H001",
+            "capability": "emergency",
+            "until_ts": "2026-12-17T00:00:00Z"
+          },
+          {
+            "hospital_id": "H004",
+            "capability": "emergency",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "exception_timezone_equivalence",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 7,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T15:30:00+05:30",
+            "until_ts": "2026-12-16T16:30:00+05:30"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H004"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": [
+          {
+            "hospital_id": "H002",
+            "capability": "ct",
+            "until_ts": "2026-12-16T16:30:00+05:30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fractional_adjusted_duration",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "speed.day",
+            "value": 1.25
+          },
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H001",
+                10,
+                1000
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 13,
+            "metres": 1000,
+            "from": null
+          }
+        ],
+        "alternatives": [],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "empty_candidate_list",
+      "input": {
+        "colour": "green",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "points.0.cands",
+            "value": []
+          }
+        ]
+      },
+      "expected": {
+        "plan": [],
+        "alternatives": [],
+        "reason": "NONE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "single_candidate",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H002",
+                480,
+                6000
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 480,
+            "metres": 6000,
+            "from": null
+          }
+        ],
+        "alternatives": [],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "future_exception_ignored",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T11:00:00Z",
+            "until_ts": "2026-12-16T12:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "expired_exception_ignored",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-15T00:00:00Z",
+            "until_ts": "2026-12-16T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "multiple_exceptions_for_one_hospital",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "emergency",
+            "from_ts": "2026-12-16T12:00:00Z",
+            "until_ts": "2026-12-16T13:00:00Z"
+          },
+          {
+            "id": 2,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H004"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": [
+          {
+            "hospital_id": "H002",
+            "capability": "ct",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate_exception_records",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-16T11:00:00Z"
+          },
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-16T12:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H004"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": [
+          {
+            "hospital_id": "H002",
+            "capability": "ct",
+            "until_ts": "2026-12-16T11:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown_hospital_exception_ignored",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H999",
+            "capability": "emergency",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "irrelevant_capability_exception_ignored",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H002",
+            "seconds": 480,
+            "metres": 6000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H001"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "cached_outdated_exception_ignored",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-10T00:00:00Z",
+            "until_ts": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "device_clock_skew_outside_window",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2030-01-01T00:00:00Z",
+        "period": "day",
+        "exceptions": [
+          {
+            "id": 1,
+            "hospital_id": "H002",
+            "capability": "ct",
+            "from_ts": "2026-12-16T00:00:00Z",
+            "until_ts": "2026-12-17T00:00:00Z"
+          }
+        ],
+        "mutations": []
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    },
+    {
+      "name": "large_synthetic_candidate_set",
+      "input": {
+        "colour": "yellow",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "hospitals.H100",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H101",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H102",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H103",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H104",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H105",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H106",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H107",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H108",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H109",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H110",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "hospitals.H111",
+            "value": {
+              "name": {
+                "en": "Sample District Hospital",
+                "ta": "Sample District Hospital"
+              },
+              "lat": 12.98,
+              "lon": 80.02,
+              "level": 2,
+              "ownership": "gov",
+              "phone": "+910000000004",
+              "is_emergency": true,
+              "verification": "designated_not_verified",
+              "source": "SYNTHETIC SAMPLE (replace with curated data)",
+              "source_date": "2026-12-16"
+            }
+          },
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H100",
+                1000,
+                1000
+              ],
+              [
+                "H101",
+                1001,
+                1001
+              ],
+              [
+                "H102",
+                1002,
+                1002
+              ],
+              [
+                "H103",
+                1003,
+                1003
+              ],
+              [
+                "H104",
+                1004,
+                1004
+              ],
+              [
+                "H105",
+                1005,
+                1005
+              ],
+              [
+                "H106",
+                1006,
+                1006
+              ],
+              [
+                "H107",
+                1007,
+                1007
+              ],
+              [
+                "H108",
+                1008,
+                1008
+              ],
+              [
+                "H109",
+                1009,
+                1009
+              ],
+              [
+                "H110",
+                1010,
+                1010
+              ],
+              [
+                "H111",
+                1011,
+                1011
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H100",
+            "seconds": 1000,
+            "metres": 1000,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H101",
+          "H102"
+        ],
+        "reason": "PREFERRED",
+        "skipped": []
+      }
+    },
+    {
+      "name": "reordered_equivalent_records",
+      "input": {
+        "colour": "red",
+        "point_id": "P0420F",
+        "now": "2026-12-16T10:00:00Z",
+        "period": "day",
+        "exceptions": [],
+        "mutations": [
+          {
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H004",
+                1800,
+                26000
+              ],
+              [
+                "H001",
+                1320,
+                18400
+              ],
+              [
+                "H002",
+                480,
+                6000
+              ],
+              [
+                "H003",
+                300,
+                3500
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "plan": [
+          {
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
+            "from": null
+          }
+        ],
+        "alternatives": [
+          "H003",
+          "H002"
+        ],
+        "reason": "L1_WITHIN_RANGE",
+        "skipped": []
+      }
+    }
+  ]
+}
