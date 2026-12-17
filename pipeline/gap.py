@@ -784,6 +784,127 @@ def compute_all_gaps(
     return results
 
 
+# ---------------------------------------------------------------------------
+# Stretches (Task 8)
+
+
+def stretches(
+    collection: Mapping[str, Any] | str | os.PathLike[str],
+    min_gap: float,
+) -> list[dict[str, Any]]:
+    """Return contiguous per-direction stretches with ``gap_min >= min_gap``.
+
+    Qualifying 1 km segments are grouped by direction and merged only when
+    their intervals touch (a missing or non-qualifying kilometre or a null gap
+    breaks a stretch).  Stretches are sorted by maximum gap descending, then
+    direction and kilometre for deterministic ties.
+    """
+    if isinstance(collection, (str, os.PathLike)):
+        try:
+            parsed = json.loads(Path(collection).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise GapError(f"cannot read gap collection: {exc}") from exc
+    else:
+        parsed = collection
+    if not isinstance(parsed, Mapping):
+        raise GapError("gap collection must be a JSON object")
+    if not isinstance(parsed.get("features"), list):
+        raise GapError("gap collection must have a features list")
+    if isinstance(min_gap, bool) or not isinstance(min_gap, (int, float)):
+        raise GapError("min_gap must be a finite number")
+    threshold = float(min_gap)
+    if not math.isfinite(threshold) or threshold < 0:
+        raise GapError("min_gap must be a non-negative finite number")
+
+    # key (dir, km) -> gap; conservative dedupe takes maximum gap for
+    # conflicting duplicate segments and ignores exact repeats.
+    segments: dict[tuple[str, float], float] = {}
+    for index, feature in enumerate(parsed["features"]):
+        if not isinstance(feature, Mapping):
+            raise GapError(f"feature {index} must be an object")
+        props = feature.get("properties")
+        if not isinstance(props, Mapping):
+            raise GapError(f"feature {index} is missing properties")
+        direction = props.get("dir")
+        if direction not in VALID_DIRS:
+            raise GapError(f"feature {index} has invalid direction {direction!r}")
+        km_value = props.get("km")
+        if isinstance(km_value, bool) or not isinstance(km_value, (int, float)):
+            raise GapError(f"feature {index} has invalid km")
+        km = float(km_value)
+        if not math.isfinite(km):
+            raise GapError(f"feature {index} has non-finite km")
+        gap_value = props.get("gap_min")
+        if gap_value is None:
+            continue
+        if isinstance(gap_value, bool) or not isinstance(gap_value, (int, float)):
+            raise GapError(f"feature {index} has invalid gap_min")
+        gap = float(gap_value)
+        if not math.isfinite(gap):
+            raise GapError(f"feature {index} has non-finite gap_min")
+        if gap < 0:
+            raise GapError(f"feature {index} has negative gap_min {gap}")
+        if gap < threshold:
+            continue
+        key = (direction, km)
+        if key not in segments or gap > segments[key]:
+            segments[key] = gap
+
+    stretches_out: list[dict[str, Any]] = []
+    for direction in VALID_DIRS:
+        # Each segment is one kilometre: F k -> [k, k+1], R k -> [k-1, k].
+        items: list[tuple[float, float, float]] = []
+        for (seg_dir, km), gap in segments.items():
+            if seg_dir != direction:
+                continue
+            if direction == "F":
+                low, high = km, km + 1.0
+            else:
+                low, high = km - 1.0, km
+            items.append((low, high, gap))
+        items.sort(key=lambda item: (item[0], item[1]))
+        current: list[tuple[float, float, float]] = []
+        current_high = 0.0
+        for low, high, gap in items:
+            if not current:
+                current = [(low, high, gap)]
+                current_high = high
+                continue
+            if abs(low - current_high) <= 1e-9:
+                current.append((low, high, gap))
+                current_high = max(current_high, high)
+            else:
+                stretches_out.append(_make_stretch(direction, current))
+                current = [(low, high, gap)]
+                current_high = high
+        if current:
+            stretches_out.append(_make_stretch(direction, current))
+
+    stretches_out.sort(
+        key=lambda item: (
+            -float(item["max_gap_min"]),
+            0 if item["dir"] == "F" else 1,
+            float(item["km_from"]),
+            float(item["km_to"]),
+        )
+    )
+    return stretches_out
+
+
+def _make_stretch(direction: str, items: list[tuple[float, float, float]]) -> dict[str, Any]:
+    km_from = min(item[0] for item in items)
+    km_to = max(item[1] for item in items)
+    gaps = [item[2] for item in items]
+    return {
+        "dir": direction,
+        "km_from": round(km_from, GAP_PRECISION),
+        "km_to": round(km_to, GAP_PRECISION),
+        "length_km": round(km_to - km_from, GAP_PRECISION),
+        "max_gap_min": round(max(gaps), GAP_PRECISION),
+        "mean_gap_min": round(sum(gaps) / len(gaps), GAP_PRECISION),
+    }
+
+
 def main() -> int:  # pragma: no cover - thin CLI entry point
     from .cli import main as cli_main
 

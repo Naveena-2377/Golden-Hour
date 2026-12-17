@@ -821,3 +821,165 @@ def test_missing_rules_config_or_invalid_rules(tmp_path):
             pack_version="2026.12.1", write_db=False, write_file=False,
         )
     conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Stretches (Task 8)
+
+
+def test_stretches_merges_contiguous_and_sorts_by_max_gap_desc():
+    features = [
+        _feature(11, "F", 35.0),
+        _feature(50, "R", 15.0),
+        _feature(10, "F", 20.0),
+        _feature(14, "F", 40.0),
+        _feature(12, "F", 10.0),
+        _feature(13, "F", None),  # null gap breaks the chain
+        _feature(51, "R", 15.0),
+        _feature(50, "F", 15.0),
+        _feature(20, "F", 15.0),  # threshold equality qualifies
+        _feature(22, "F", 15.0),  # missing km 21 separates
+        _feature(5, "F", 9.999),  # below threshold
+    ]
+    result = stretches(_collection(features), 10)
+    assert result == [
+        {
+            "dir": "F", "km_from": 14.0, "km_to": 15.0, "length_km": 1.0,
+            "max_gap_min": 40.0, "mean_gap_min": 40.0,
+        },
+        {
+            "dir": "F", "km_from": 10.0, "km_to": 13.0, "length_km": 3.0,
+            "max_gap_min": 35.0, "mean_gap_min": pytest.approx((20 + 35 + 10) / 3),
+        },
+        {
+            "dir": "F", "km_from": 20.0, "km_to": 21.0, "length_km": 1.0,
+            "max_gap_min": 15.0, "mean_gap_min": 15.0,
+        },
+        {
+            "dir": "F", "km_from": 22.0, "km_to": 23.0, "length_km": 1.0,
+            "max_gap_min": 15.0, "mean_gap_min": 15.0,
+        },
+        {
+            "dir": "F", "km_from": 50.0, "km_to": 51.0, "length_km": 1.0,
+            "max_gap_min": 15.0, "mean_gap_min": 15.0,
+        },
+        {
+            "dir": "R", "km_from": 49.0, "km_to": 51.0, "length_km": 2.0,
+            "max_gap_min": 15.0, "mean_gap_min": 15.0,
+        },
+    ]
+
+
+def test_stretches_null_break_and_boundary_segments():
+    features = [
+        _feature(0, "F", 25.0),
+        _feature(1, "F", None),
+        _feature(2, "F", 25.0),
+        _feature(99, "F", 30.0),
+        _feature(0, "R", 25.0),
+    ]
+    result = stretches(_collection(features), 25)
+    # threshold >= includes exact equality; km 99 segment runs to corridor end 100.
+    assert result == [
+        {
+            "dir": "F", "km_from": 99.0, "km_to": 100.0, "length_km": 1.0,
+            "max_gap_min": 30.0, "mean_gap_min": 30.0,
+        },
+        {
+            "dir": "F", "km_from": 0.0, "km_to": 1.0, "length_km": 1.0,
+            "max_gap_min": 25.0, "mean_gap_min": 25.0,
+        },
+        {
+            "dir": "F", "km_from": 2.0, "km_to": 3.0, "length_km": 1.0,
+            "max_gap_min": 25.0, "mean_gap_min": 25.0,
+        },
+        {
+            "dir": "R", "km_from": -1.0, "km_to": 0.0, "length_km": 1.0,
+            "max_gap_min": 25.0, "mean_gap_min": 25.0,
+        },
+    ]
+
+
+def test_stretches_duplicates_unsorted_and_no_qualifying():
+    features = [
+        _feature(30, "F", 12.0),
+        _feature(30, "F", 12.0),  # exact duplicate
+        _feature(30, "F", 18.0),  # conflicting duplicate -> conservative max
+        _feature(31, "F", 12.0),
+        _feature(40, "F", 5.0),
+    ]
+    result = stretches(_collection(features), 10)
+    assert len(result) == 1
+    assert result[0]["dir"] == "F"
+    assert result[0]["km_from"] == 30.0
+    assert result[0]["km_to"] == 32.0
+    assert result[0]["length_km"] == 2.0
+    assert result[0]["max_gap_min"] == 18.0
+    assert result[0]["mean_gap_min"] == pytest.approx((18 + 12) / 2)
+    assert stretches(_collection([_feature(40, "F", 5.0)]), 10) == []
+    assert stretches(_collection([_feature(40, "F", None)]), 0) == []
+    assert stretches(_collection([]), 0) == []
+
+
+def test_stretches_threshold_zero_includes_zero_gaps():
+    features = [
+        _feature(1, "F", 0.0),
+        _feature(2, "F", 0.0),
+        _feature(3, "F", None),
+    ]
+    result = stretches(_collection(features), 0)
+    assert result == [
+        {
+            "dir": "F", "km_from": 1.0, "km_to": 3.0, "length_km": 2.0,
+            "max_gap_min": 0.0, "mean_gap_min": 0.0,
+        }
+    ]
+
+
+def test_stretches_on_computed_geojson_file(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    output_dir = tmp_path / "gaps"
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        output_dir=output_dir, pack_version="2026.12.1",
+    )
+    path = output_dir / "corridor-x" / "red_day.geojson"
+    result = stretches(path, 10)
+    assert [s["dir"] for s in result] == ["F", "F"]
+    assert result[0]["km_from"] == 80.0 and result[0]["max_gap_min"] == 35.0
+    assert result[1]["km_from"] == 42.0 and result[1]["max_gap_min"] == 17.0
+    # Equality threshold includes the 17-minute segment.
+    at_17 = stretches(path, 17)
+    assert len(at_17) == 2
+    assert len(stretches(path, 17.01)) == 1
+    conn.close()
+
+
+@pytest.mark.parametrize(
+    "collection",
+    [
+        [],
+        {"type": "FeatureCollection"},
+        {"features": "nope"},
+        {"features": [{"type": "Feature"}]},
+        {"features": [{"properties": {"dir": "X", "km": 1, "gap_min": 5}}]},
+        {"features": [{"properties": {"dir": "F", "km": "1", "gap_min": 5}}]},
+        {"features": [{"properties": {"dir": "F", "km": 1, "gap_min": "5"}}]},
+        {"features": [{"properties": {"dir": "F", "km": 1, "gap_min": -1}}]},
+        {"features": [{"properties": {"dir": "F", "km": float("nan"), "gap_min": 5}}]},
+    ],
+)
+def test_stretches_rejects_malformed_collections(collection):
+    with pytest.raises(GapError):
+        stretches(collection, 10)
+
+
+@pytest.mark.parametrize("min_gap", [-1, float("nan"), float("inf"), "10", True, None])
+def test_stretches_rejects_invalid_min_gap(min_gap):
+    with pytest.raises(GapError):
+        stretches(_collection([]), min_gap)  # type: ignore[arg-type]
+
+
+def test_stretches_missing_file_is_gap_error(tmp_path):
+    with pytest.raises(GapError, match="cannot read"):
+        stretches(tmp_path / "missing.geojson", 10)
