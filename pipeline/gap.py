@@ -1,6 +1,790 @@
-"""OWNER: M2. TODO: compute_gaps(category, period) -> gap_result, summary stats, GeoJSON (M2-05)
-See docs/02_ARCHITECTURE.md and docs/04_DB_SCHEMA.md."""
+"""Gap analysis engine and continuous worst-gap stretch detection (M2-05).
+
+Planning metric (PRD section 12 / architecture 9.6)::
+
+    emergency = nearest reachable hospital with is_emergency = 1
+    suitable  = Red: nearest reachable designated Level 1 meeting required caps
+                Yellow/Green: nearest reachable hospital in the preferred
+                ownership/level group meeting required caps
+    gap_min   = (t(suitable) - t(emergency)) / 60
+
+Times are OSRM base seconds multiplied by the run's period speed assumption and
+rounded half away from zero.  The base ``travel`` rows are never modified.
+Null gaps mean "no suitable hospital" (or no emergency baseline) and are never
+treated as zero.  A negative computed gap is inconsistent data and raises
+``GapError`` rather than being silently clamped.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import secrets
+import sqlite3
+import statistics
+from collections.abc import Mapping
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+from ._common import (
+    DEFAULT_GAP_DIR,
+    VALID_CAPABILITIES,
+    VALID_CATEGORIES,
+    VALID_DIRS,
+    VALID_LEVELS,
+    VALID_OWNERSHIPS,
+    VALID_PERIODS,
+    ConfigError,
+    DataError,
+    GapError,
+    connection_scope,
+    km_to_distance,
+    load_corridor,
+    load_demand_points,
+    load_hospitals,
+    load_rules,
+    load_speeds_config,
+    normalise_geojson_linestring,
+    prepare_corridor_geometry,
+    read_corridor_config,
+    require_finite_number,
+    require_positive_number,
+    resolve_run,
+    round_half_away,
+    slice_polyline,
+    utc_now,
+    validate_demand_points,
+)
+
+GAP_PRECISION = 6
 
 
-def main() -> None:
-    raise NotImplementedError("gap.py not implemented yet")
+# ---------------------------------------------------------------------------
+# Small validation helpers
+
+
+def _require_category(value: Any, name: str = "category") -> str:
+    if not isinstance(value, str) or value not in VALID_CATEGORIES:
+        raise GapError(f"invalid {name}: {value!r} (expected red, yellow or green)")
+    return value
+
+
+def _require_period(value: Any, name: str = "period") -> str:
+    if not isinstance(value, str) or value not in VALID_PERIODS:
+        raise GapError(f"invalid {name}: {value!r} (expected day or night)")
+    return value
+
+
+def _require_int_like(value: Any, name: str, *, positive: bool = False) -> int:
+    number = require_finite_number(value, name)
+    if positive and number <= 0:
+        raise GapError(f"{name} must be positive")
+    if number < 0:
+        raise GapError(f"{name} must be non-negative")
+    if not float(number).is_integer():
+        raise GapError(f"{name} must be whole seconds/metres")
+    return int(number)
+
+
+def _iso_date(value: Any, name: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise GapError(f"{name} is required")
+    try:
+        date.fromisoformat(value)
+    except ValueError as exc:
+        raise GapError(f"{name} must be YYYY-MM-DD, got {value!r}") from exc
+    return value
+
+
+def _require_now(now: datetime | str | None) -> datetime:
+    if now is None:
+        return utc_now()
+    if isinstance(now, str):
+        try:
+            parsed = datetime.fromisoformat(now)
+        except ValueError as exc:
+            raise GapError(f"invalid now timestamp: {now!r}") from exc
+    elif isinstance(now, datetime):
+        parsed = now
+    else:
+        raise GapError("now must be a datetime or ISO timestamp")
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def _ensure_complete_run(run: Mapping[str, Any]) -> None:
+    notes = run.get("notes")
+    if isinstance(notes, str) and notes.strip().startswith("{"):
+        try:
+            parsed = json.loads(notes)
+        except ValueError as exc:
+            raise GapError(f"run {run.get('id')} notes are invalid JSON") from exc
+        if isinstance(parsed, dict) and parsed.get("complete") is False:
+            raise GapError(f"run {run.get('id')} is incomplete")
+
+
+def _validate_rule_caps_and_group(
+    category: str, rules: Mapping[str, Any]
+) -> dict[str, Any]:
+    caps = rules.get("required_capabilities")
+    if not isinstance(caps, dict):
+        raise GapError("rules.required_capabilities must be an object")
+    category_caps = caps.get(category)
+    if not isinstance(category_caps, list):
+        raise GapError(f"rules.required_capabilities.{category} must be a list")
+    for capability in category_caps:
+        if capability not in VALID_CAPABILITIES:
+            raise GapError(f"unknown capability in rules: {capability!r}")
+
+    destination = rules.get("destination")
+    if not isinstance(destination, dict):
+        raise GapError("rules.destination must be an object")
+    spec = destination.get(category)
+    if not isinstance(spec, dict):
+        raise GapError(f"rules.destination.{category} must be an object")
+    if category == "red":
+        level = spec.get("definitive_level", 1)
+        if isinstance(level, bool) or not isinstance(level, int) or level not in VALID_LEVELS:
+            raise GapError("rules.destination.red.definitive_level must be 1, 2 or 3")
+        stab_levels = spec.get("stabilise_levels", [])
+        if not isinstance(stab_levels, list):
+            raise GapError("rules.destination.red.stabilise_levels must be a list")
+        for value in stab_levels:
+            if isinstance(value, bool) or not isinstance(value, int) or value not in (2, 3):
+                raise GapError("rules.destination.red.stabilise_levels must contain 2 or 3")
+        return {
+            "required_capabilities": list(category_caps),
+            "definitive_level": level,
+            "stabilise_levels": list(dict.fromkeys(stab_levels)),
+        }
+    prefer = spec.get("prefer")
+    if not isinstance(prefer, dict):
+        raise GapError(f"rules.destination.{category}.prefer must be an object")
+    ownership = prefer.get("ownership")
+    if ownership not in VALID_OWNERSHIPS:
+        raise GapError(f"rules.destination.{category}.prefer.ownership is invalid")
+    levels = prefer.get("levels")
+    if not isinstance(levels, list) or not levels:
+        raise GapError(f"rules.destination.{category}.prefer.levels must be a non-empty list")
+    for value in levels:
+        if isinstance(value, bool) or not isinstance(value, int) or value not in VALID_LEVELS:
+            raise GapError(f"rules.destination.{category}.prefer.levels has invalid level")
+    return {
+        "required_capabilities": list(category_caps),
+        "prefer_ownership": ownership,
+        "prefer_levels": list(dict.fromkeys(levels)),
+    }
+
+
+def _meets_capabilities(hospital: Mapping[str, Any], caps: list[str]) -> bool:
+    for capability in caps:
+        if capability == "emergency":
+            if not bool(hospital.get("is_emergency")):
+                return False
+        elif capability in ("surgery", "ct", "blood"):
+            # Capability model A5/A13: no positive inventory is invented;
+            # surgery/ct/blood are assumed for designated Level 1 hospitals.
+            if hospital.get("level") != 1:
+                return False
+        else:
+            raise GapError(f"unknown capability: {capability!r}")
+    return True
+
+
+def _hospital_matches_category(
+    hospital: Mapping[str, Any], category: str, spec: Mapping[str, Any]
+) -> bool:
+    if not _meets_capabilities(hospital, spec["required_capabilities"]):
+        return False
+    if category == "red":
+        return hospital.get("level") == spec["definitive_level"]
+    return (
+        hospital.get("ownership") == spec["prefer_ownership"]
+        and hospital.get("level") in spec["prefer_levels"]
+    )
+
+
+def _detect_synthetic(hospitals: list[Mapping[str, Any]]) -> bool:
+    for hospital in hospitals:
+        source = str(hospital.get("source_name") or "").lower()
+        if "synthetic" in source:
+            return True
+    return False
+
+
+def _route_seconds(row: tuple[Any, Any], name: str) -> tuple[int, int]:
+    try:
+        seconds = _require_int_like(row[0], f"{name} seconds")
+        metres = _require_int_like(row[1], f"{name} metres")
+    except DataError as exc:
+        raise GapError(str(exc)) from exc
+    return seconds, metres
+
+
+def _load_travel(
+    conn: sqlite3.Connection,
+    run_id: str,
+    point_ids: set[str],
+    hospital_ids: set[str],
+) -> dict[tuple[str, str], tuple[int, int]]:
+    rows = conn.execute(
+        "SELECT from_id, hospital_id, seconds, metres FROM travel WHERE run_id = ?",
+        (run_id,),
+    ).fetchall()
+    travel: dict[tuple[str, str], tuple[int, int]] = {}
+    for row in rows:
+        point_id, hospital_id = row["from_id"], row["hospital_id"]
+        if point_id not in point_ids:
+            raise GapError(
+                f"travel row for run {run_id} references point {point_id!r} "
+                "outside the corridor"
+            )
+        if hospital_id not in hospital_ids:
+            raise GapError(
+                f"travel row for run {run_id} references unknown/gated-out "
+                f"hospital {hospital_id!r}"
+            )
+        travel[(point_id, hospital_id)] = _route_seconds(
+            (row["seconds"], row["metres"]), f"travel {point_id}->{hospital_id}"
+        )
+    return travel
+
+
+def _load_hospital_travel(
+    conn: sqlite3.Connection, run_id: str, hospital_ids: set[str]
+) -> dict[tuple[str, str], tuple[int, int]]:
+    rows = conn.execute(
+        "SELECT from_hospital, to_hospital, seconds, metres "
+        "FROM hospital_travel WHERE run_id = ?",
+        (run_id,),
+    ).fetchall()
+    routes: dict[tuple[str, str], tuple[int, int]] = {}
+    for row in rows:
+        from_id, to_id = row["from_hospital"], row["to_hospital"]
+        if from_id not in hospital_ids or to_id not in hospital_ids:
+            raise GapError(
+                f"hospital_travel row for run {run_id} references unknown/gated-out "
+                f"hospital ({from_id!r}->{to_id!r})"
+            )
+        routes[(from_id, to_id)] = _route_seconds(
+            (row["seconds"], row["metres"]), f"hospital_travel {from_id}->{to_id}"
+        )
+    return routes
+
+
+# ---------------------------------------------------------------------------
+# Segment and feature helpers
+
+
+def _segment_geometry(
+    corridor: Mapping[str, Any],
+    coords: list[tuple[float, float]],
+    cumulative: list[float],
+    total_m: float,
+    km: float,
+    direction: str,
+) -> tuple[list[list[float]] | None, float]:
+    """Return a clipped line geometry (lon-first) and km length for a point.
+
+    F points represent [km, km+1]; R points represent [km, km-1].  Segments
+    are clipped to corridor bounds.  Endpoint points that add no km return
+    ``(None, 0.0)`` and are not emitted as features.
+    """
+    if direction == "F":
+        end_km = min(float(corridor["km_max"]), km + 1.0)
+    elif direction == "R":
+        end_km = max(float(corridor["km_min"]), km - 1.0)
+    else:
+        raise GapError(f"invalid direction: {direction!r}")
+    length_km = abs(end_km - km)
+    if length_km <= 1e-9:
+        return None, 0.0
+    start_m = km_to_distance(km, corridor, total_m)
+    end_m = km_to_distance(end_km, corridor, total_m)
+    sliced = slice_polyline(coords, cumulative, start_m, end_m)
+    coordinates = [[round(lon, 7), round(lat, 7)] for lon, lat in sliced]
+    return coordinates, length_km
+
+
+def _adjusted(base_seconds: int, multiplier: float) -> int:
+    return round_half_away(base_seconds * multiplier)
+
+
+def _best_candidate(
+    point_id: str,
+    hospitals: list[dict[str, Any]],
+    travel: Mapping[tuple[str, str], tuple[int, int]],
+    multiplier: float,
+    predicate: Any,
+) -> tuple[int, int, str] | None:
+    best: tuple[int, int, str] | None = None
+    for hospital in hospitals:
+        if not predicate(hospital):
+            continue
+        route = travel.get((point_id, hospital["id"]))
+        if route is None:
+            continue
+        seconds = _adjusted(route[0], multiplier)
+        candidate = (seconds, route[1], hospital["id"])
+        if best is None or candidate < best:
+            best = candidate
+    return best
+
+
+def _best_staged_seconds(
+    point_id: str,
+    hospitals: list[dict[str, Any]],
+    travel: Mapping[tuple[str, str], tuple[int, int]],
+    hospital_travel: Mapping[tuple[str, str], tuple[int, int]],
+    multiplier: float,
+    stab_levels: list[int],
+    definitive_level: int,
+    red_spec: Mapping[str, Any],
+    stabilise_min: int,
+    handover_sec: int,
+) -> int | None:
+    stab_set = set(stab_levels)
+    stabs = [h for h in hospitals if h.get("level") in stab_set]
+    l1_targets = [
+        h
+        for h in hospitals
+        if h.get("level") == definitive_level
+        and _meets_capabilities(h, red_spec["required_capabilities"])
+    ]
+    best: tuple[int, str, str] | None = None
+    for stab in stabs:
+        leg1 = travel.get((point_id, stab["id"]))
+        if leg1 is None:
+            continue
+        leg1_adj = _adjusted(leg1[0], multiplier)
+        for l1 in l1_targets:
+            if stab["id"] == l1["id"]:
+                continue
+            leg2 = hospital_travel.get((stab["id"], l1["id"]))
+            if leg2 is None:
+                continue
+            leg2_adj = _adjusted(leg2[0], multiplier)
+            total = (
+                leg1_adj + stabilise_min * 60 + handover_sec + leg2_adj
+            )
+            candidate = (total, stab["id"], l1["id"])
+            if best is None or candidate < best:
+                best = candidate
+    return None if best is None else best[0]
+
+
+# ---------------------------------------------------------------------------
+# Main gap computation
+
+
+def compute_gaps(
+    category: str,
+    period: str,
+    conn: sqlite3.Connection | str | os.PathLike[str] | None = None,
+    corridor_id: str | None = None,
+    run_id: str | None = None,
+    *,
+    rules_path: str | os.PathLike[str] | None = None,
+    speeds_path: str | os.PathLike[str] | None = None,
+    output_dir: str | os.PathLike[str] | None = None,
+    write_db: bool = True,
+    write_file: bool = True,
+    pack_version: str | None = None,
+    synthetic: bool | None = None,
+    now: datetime | str | None = None,
+) -> dict[str, Any]:
+    """Compute one category/period gap collection, store DB rows and GeoJSON.
+
+    Returns the contract-shaped ``GapCollection`` mapping.  DB rows are
+    replaced idempotently for ``(run_id, category, period)`` inside one
+    transaction.  Output goes to ``data/out/gaps/{corridor}/{category}_{period}.geojson``
+    unless ``write_file`` is false or ``output_dir`` overrides the root.
+    """
+    category = _require_category(category)
+    period = _require_period(period)
+    _require_now(now)
+    if corridor_id is not None and not isinstance(corridor_id, str):
+        raise GapError("corridor_id must be a string")
+    if corridor_id is None and run_id is None:
+        corridor_id = os.getenv("VITE_CORRIDOR_ID") or str(
+            read_corridor_config().get("id") or "corridor-x"
+        )
+
+    with connection_scope(conn, require_exists=True) as con:
+        try:
+            run = resolve_run(con, corridor_id=corridor_id, run_id=run_id)
+        except DataError as exc:
+            raise GapError(str(exc)) from exc
+        _ensure_complete_run(run)
+        resolved_corridor = str(run["corridor_id"])
+        corridor = load_corridor(con, resolved_corridor)
+        points = load_demand_points(con, resolved_corridor)
+        try:
+            validate_demand_points(points, corridor)
+        except DataError as exc:
+            raise GapError(str(exc)) from exc
+
+        rules_version = run.get("rules_version")
+        if not isinstance(rules_version, str) or not rules_version:
+            raise GapError(f"run {run['id']} has no rules_version")
+        try:
+            rules = load_rules(con, rules_version, config_path=rules_path)
+        except (ConfigError, DataError) as exc:
+            raise GapError(str(exc)) from exc
+        spec = _validate_rule_caps_and_group(category, rules)
+        red_spec = (
+            _validate_rule_caps_and_group("red", rules) if category == "red" else None
+        )
+
+        osm_date = _iso_date(run.get("osm_date"), f"run {run['id']} osm_date")
+        try:
+            speed_day = require_positive_number(run.get("speed_day"), "run.speed_day")
+            speed_night = require_positive_number(
+                run.get("speed_night"), "run.speed_night"
+            )
+        except DataError as exc:
+            raise GapError(str(exc)) from exc
+        speeds_config = load_speeds_config(speeds_path)
+        multiplier = speed_day if period == "day" else speed_night
+        stabilise_scenarios = [int(v) for v in speeds_config["stabilise_scenarios_min"]]
+        if sorted(stabilise_scenarios) != stabilise_scenarios:
+            stabilise_scenarios = sorted(stabilise_scenarios)
+        handover_sec = round_half_away(float(speeds_config["handover_min"]) * 60.0)
+
+        try:
+            hospitals = load_hospitals(con, gated=True)
+        except DataError as exc:
+            raise GapError(str(exc)) from exc
+        hospital_by_id = {hospital["id"]: hospital for hospital in hospitals}
+        hospital_ids = set(hospital_by_id)
+        point_ids = {point["id"] for point in points}
+        travel = _load_travel(con, str(run["id"]), point_ids, hospital_ids)
+        hospital_travel = _load_hospital_travel(con, str(run["id"]), hospital_ids)
+
+        geometry_coords = normalise_geojson_linestring(corridor["geojson_text"])
+        try:
+            oriented_coords, cumulative, total_m = prepare_corridor_geometry(
+                geometry_coords, points
+            )
+        except DataError as exc:
+            raise GapError(str(exc)) from exc
+
+        if pack_version is None:
+            pack_row = con.execute(
+                "SELECT version FROM pack_release WHERE corridor_id = ? AND run_id = ? "
+                "ORDER BY is_current DESC, built_at DESC, id DESC LIMIT 1",
+                (resolved_corridor, str(run["id"])),
+            ).fetchone()
+            if pack_row is None:
+                pack_row = con.execute(
+                    "SELECT version FROM pack_release WHERE corridor_id = ? "
+                    "ORDER BY is_current DESC, built_at DESC, id DESC LIMIT 1",
+                    (resolved_corridor,),
+                ).fetchone()
+            if pack_row is None:
+                raise GapError(
+                    f"no pack release exists for corridor {resolved_corridor}; "
+                    "pass an explicit pack_version so gap metadata is not invented"
+                )
+            pack_version = str(pack_row["version"])
+        if not isinstance(pack_version, str) or not pack_version:
+            raise GapError("pack_version must be a non-empty string")
+        if synthetic is None:
+            synthetic = _detect_synthetic(hospitals)
+        if not isinstance(synthetic, bool):
+            raise GapError("synthetic must be a boolean")
+
+        staged_scenarios = []
+        for scenario in stabilise_scenarios:
+            if scenario in (30, 120):
+                staged_scenarios.append(scenario)
+        # Keep the schema's two scenario columns explicit even if config is
+        # edited; missing scenarios remain NULL.
+
+        ordered_points = sorted(
+            points,
+            key=lambda p: (0 if p["dir"] == "F" else 1, float(p["km"]), p["id"]),
+        )
+        features: list[dict[str, Any]] = []
+        db_rows: list[tuple[Any, ...]] = []
+        raw_gaps: list[tuple[float, float]] = []
+        total_km = 0.0
+
+        for point in ordered_points:
+            point_id = point["id"]
+            emergency = _best_candidate(
+                point_id,
+                hospitals,
+                travel,
+                multiplier,
+                lambda h: bool(h.get("is_emergency")),
+            )
+            suitable = _best_candidate(
+                point_id,
+                hospitals,
+                travel,
+                multiplier,
+                lambda h: _hospital_matches_category(h, category, spec),
+            )
+            emergency_id = emergency[2] if emergency else None
+            emergency_sec = emergency[0] if emergency else None
+            suitable_id = suitable[2] if suitable else None
+            suitable_sec = suitable[0] if suitable else None
+
+            gap_raw: float | None = None
+            if emergency is not None and suitable is not None:
+                if suitable[0] < emergency[0]:
+                    raise GapError(
+                        f"negative gap for {point_id} {category} {period}: "
+                        f"suitable {suitable[2]} ({suitable[0]}s) is faster than "
+                        f"emergency {emergency[2]} ({emergency[0]}s); refusing to clamp"
+                    )
+                gap_raw = (suitable[0] - emergency[0]) / 60.0
+            gap_value = None if gap_raw is None else round(gap_raw, GAP_PRECISION)
+
+            direct_sec: int | None = None
+            staged_sec_30: int | None = None
+            staged_sec_120: int | None = None
+            if category == "red" and red_spec is not None:
+                if suitable is not None:
+                    direct_sec = suitable[0]
+                for scenario in staged_scenarios:
+                    value = _best_staged_seconds(
+                        point_id,
+                        hospitals,
+                        travel,
+                        hospital_travel,
+                        multiplier,
+                        red_spec["stabilise_levels"],
+                        red_spec["definitive_level"],
+                        red_spec,
+                        scenario,
+                        handover_sec,
+                    )
+                    if scenario == 30:
+                        staged_sec_30 = value
+                    elif scenario == 120:
+                        staged_sec_120 = value
+
+            db_rows.append(
+                (
+                    str(run["id"]),
+                    point_id,
+                    category,
+                    period,
+                    emergency_id,
+                    emergency_sec,
+                    suitable_id,
+                    suitable_sec,
+                    gap_value,
+                    direct_sec,
+                    staged_sec_30,
+                    staged_sec_120,
+                )
+            )
+
+            coordinates, length_km = _segment_geometry(
+                corridor,
+                oriented_coords,
+                cumulative,
+                total_m,
+                float(point["km"]),
+                point["dir"],
+            )
+            if coordinates is None:
+                # Endpoint demand point adds no road km; DB row is still
+                # computed above for lookup, but no zero-length feature is
+                # emitted or counted in distance summaries.
+                continue
+            total_km += length_km
+            if gap_raw is not None:
+                raw_gaps.append((gap_raw, length_km))
+            props = {
+                "point_id": point_id,
+                "km": float(point["km"]),
+                "dir": point["dir"],
+                "category": category,
+                "period": period,
+                "gap_min": gap_value,
+                "emergency_id": emergency_id,
+                "emergency_min": (
+                    None if emergency_sec is None else round(emergency_sec / 60.0, GAP_PRECISION)
+                ),
+                "suitable_id": suitable_id,
+                "suitable_min": (
+                    None if suitable_sec is None else round(suitable_sec / 60.0, GAP_PRECISION)
+                ),
+                "black_spot": point.get("black_spot"),
+            }
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "LineString", "coordinates": coordinates},
+                    "properties": props,
+                }
+            )
+
+        if raw_gaps:
+            gap_values = [gap for gap, _length in raw_gaps]
+            median_gap: float | None = round(
+                float(statistics.median(gap_values)), GAP_PRECISION
+            )
+            worst_gap: float | None = round(float(max(gap_values)), GAP_PRECISION)
+        else:
+            median_gap = None
+            worst_gap = None
+
+        def _km_where(predicate: Any) -> float:
+            return round(
+                sum(length for gap, length in raw_gaps if predicate(gap)),
+                GAP_PRECISION,
+            )
+
+        summary = {
+            "corridor": resolved_corridor,
+            "category": category,
+            "period": period,
+            "total_km": round(total_km, GAP_PRECISION),
+            "km_with_gap": _km_where(lambda gap: gap > 0.0),
+            "median_gap_min": median_gap,
+            "worst_gap_min": worst_gap,
+            "km_over_10": _km_where(lambda gap: gap > 10.0),
+            "km_over_20": _km_where(lambda gap: gap > 20.0),
+            "km_over_30": _km_where(lambda gap: gap > 30.0),
+        }
+        meta = {
+            "run_id": str(run["id"]),
+            "pack_version": pack_version,
+            "rules_version": rules_version,
+            "osm_date": osm_date,
+            "synthetic": synthetic,
+            "assumptions": {
+                "speed_day": speed_day,
+                "speed_night": speed_night,
+                "stabilise_min": stabilise_scenarios,
+            },
+        }
+        collection = {
+            "type": "FeatureCollection",
+            "summary": summary,
+            "meta": meta,
+            "features": features,
+        }
+
+        if write_db:
+            try:
+                with con:
+                    con.execute(
+                        "DELETE FROM gap_result WHERE run_id = ? AND category = ? "
+                        "AND period = ?",
+                        (str(run["id"]), category, period),
+                    )
+                    con.executemany(
+                        "INSERT INTO gap_result "
+                        "(run_id, demand_point_id, category, period, emergency_id, "
+                        "emergency_sec, suitable_id, suitable_sec, gap_min, direct_sec, "
+                        "staged_sec_30, staged_sec_120) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        db_rows,
+                    )
+            except sqlite3.Error as exc:
+                raise GapError(f"cannot store gap_result rows: {exc}") from exc
+
+        if write_file:
+            base_dir = Path(output_dir) if output_dir is not None else DEFAULT_GAP_DIR
+            target = base_dir / resolved_corridor / f"{category}_{period}.geojson"
+            _write_json_atomic(target, collection)
+
+        return collection
+
+
+def _write_json_atomic(target: Path, payload: Mapping[str, Any]) -> None:
+    try:
+        text = json.dumps(
+            payload, ensure_ascii=False, indent=2, allow_nan=False
+        ) + "\n"
+        data = text.encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise GapError(f"cannot serialise gap output: {exc}") from exc
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_name(f".{target.name}.tmp-{secrets.token_hex(6)}")
+    try:
+        with open(temp, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp, target)
+    except OSError as exc:
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise GapError(f"cannot write gap output {target}: {exc}") from exc
+
+
+def compute_all_gaps(
+    corridor_id: str | None = None,
+    *,
+    conn: sqlite3.Connection | str | os.PathLike[str] | None = None,
+    run_id: str | None = None,
+    categories: list[str] | tuple[str, ...] = VALID_CATEGORIES,
+    periods: list[str] | tuple[str, ...] = VALID_PERIODS,
+    rules_path: str | os.PathLike[str] | None = None,
+    speeds_path: str | os.PathLike[str] | None = None,
+    output_dir: str | os.PathLike[str] | None = None,
+    write_db: bool = True,
+    write_file: bool = True,
+    pack_version: str | None = None,
+    synthetic: bool | None = None,
+    now: datetime | str | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Compute all requested category/period combinations against one run.
+
+    The run is resolved once so results for different categories/periods can
+    never mix rows from different routing runs.
+    """
+    cat_list = [_require_category(value) for value in categories]
+    per_list = [_require_period(value) for value in periods]
+    if not cat_list:
+        raise GapError("at least one category is required")
+    if not per_list:
+        raise GapError("at least one period is required")
+    if corridor_id is None and run_id is None:
+        corridor_id = os.getenv("VITE_CORRIDOR_ID") or str(
+            read_corridor_config().get("id") or "corridor-x"
+        )
+    results: dict[str, dict[str, Any]] = {}
+    with connection_scope(conn, require_exists=True) as con:
+        try:
+            run = resolve_run(con, corridor_id=corridor_id, run_id=run_id)
+        except DataError as exc:
+            raise GapError(str(exc)) from exc
+        _ensure_complete_run(run)
+        selected_run_id = str(run["id"])
+        for category in cat_list:
+            for period in per_list:
+                results[f"{category}_{period}"] = compute_gaps(
+                    category,
+                    period,
+                    con,
+                    corridor_id=str(run["corridor_id"]),
+                    run_id=selected_run_id,
+                    rules_path=rules_path,
+                    speeds_path=speeds_path,
+                    output_dir=output_dir,
+                    write_db=write_db,
+                    write_file=write_file,
+                    pack_version=pack_version,
+                    synthetic=synthetic,
+                    now=now,
+                )
+    return results
+
+
+def main() -> int:  # pragma: no cover - thin CLI entry point
+    from .cli import main as cli_main
+
+    return cli_main(["gaps"])

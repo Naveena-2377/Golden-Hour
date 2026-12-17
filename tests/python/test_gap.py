@@ -1,0 +1,823 @@
+"""Isolated tests for the gap engine and stretch detector (M2-05 / Tasks 7-8)."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from pipeline._common import GapError
+from pipeline.gap import (
+    compute_all_gaps,
+    compute_gaps,
+    stretches,
+)
+from tests.python._db_helpers import (
+    SAMPLE_H2H,
+    SAMPLE_TRAVEL,
+    add_corridor,
+    add_demand_point,
+    add_exception,
+    add_h2h,
+    add_hospital,
+    add_rule_set,
+    add_run,
+    add_sample_hospitals,
+    add_sample_points,
+    add_source,
+    add_travel,
+    build_sample_db,
+    coord_at_km,
+    network_rows,
+    open_db,
+    point_id,
+    rules_from_yaml,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+GAP_FIXTURE = ROOT / "contracts" / "fixtures" / "gaps.sample.geojson"
+RUN_ID = "2026-12-16T09-30Z-sample"
+
+
+def _feature(km: float, direction: str, gap: float | None) -> dict[str, Any]:
+    return {
+        "type": "Feature",
+        "geometry": {
+            "type": "LineString",
+            "coordinates": [[80.0, 12.0], [80.01, 12.01]],
+        },
+        "properties": {
+            "point_id": point_id(km, direction),
+            "km": float(km),
+            "dir": direction,
+            "category": "red",
+            "period": "day",
+            "gap_min": gap,
+            "emergency_id": "H003",
+            "emergency_min": 5.0,
+            "suitable_id": "H001" if gap is not None else None,
+            "suitable_min": None if gap is None else 5.0 + gap,
+            "black_spot": None,
+        },
+    }
+
+
+def _collection(features: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "type": "FeatureCollection",
+        "summary": {},
+        "meta": {},
+        "features": features,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Contract fixture / red day computation
+
+
+def test_compute_gaps_red_day_matches_frozen_fixture(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    output_dir = tmp_path / "gaps"
+    collection = compute_gaps(
+        "red",
+        "day",
+        conn,
+        corridor_id="corridor-x",
+        run_id=RUN_ID,
+        output_dir=output_dir,
+        pack_version="2026.12.1",
+    )
+
+    fixture = json.loads(GAP_FIXTURE.read_text(encoding="utf-8"))
+    assert collection["type"] == "FeatureCollection"
+    assert collection["summary"] == fixture["summary"]
+    assert collection["meta"] == fixture["meta"]
+
+    assert len(collection["features"]) == 2
+    by_id = {f["properties"]["point_id"]: f for f in collection["features"]}
+    assert set(by_id) == {"P0420F", "P0800F"}
+    p42 = by_id["P0420F"]["properties"]
+    p80 = by_id["P0800F"]["properties"]
+    assert p42["gap_min"] == 17.0
+    assert p42["emergency_id"] == "H003" and p42["emergency_min"] == 5.0
+    assert p42["suitable_id"] == "H001" and p42["suitable_min"] == 22.0
+    assert p42["black_spot"] is None
+    assert p80["gap_min"] == 35.0
+    assert p80["emergency_id"] == "H002" and p80["emergency_min"] == 10.0
+    assert p80["suitable_id"] == "H001" and p80["suitable_min"] == 45.0
+
+    # LineString coordinates are lon-first and ordered in travel direction.
+    for feature in collection["features"]:
+        coords = feature["geometry"]["coordinates"]
+        assert feature["geometry"]["type"] == "LineString"
+        assert len(coords) >= 2
+        assert 76 <= coords[0][0] <= 81 and 7 <= coords[0][1] <= 14
+
+    # Output file is written under output_dir/corridor/category_period.geojson.
+    target = output_dir / "corridor-x" / "red_day.geojson"
+    assert target.exists()
+    on_disk = json.loads(target.read_text(encoding="utf-8"))
+    assert on_disk == collection
+
+    # DB rows: adjusted period seconds and direct/staged columns.
+    rows = conn.execute(
+        "SELECT * FROM gap_result WHERE run_id = ? AND category = 'red' "
+        "AND period = 'day' ORDER BY demand_point_id",
+        (RUN_ID,),
+    ).fetchall()
+    assert len(rows) == 2
+    row42, row80 = rows  # P0420F before P0800F
+    assert row42["demand_point_id"] == "P0420F"
+    assert (row42["emergency_id"], row42["emergency_sec"]) == ("H003", 300)
+    assert (row42["suitable_id"], row42["suitable_sec"]) == ("H001", 1320)
+    assert row42["gap_min"] == pytest.approx(17.0)
+    assert row42["direct_sec"] == 1320
+    assert row42["staged_sec_30"] == 3500  # 300 + 1800 + 0 + 1400
+    assert row42["staged_sec_120"] == 8900  # 300 + 7200 + 0 + 1400
+
+    assert row80["demand_point_id"] == "P0800F"
+    assert (row80["emergency_id"], row80["emergency_sec"]) == ("H002", 600)
+    assert (row80["suitable_id"], row80["suitable_sec"]) == ("H001", 2700)
+    assert row80["gap_min"] == pytest.approx(35.0)
+    assert row80["direct_sec"] == 2700
+    assert row80["staged_sec_30"] == 3720  # 720 + 1800 + 0 + 1200
+    assert row80["staged_sec_120"] == 9120  # 720 + 7200 + 0 + 1200
+    conn.close()
+
+
+def test_red_staged_scenarios_follow_speeds_handover_and_period_multiplier(tmp_path):
+    db_path = tmp_path / "gap.db"
+    conn = build_sample_db(db_path, speed_day=1.5, speed_night=1.25)
+    speeds_path = tmp_path / "speeds.yaml"
+    speeds_path.write_text(
+        "day: 1.5\nnight: 1.25\nnight_from: '20:00'\nnight_to: '06:00'\n"
+        "stabilise_scenarios_min: [30, 120]\nhandover_min: 0.5\n",
+        encoding="utf-8",
+    )
+    day = compute_gaps(
+        "red",
+        "day",
+        conn,
+        corridor_id="corridor-x",
+        run_id=RUN_ID,
+        speeds_path=speeds_path,
+        write_db=False,
+        write_file=False,
+        pack_version="2026.12.1",
+    )
+    assert day["summary"]["worst_gap_min"] == pytest.approx(52.5)
+    assert day["summary"]["median_gap_min"] == pytest.approx(39.0)
+
+    # write_db was false; inspect returned features for adjusted minute values.
+    p42 = next(f for f in day["features"] if f["properties"]["point_id"] == "P0420F")
+    p80 = next(f for f in day["features"] if f["properties"]["point_id"] == "P0800F")
+    # Base 300->450s (7.5m), 1320->1980s (33m), gap 25.5m.
+    assert p42["properties"]["emergency_min"] == pytest.approx(7.5)
+    assert p42["properties"]["suitable_min"] == pytest.approx(33.0)
+    assert p42["properties"]["gap_min"] == pytest.approx(25.5)
+    # Base 600->900s (15m), 2700->4050s (67.5m), gap 52.5m.
+    assert p80["properties"]["gap_min"] == pytest.approx(52.5)
+
+    night = compute_gaps(
+        "red",
+        "night",
+        conn,
+        corridor_id="corridor-x",
+        run_id=RUN_ID,
+        speeds_path=speeds_path,
+        write_db=True,
+        write_file=False,
+        pack_version="2026.12.1",
+    )
+    # 300*1.25=375, 1320*1.25=1650 => gap (1275)/60=21.25
+    # 600*1.25=750, 2700*1.25=3375 => gap 2625/60=43.75
+    assert night["summary"]["median_gap_min"] == pytest.approx(32.5)
+    assert night["summary"]["worst_gap_min"] == pytest.approx(43.75)
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category = 'red' AND period = 'night'"
+        ).fetchall()
+    }
+    # handover 0.5 min = 30 seconds.
+    assert rows["P0420F"]["staged_sec_30"] == 375 + 1800 + 30 + 1750
+    assert rows["P0420F"]["staged_sec_120"] == 375 + 7200 + 30 + 1750
+    assert rows["P0420F"]["direct_sec"] == 1650
+    # P0800F best staged is via H004 (900 -> L1 3375 plus h2h H004->H001 1500).
+    assert rows["P0800F"]["staged_sec_30"] == 900 + 1800 + 30 + 1500
+    assert rows["P0800F"]["staged_sec_120"] == 900 + 7200 + 30 + 1500
+    conn.close()
+
+
+def test_half_away_rounding_of_adjusted_leg_times(tmp_path):
+    db_path = tmp_path / "round.db"
+    conn = build_sample_db(
+        db_path,
+        travel={
+            "P0420F": {
+                "H001": (1320, 18400),
+                # 295 * 1.5 = 442.5 -> 443 half-away (banker's would give 442)
+                "H002": (480, 6000),
+                "H003": (295, 3500),
+                "H004": (900, 12000),
+            },
+            "P0800F": {
+                "H001": (2700, 36000),
+                "H002": (600, 8000),
+                "H003": (900, 12000),
+                "H004": (720, 9000),
+            },
+        },
+        speed_day=1.5,
+    )
+    collection = compute_gaps(
+        "red",
+        "day",
+        conn,
+        corridor_id="corridor-x",
+        run_id=RUN_ID,
+        pack_version="2026.12.1",
+        write_db=False,
+        write_file=False,
+    )
+    p42 = next(f for f in collection["features"] if f["properties"]["point_id"] == "P0420F")
+    # suitable 1320*1.5=1980 exact; emergency 295*1.5=442.5 -> 443.
+    assert p42["properties"]["emergency_min"] == pytest.approx(443 / 60, abs=1e-6)
+    assert p42["properties"]["suitable_min"] == pytest.approx(33.0)
+    assert p42["properties"]["gap_min"] == pytest.approx((1980 - 443) / 60, abs=1e-6)
+    conn.close()
+
+
+def test_fractional_gap_minutes_and_even_median(tmp_path):
+    db_path = tmp_path / "frac.db"
+    conn = build_sample_db(
+        db_path,
+        travel={
+            "P0420F": {"H001": (1320, 1), "H002": (500, 1), "H003": (300, 1),
+                       "H004": (900, 1)},
+            "P0800F": {"H001": (2700, 1), "H002": (600, 1), "H003": (900, 1),
+                       "H004": (720, 1)},
+        },
+    )
+    collection = compute_gaps(
+        "red",
+        "day",
+        conn,
+        corridor_id="corridor-x",
+        run_id=RUN_ID,
+        pack_version="2026.12.1",
+        write_db=False,
+        write_file=False,
+    )
+    p42 = next(f for f in collection["features"] if f["properties"]["point_id"] == "P0420F")
+    # (1320 - 300)/60 = 17 exactly; change to 290 for a repeating fraction.
+    assert p42["properties"]["gap_min"] == pytest.approx(17.0)
+    # Recompute with 290s emergency baseline: 1030/60 = 17.166666...
+    conn.execute("UPDATE travel SET seconds = 290 WHERE from_id='P0420F' AND hospital_id='H003'")
+    conn.commit()
+    collection = compute_gaps(
+        "red",
+        "day",
+        conn,
+        corridor_id="corridor-x",
+        run_id=RUN_ID,
+        pack_version="2026.12.1",
+        write_db=False,
+        write_file=False,
+    )
+    p42 = next(f for f in collection["features"] if f["properties"]["point_id"] == "P0420F")
+    assert p42["properties"]["gap_min"] == pytest.approx(round(1030 / 60, 6))
+    # Even count median averages the two middle values (fixture: 17 and 35).
+    assert collection["summary"]["median_gap_min"] == pytest.approx(
+        (1030 / 60 + 35.0) / 2, abs=1e-6
+    )
+    conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Categories, planning rules and periods
+
+
+def test_yellow_and_green_use_planning_preferred_group_not_select_fallback(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    yellow = compute_gaps(
+        "yellow", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    by_id = {f["properties"]["point_id"]: f["properties"] for f in yellow["features"]}
+    # P0420F: preferred gov L2/L3 = H002 (L3 gov, 480) vs emergency H003 300
+    # => 3 min. P0800F: H002 600 is itself the emergency baseline => 0 min.
+    assert by_id["P0420F"]["suitable_id"] == "H002"
+    assert by_id["P0420F"]["emergency_id"] == "H003"
+    assert by_id["P0420F"]["gap_min"] == pytest.approx(3.0)
+    assert by_id["P0800F"]["suitable_id"] == "H002"
+    assert by_id["P0800F"]["emergency_id"] == "H002"
+    assert by_id["P0800F"]["gap_min"] == pytest.approx(0.0)
+    assert yellow["summary"]["total_km"] == 2.0
+    assert yellow["summary"]["km_with_gap"] == 1.0  # zero gap is not "with gap"
+    assert yellow["summary"]["median_gap_min"] == pytest.approx(1.5)
+    assert yellow["summary"]["worst_gap_min"] == pytest.approx(3.0)
+    assert yellow["summary"]["km_over_10"] == 0.0  # strict > 10
+
+    # DB rows for non-red keep direct/staged NULL.
+    rows = conn.execute(
+        "SELECT * FROM gap_result WHERE category='yellow' AND period='day'"
+    ).fetchall()
+    # write_db False => none stored.
+    assert rows == []
+
+    green = compute_gaps(
+        "green", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    by_id = {f["properties"]["point_id"]: f["properties"] for f in green["features"]}
+    # Green prefers gov levels 1-3: H002 (L3 gov, 480) is nearest.
+    assert by_id["P0420F"]["suitable_id"] == "H002"
+    assert by_id["P0420F"]["gap_min"] == pytest.approx(3.0)
+    assert by_id["P0800F"]["gap_min"] == pytest.approx(0.0)
+    stored = conn.execute(
+        "SELECT * FROM gap_result WHERE category='green' AND period='day' "
+        "ORDER BY demand_point_id"
+    ).fetchall()
+    assert len(stored) == 2
+    for row in stored:
+        assert row["direct_sec"] is None
+        assert row["staged_sec_30"] is None
+        assert row["staged_sec_120"] is None
+    conn.close()
+
+
+def test_yellow_prefer_ownership_comes_from_rules(tmp_path):
+    path = tmp_path / "rule_override.db"
+    conn = open_db(path)
+    add_source(conn)
+    add_corridor(conn)
+    rules = rules_from_yaml()
+    rules["destination"]["yellow"] = {
+        "prefer": {"ownership": "private", "levels": [2, 3]}
+    }
+    add_rule_set(conn, rules=rules)
+    add_sample_points(conn)
+    add_sample_hospitals(conn)
+    add_run(conn)
+    travel_rows, h2h_rows = network_rows()
+    add_travel(conn, travel_rows)
+    add_h2h(conn, h2h_rows)
+    conn.commit()
+
+    yellow = compute_gaps(
+        "yellow", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    by_id = {f["properties"]["point_id"]: f["properties"] for f in yellow["features"]}
+    # Private L2 H003 is itself the emergency baseline -> zero gap.
+    assert by_id["P0420F"]["suitable_id"] == "H003"
+    assert by_id["P0420F"]["gap_min"] == pytest.approx(0.0)
+    assert by_id["P0800F"]["suitable_id"] == "H003"
+    assert by_id["P0800F"]["emergency_id"] == "H002"  # 600 < H003 900
+    assert by_id["P0800F"]["gap_min"] == pytest.approx(5.0)
+    conn.close()
+
+
+def test_runtime_exceptions_are_ignored_by_planning_gap(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    # Exception would exclude H003 in runtime select, but planning baseline is fixed.
+    add_exception(conn, hospital_id="H003", capability="emergency")
+    conn.commit()
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    p42 = next(f for f in collection["features"] if f["properties"]["point_id"] == "P0420F")
+    assert p42["properties"]["emergency_id"] == "H003"
+    assert p42["properties"]["gap_min"] == pytest.approx(17.0)
+    conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Null gaps / missing baselines / negative-gap safety
+
+
+def test_missing_suitable_destination_stores_nulls_and_excludes_from_stats(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    # Preferred gov L2/L3 hospitals lose emergency capability -> no suitable
+    # destination for Yellow. Emergency baseline still exists (H003; P0800F->H001).
+    conn.execute("UPDATE hospital SET is_emergency = 0 WHERE id IN ('H002','H004')")
+    conn.commit()
+    collection = compute_gaps(
+        "yellow", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1",
+    )
+    assert collection["summary"]["total_km"] == 2.0
+    assert collection["summary"]["km_with_gap"] == 0.0
+    assert collection["summary"]["km_over_10"] == 0.0
+    assert collection["summary"]["median_gap_min"] is None
+    assert collection["summary"]["worst_gap_min"] is None
+    for feature in collection["features"]:
+        props = feature["properties"]
+        assert props["gap_min"] is None
+        assert props["suitable_id"] is None
+        assert props["suitable_min"] is None
+        assert props["emergency_id"] in {"H001", "H003"}
+        assert props["emergency_min"] is not None
+    rows = conn.execute(
+        "SELECT * FROM gap_result WHERE category='yellow' AND period='day'"
+    ).fetchall()
+    assert len(rows) == 2
+    for row in rows:
+        assert row["suitable_id"] is None
+        assert row["suitable_sec"] is None
+        assert row["gap_min"] is None
+        assert row["emergency_id"] is not None
+        assert row["emergency_sec"] is not None
+    conn.close()
+
+
+def test_missing_emergency_baseline_stores_null_emergency_and_gap(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    conn.execute("UPDATE hospital SET is_emergency = 0")
+    conn.commit()
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1",
+    )
+    assert collection["summary"]["median_gap_min"] is None
+    assert collection["summary"]["worst_gap_min"] is None
+    assert collection["summary"]["total_km"] == 2.0
+    assert collection["summary"]["km_with_gap"] == 0.0
+    for feature in collection["features"]:
+        props = feature["properties"]
+        assert props["emergency_id"] is None
+        assert props["emergency_min"] is None
+        assert props["suitable_id"] is None
+        assert props["gap_min"] is None
+        # Contract type GapProperties declares emergency_id string/non-null;
+        # this null is the honest representation and is flagged for contract change.
+    conn.close()
+
+
+def test_zero_gap_counts_as_known_but_not_km_with_gap(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    # Make H001 the emergency baseline too and suitable -> gap 0 at both points.
+    travel = {
+        "P0420F": {"H001": (1320, 1), "H002": (1500, 1), "H003": (1400, 1),
+                   "H004": (1250, 1)},
+        "P0800F": {"H001": (2700, 1), "H002": (3000, 1), "H003": (2800, 1),
+                   "H004": (2600, 1)},
+    }
+    conn.execute("DELETE FROM travel")
+    rows, _ = network_rows(travel, {})
+    add_travel(conn, rows)
+    # Ensure only H001 is emergency; other emergency flags off.
+    conn.execute("UPDATE hospital SET is_emergency = CASE WHEN id='H001' THEN 1 ELSE 0 END")
+    conn.commit()
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    assert all(f["properties"]["gap_min"] == 0.0 for f in collection["features"])
+    summary = collection["summary"]
+    assert summary["median_gap_min"] == 0.0
+    assert summary["worst_gap_min"] == 0.0
+    assert summary["km_with_gap"] == 0.0
+    assert summary["km_over_10"] == 0.0
+    conn.close()
+
+
+def test_negative_gap_raises_gap_error_instead_of_clamping(tmp_path):
+    path = tmp_path / "negative.db"
+    conn = open_db(path)
+    add_source(conn)
+    add_corridor(conn)
+    rules = rules_from_yaml()
+    # Remove emergency requirement from Red so a non-emergency L1 can be
+    # "suitable" and faster than the emergency baseline -> inconsistent data.
+    rules["required_capabilities"]["red"] = ["surgery", "ct", "blood"]
+    add_rule_set(conn, rules=rules)
+    add_sample_points(conn)
+    add_sample_hospitals(conn)
+    conn.execute("UPDATE hospital SET is_emergency = 0 WHERE id = 'H001'")
+    conn.commit()
+    add_run(conn)
+    travel = copy.deepcopy(SAMPLE_TRAVEL)
+    travel["P0420F"]["H001"] = (100, 1)
+    travel_rows, h2h_rows = network_rows(travel, SAMPLE_H2H)
+    add_travel(conn, travel_rows)
+    add_h2h(conn, h2h_rows)
+    conn.commit()
+    with pytest.raises(GapError, match="negative gap"):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", write_db=False, write_file=False,
+        )
+    conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Geometry, both directions, endpoints, partial km
+
+
+def test_both_directions_endpoints_and_r_segment_geometry(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    # Add R at km 50 and two endpoint points that add no km:
+    # F at km_max=100 and R at km_min=0.
+    add_demand_point(conn, km=50.0, direction="R")
+    add_demand_point(conn, km=100.0, direction="F")
+    add_demand_point(conn, km=0.0, direction="R")
+    conn.commit()
+    extra_points = ["P0500R", "P1000F", "P0000R"]
+    extra_travel = []
+    for pid in extra_points:
+        for hid, (seconds, metres) in SAMPLE_TRAVEL["P0420F"].items():
+            extra_travel.append((pid, hid, seconds, metres))
+    add_travel(conn, extra_travel)
+    conn.commit()
+
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    # 3 real 1 km segments: P0420F, P0800F, P0050R. Endpoints add no km/features.
+    assert collection["summary"]["total_km"] == 3.0
+    assert collection["summary"]["km_with_gap"] == 3.0
+    assert len(collection["features"]) == 3
+    assert [f["properties"]["point_id"] for f in collection["features"]] == [
+        "P0420F", "P0800F", "P0500R",
+    ]
+    # DB still stores gap_result rows for every demand point, including endpoints.
+    rows = conn.execute(
+        "SELECT demand_point_id FROM gap_result WHERE category='red' AND period='day'"
+    ).fetchall()
+    assert len(rows) == 5
+    assert {row["demand_point_id"] for row in rows} == {
+        "P0420F", "P0800F", "P0500R", "P0000R", "P1000F",
+    }
+
+    features = {f["properties"]["point_id"]: f for f in collection["features"]}
+    r_coords = features["P0500R"]["geometry"]["coordinates"]
+    r_start_km50 = coord_at_km(50.0)
+    r_end_km49 = coord_at_km(49.0)
+    # R segment runs from km 50 backwards to km 49.
+    assert r_coords[0][0] == pytest.approx(r_start_km50[1], abs=1e-5)
+    assert r_coords[0][1] == pytest.approx(r_start_km50[0], abs=1e-5)
+    assert r_coords[-1][0] == pytest.approx(r_end_km49[1], abs=1e-5)
+    assert r_coords[-1][1] == pytest.approx(r_end_km49[0], abs=1e-5)
+    conn.close()
+
+
+def test_partial_km_segment_length_and_weighted_summary(tmp_path):
+    conn = build_sample_db(tmp_path / "partial.db")
+    # Corridor bounds 0..100.5 so F at km 100 creates a 0.5 km partial segment.
+    conn.execute("UPDATE corridor SET km_max = 100.5 WHERE id='corridor-x'")
+    # Add F at km 100.0 (P1000F) and R at km 0.5? ID P0005R segment [-0.5,0.5]
+    # clipped to 0 -> 0.5 km partial segment.
+    add_demand_point(conn, km=100.0, direction="F")
+    add_demand_point(conn, km=0.5, direction="R")
+    conn.commit()
+    extra_travel = []
+    for pid in ("P1000F", "P0005R"):
+        for hid, (seconds, metres) in SAMPLE_TRAVEL["P0420F"].items():
+            extra_travel.append((pid, hid, seconds, metres))
+    add_travel(conn, extra_travel)
+    conn.commit()
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    # 1 + 1 + 0.5 (km100 F) + 0.5 (km0.5 R partial clipped)= 3.0 km.
+    assert collection["summary"]["total_km"] == pytest.approx(3.0)
+    assert collection["summary"]["km_with_gap"] == pytest.approx(3.0)
+    assert collection["summary"]["km_over_10"] == pytest.approx(3.0)
+    conn.close()
+
+
+def test_geojson_stored_in_reverse_order_is_reoriented(tmp_path):
+    conn = build_sample_db(tmp_path / "reverse.db")
+    # Store geometry coordinates reversed; engine must orient km increasing.
+    row = conn.execute("SELECT geojson FROM corridor WHERE id='corridor-x'").fetchone()
+    geojson = json.loads(row["geojson"])
+    geojson["coordinates"] = list(reversed(geojson["coordinates"]))
+    conn.execute(
+        "UPDATE corridor SET geojson = ? WHERE id='corridor-x'",
+        (json.dumps(geojson),),
+    )
+    conn.commit()
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    feature = next(
+        f for f in collection["features"] if f["properties"]["point_id"] == "P0420F"
+    )
+    coords = feature["geometry"]["coordinates"]
+    start = coord_at_km(42.0)
+    end = coord_at_km(43.0)
+    assert coords[0][0] == pytest.approx(start[1], abs=1e-5)
+    assert coords[0][1] == pytest.approx(start[0], abs=1e-5)
+    assert coords[-1][0] == pytest.approx(end[1], abs=1e-5)
+    assert coords[-1][1] == pytest.approx(end[0], abs=1e-5)
+    conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Metadata / idempotence / all category-period runs / errors
+
+
+def test_pack_version_meta_resolution_prefers_explicit_then_run_then_current(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    # No pack release -> explicit version is required, metadata is never invented.
+    with pytest.raises(GapError, match="no pack release"):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            write_db=False, write_file=False,
+        )
+    # Insert release linked to the run; meta resolves it.
+    conn.execute(
+        "INSERT INTO pack_release (corridor_id, version, sha256, size_bytes, demo, "
+        "rules_version, run_id, built_at, file_path, is_current, published_at) "
+        "VALUES ('corridor-x', '2026.12.1', ?, 10, 1, '0.1-demo', ?, "
+        "'2026-12-16T09:00:00Z', 'x.json', 1, '2026-12-16T09:00:00Z')",
+        ("a" * 64, RUN_ID),
+    )
+    conn.commit()
+    inferred = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        write_db=False, write_file=False,
+    )
+    assert inferred["meta"]["pack_version"] == "2026.12.1"
+    explicit = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2099.01.7", write_db=False, write_file=False,
+    )
+    assert explicit["meta"]["pack_version"] == "2099.01.7"
+    conn.close()
+
+
+def test_recompute_is_idempotent_and_only_replaces_target_combo(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    first = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    compute_gaps(
+        "red", "night", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    second = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    assert first == second
+    day_count = conn.execute(
+        "SELECT COUNT(*) FROM gap_result WHERE category='red' AND period='day'"
+    ).fetchone()[0]
+    night_count = conn.execute(
+        "SELECT COUNT(*) FROM gap_result WHERE category='red' AND period='night'"
+    ).fetchone()[0]
+    assert day_count == 2 and night_count == 2
+    conn.close()
+
+
+def test_compute_all_gaps_produces_six_combinations(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    output_dir = tmp_path / "gaps"
+    results = compute_all_gaps(
+        "corridor-x", conn=conn, run_id=RUN_ID, output_dir=output_dir,
+        pack_version="2026.12.1",
+    )
+    assert set(results) == {
+        "red_day", "red_night", "yellow_day", "yellow_night",
+        "green_day", "green_night",
+    }
+    for key, collection in results.items():
+        assert collection["summary"]["total_km"] == 2.0
+        category, period = key.split("_")
+        assert collection["summary"]["category"] == category
+        assert collection["summary"]["period"] == period
+        assert (output_dir / "corridor-x" / f"{key}.geojson").exists()
+    assert conn.execute("SELECT COUNT(*) FROM gap_result").fetchone()[0] == 12
+    conn.close()
+
+
+def test_synthetic_flag_detection_and_override(tmp_path):
+    conn = build_sample_db(
+        tmp_path / "realish.db", source_name="Official health department"
+    )
+    detected = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=False, write_file=False,
+    )
+    assert detected["meta"]["synthetic"] is False
+    forced = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", synthetic=True, write_db=False, write_file=False,
+    )
+    assert forced["meta"]["synthetic"] is True
+    conn.close()
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "match"),
+    [
+        ({"category": "blue", "period": "day"}, "invalid category"),
+        ({"category": "red", "period": "dawn"}, "invalid period"),
+        ({"category": "red", "period": "day", "run_id": "missing-run"}, "run not found"),
+        ({"category": "red", "period": "day", "corridor_id": "other"}, "no routing run"),
+        ({"category": "red", "period": "day", "pack_version": ""}, "pack_version"),
+        (
+            {
+                "category": "red",
+                "period": "day",
+                "pack_version": "2026.12.1",
+                "synthetic": "yes",
+            },
+            "synthetic",
+        ),
+    ],
+)
+def test_compute_gaps_input_validation(tmp_path, kwargs, match):
+    conn = build_sample_db(tmp_path / "gap.db")
+    category = kwargs.pop("category")
+    period = kwargs.pop("period")
+    with pytest.raises(GapError, match=match):
+        compute_gaps(
+            category, period, conn, write_db=False, write_file=False, **kwargs
+        )
+    conn.close()
+
+
+def test_incomplete_run_is_rejected(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    conn.execute(
+        "UPDATE run SET notes = ? WHERE id = ?",
+        (json.dumps({"complete": False}), RUN_ID),
+    )
+    conn.commit()
+    with pytest.raises(GapError, match="incomplete"):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", write_db=False, write_file=False,
+        )
+    conn.close()
+
+
+def test_travel_reference_or_value_errors_are_gap_errors(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    # An unchecked hospital exists and is referenced by travel, but is gated
+    # out of the planning hospital set -> explicit GapError, never silently used.
+    add_hospital(
+        conn, "H999", lat=12.93, lon=80.08, level=2, ownership="private",
+        coords_checked=0,
+    )
+    add_travel(conn, [("P0420F", "H999", 200, 2000)])
+    conn.commit()
+    with pytest.raises(GapError, match="unknown/gated-out"):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", write_db=False, write_file=False,
+        )
+    conn.close()
+
+    conn2 = build_sample_db(tmp_path / "gap2.db")
+    conn2.execute(
+        "UPDATE travel SET seconds = -5 WHERE from_id='P0420F' AND hospital_id='H001'"
+    )
+    conn2.commit()
+    with pytest.raises(GapError, match="non-negative"):
+        compute_gaps(
+            "red", "day", conn2, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", write_db=False, write_file=False,
+        )
+    conn2.close()
+
+
+def test_missing_rules_config_or_invalid_rules(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    conn.execute("DELETE FROM rule_set")
+    conn.commit()
+    bad_rules = tmp_path / "bad_rules.yaml"
+    bad_rules.write_text("version: '0.1-demo'\nstatus: draft\n", encoding="utf-8")
+    with pytest.raises(GapError):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", rules_path=bad_rules,
+            write_db=False, write_file=False,
+        )
+    # A config missing version/status still loads from DB if present; explicit
+    # version mismatch via a different run references missing rule set.
+    conn.execute(
+        "INSERT INTO run (id, corridor_id, started_at, osm_date, engine, speed_day, "
+        "speed_night, stabilise_min, rules_version, notes) VALUES "
+        "('bad-rules-run', 'corridor-x', '2026-12-16T10:00:00Z', '2026-12-01', "
+        "'osrm', 1.0, 1.0, 30, 'missing-version', '{\"complete\":true}')"
+    )
+    conn.commit()
+    with pytest.raises(GapError):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id="bad-rules-run",
+            pack_version="2026.12.1", write_db=False, write_file=False,
+        )
+    conn.close()
