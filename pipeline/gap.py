@@ -180,7 +180,15 @@ def _validate_rule_caps_and_group(
 
 
 def _meets_capabilities(hospital: Mapping[str, Any], caps: list[str]) -> bool:
+    restored = hospital.get("restored_capabilities") or ()
+    if isinstance(restored, (str, bytes)):
+        raise GapError("restored_capabilities must be a sequence of capabilities")
+    restored_set = set(restored)
     for capability in caps:
+        if capability in restored_set:
+            # What-if scenario overlay (A13): explicitly restored capability
+            # satisfies the requirement without claiming real availability.
+            continue
         if capability == "emergency":
             if not bool(hospital.get("is_emergency")):
                 return False
@@ -192,6 +200,65 @@ def _meets_capabilities(hospital: Mapping[str, Any], caps: list[str]) -> bool:
         else:
             raise GapError(f"unknown capability: {capability!r}")
     return True
+
+
+def _apply_hospital_overrides(
+    hospitals: list[dict[str, Any]],
+    overrides: Mapping[str, Mapping[str, Any]] | None,
+) -> list[dict[str, Any]]:
+    """Return copied hospitals with scenario-only overrides applied.
+
+    Internal hook used by ``pipeline.whatif``.  Only ``level`` and
+    ``restored_capabilities`` overlays are accepted; the database rows and
+    original mappings are never modified.
+    """
+    if overrides is None:
+        return hospitals
+    if not isinstance(overrides, Mapping):
+        raise GapError("hospital_overrides must be a mapping")
+    by_id = {hospital["id"]: hospital for hospital in hospitals}
+    unknown = sorted(set(overrides) - set(by_id))
+    if unknown:
+        raise GapError(f"unknown hospital override: {unknown[0]!r}")
+    result: list[dict[str, Any]] = []
+    for hospital in hospitals:
+        copy_hospital = dict(hospital)
+        override = overrides.get(hospital["id"])
+        if override is not None:
+            if not isinstance(override, Mapping):
+                raise GapError(
+                    f"override for hospital {hospital['id']} must be an object"
+                )
+            extra = set(override) - {"level", "restored_capabilities"}
+            if extra:
+                raise GapError(
+                    f"unknown override fields for hospital {hospital['id']}: "
+                    f"{', '.join(sorted(extra))}"
+                )
+            if "level" in override:
+                level = override["level"]
+                if isinstance(level, bool) or not isinstance(level, int) or level not in VALID_LEVELS:
+                    raise GapError(
+                        f"override level for hospital {hospital['id']} must be 1, 2 or 3"
+                    )
+                copy_hospital["level"] = level
+            if "restored_capabilities" in override:
+                raw_caps = override["restored_capabilities"]
+                if isinstance(raw_caps, (str, bytes)) or not isinstance(raw_caps, (list, tuple, set, frozenset)):
+                    raise GapError(
+                        f"restored_capabilities for hospital {hospital['id']} must be a sequence"
+                    )
+                caps: list[str] = []
+                for capability in raw_caps:
+                    if not isinstance(capability, str) or capability not in VALID_CAPABILITIES:
+                        raise GapError(
+                            f"unknown capability override: {capability!r}"
+                        )
+                    if capability not in caps:
+                        caps.append(capability)
+                copy_hospital["restored_capabilities"] = tuple(sorted(caps))
+        result.append(copy_hospital)
+    return result
 
 
 def _hospital_matches_category(
@@ -395,6 +462,7 @@ def compute_gaps(
     pack_version: str | None = None,
     synthetic: bool | None = None,
     now: datetime | str | None = None,
+    hospital_overrides: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Compute one category/period gap collection, store DB rows and GeoJSON.
 
@@ -458,6 +526,7 @@ def compute_gaps(
             hospitals = load_hospitals(con, gated=True)
         except DataError as exc:
             raise GapError(str(exc)) from exc
+        hospitals = _apply_hospital_overrides(hospitals, hospital_overrides)
         hospital_by_id = {hospital["id"]: hospital for hospital in hospitals}
         hospital_ids = set(hospital_by_id)
         point_ids = {point["id"] for point in points}
@@ -520,7 +589,7 @@ def compute_gaps(
                 hospitals,
                 travel,
                 multiplier,
-                lambda h: bool(h.get("is_emergency")),
+                lambda h: _meets_capabilities(h, ["emergency"]),
             )
             suitable = _best_candidate(
                 point_id,
