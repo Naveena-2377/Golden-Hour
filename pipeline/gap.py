@@ -13,6 +13,20 @@ rounded half away from zero.  The base ``travel`` rows are never modified.
 Null gaps mean "no suitable hospital" (or no emergency baseline) and are never
 treated as zero.  A negative computed gap is inconsistent data and raises
 ``GapError`` rather than being silently clamped.
+
+Direct versus staged planning scenarios (Red only, hypothetical planning
+information -- not treatment instructions) use the existing stored matrices::
+
+    direct_sec        = t(point -> Red L1 suitable)
+    staged_sec_{30,120} = t(point -> stabilise L2/3)
+                        + stabilise_min * 60   (fixed scenario duration)
+                        + handover_sec         (config placeholder, default 0)
+                        + t(stabilise -> L1)   (stored hospital_travel)
+
+Only the two travel legs receive the day/night period multiplier; fixed
+stabilise and handover assumptions are never multiplied.  The two schema
+columns are filled only when configured in ``speeds.yaml`` and remain NULL
+when no candidate/route exists or a scenario is not configured.
 """
 
 from __future__ import annotations
@@ -515,7 +529,10 @@ def compute_gaps(
             )
         except DataError as exc:
             raise GapError(str(exc)) from exc
-        speeds_config = load_speeds_config(speeds_path)
+        try:
+            speeds_config = load_speeds_config(speeds_path)
+        except (ConfigError, DataError) as exc:
+            raise GapError(str(exc)) from exc
         multiplier = speed_day if period == "day" else speed_night
         stabilise_scenarios = [int(v) for v in speeds_config["stabilise_scenarios_min"]]
         if sorted(stabilise_scenarios) != stabilise_scenarios:

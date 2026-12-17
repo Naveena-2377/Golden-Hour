@@ -1,6 +1,10 @@
-# Assumptions, labelled in packs and on the dashboard. M2 edits after road tests (M1-10).
+# Planning assumptions, labelled in packs and on the dashboard. M2 edits after road tests (M1-10).
 day: 1.0
 night: 1.0
 night_from: "20:00"
 night_to: "06:00"
+# Fixed stabilise scenarios (minutes); not scaled by day/night multipliers.
 stabilise_scenarios_min: [30, 120]
+# Handover placeholder (minutes) until confirmed by clinicians; only travel
+# legs receive the day/night multiplier in direct/staged scenarios.
+handover_min: 0

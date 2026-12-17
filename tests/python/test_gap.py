@@ -298,6 +298,311 @@ def test_fractional_gap_minutes_and_even_median(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# Direct vs staged planning scenarios (Task 13 / M2-08)
+
+
+def test_direct_route_unavailable_keeps_direct_null_while_h2h_staged_stays_known(
+    tmp_path,
+):
+    conn = build_sample_db(tmp_path / "staged-direct-missing.db")
+    conn.execute(
+        "DELETE FROM travel WHERE from_id = 'P0420F' AND hospital_id = 'H001'"
+    )
+    conn.commit()
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category='red' AND period='day'"
+        ).fetchall()
+    }
+    p42 = rows["P0420F"]
+    assert p42["suitable_id"] is None and p42["suitable_sec"] is None
+    assert p42["gap_min"] is None
+    assert p42["direct_sec"] is None
+    # Staged travel still works from the stored point->stabiliser and h2h legs:
+    # best is H003 (L2): 300 + 1800 + 0 + 1400 = 3500.
+    assert p42["staged_sec_30"] == 3500
+    assert p42["staged_sec_120"] == 8900
+    assert rows["P0800F"]["direct_sec"] == 2700
+    assert rows["P0800F"]["staged_sec_30"] == 3720
+    conn.close()
+
+
+def test_missing_second_leg_route_leaves_staged_unknown_without_fallback(tmp_path):
+    conn = build_sample_db(tmp_path / "staged-leg2-missing.db")
+    conn.execute("DELETE FROM hospital_travel")
+    conn.commit()
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category='red' AND period='day'"
+        ).fetchall()
+    }
+    for row in rows.values():
+        assert row["direct_sec"] is not None
+        assert row["staged_sec_30"] is None
+        assert row["staged_sec_120"] is None
+
+    # Supplying only one second-leg route fills staged times from that leg and
+    # not from the missing stabiliser->L1 routes.
+    add_h2h(conn, [("H004", "H001", 1200, 21000)])
+    conn.commit()
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category='red' AND period='day'"
+        ).fetchall()
+    }
+    assert rows["P0420F"]["staged_sec_30"] == 900 + 1800 + 1200
+    assert rows["P0420F"]["staged_sec_120"] == 900 + 7200 + 1200
+    assert rows["P0800F"]["staged_sec_30"] == 720 + 1800 + 1200
+    assert rows["P0800F"]["staged_sec_120"] == 720 + 7200 + 1200
+    conn.close()
+
+
+def test_missing_stabilise_or_definitive_candidate_leaves_staged_null(tmp_path):
+    # No stabilise levels configured: direct L1 stays known, staged is unknown.
+    conn = build_sample_db(tmp_path / "staged-no-stab.db")
+    body = json.loads(
+        conn.execute("SELECT body FROM rule_set WHERE version='0.1-demo'").fetchone()[0]
+    )
+    body["destination"]["red"]["stabilise_levels"] = []
+    conn.execute(
+        "UPDATE rule_set SET body = ? WHERE version='0.1-demo'", (json.dumps(body),)
+    )
+    conn.commit()
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category='red' AND period='day'"
+        ).fetchall()
+    }
+    assert rows["P0420F"]["direct_sec"] == 1320
+    assert rows["P0420F"]["staged_sec_30"] is None
+    assert rows["P0420F"]["staged_sec_120"] is None
+    conn.close()
+
+    # No definitive L1 destination: both direct and staged are unknown.
+    conn = build_sample_db(tmp_path / "staged-no-l1.db")
+    conn.execute("UPDATE designation SET level = 2 WHERE hospital_id = 'H001'")
+    conn.commit()
+    collection = compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", write_db=True, write_file=False,
+    )
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category='red' AND period='day'"
+        ).fetchall()
+    }
+    for row in rows.values():
+        assert row["gap_min"] is None
+        assert row["direct_sec"] is None
+        assert row["staged_sec_30"] is None
+        assert row["staged_sec_120"] is None
+    assert collection["summary"]["median_gap_min"] is None
+    conn.close()
+
+
+def test_missing_handover_assumption_uses_labelled_zero_placeholder(tmp_path):
+    conn = build_sample_db(tmp_path / "staged-handover-default.db")
+    without_handover = tmp_path / "speeds-no-handover.yaml"
+    without_handover.write_text(
+        "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+        "stabilise_scenarios_min: [30, 120]\n",
+        encoding="utf-8",
+    )
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", speeds_path=without_handover,
+        write_db=True, write_file=False,
+    )
+    rows = {
+        row["demand_point_id"]: row
+        for row in conn.execute(
+            "SELECT * FROM gap_result WHERE category='red' AND period='day'"
+        ).fetchall()
+    }
+    assert rows["P0420F"]["staged_sec_30"] == 300 + 1800 + 0 + 1400
+    assert rows["P0420F"]["staged_sec_120"] == 300 + 7200 + 0 + 1400
+    # Repository assumption file labels the placeholder explicitly.
+    config_text = (ROOT / "config" / "speeds.yaml").read_text(encoding="utf-8")
+    assert "handover_min: 0" in config_text
+    assert "Handover placeholder" in config_text
+    conn.close()
+
+
+@pytest.mark.parametrize(
+    ("speeds_body", "match"),
+    [
+        (
+            (
+                "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+                "stabilise_scenarios_min: [30, 45]\n"
+            ),
+            "must be 30 or 120",
+        ),
+        (
+            (
+                "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+                "stabilise_scenarios_min: []\n"
+            ),
+            "non-empty list",
+        ),
+        (
+            (
+                "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+                "stabilise_scenarios_min: [true]\n"
+            ),
+            "must be 30 or 120",
+        ),
+        (
+            (
+                "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+                "stabilise_scenarios_min: [30, 120]\nhandover_min: -1\n"
+            ),
+            "speeds.handover_min must be non-negative",
+        ),
+        (
+            (
+                "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+                "stabilise_scenarios_min: [30, 120]\nhandover_min: soon\n"
+            ),
+            "speeds.handover_min must be a finite number",
+        ),
+    ],
+)
+def test_invalid_staged_scenario_duration_or_handover_is_rejected(
+    tmp_path, speeds_body, match
+):
+    conn = build_sample_db(tmp_path / "staged-invalid.db")
+    speeds = tmp_path / "bad-speeds.yaml"
+    speeds.write_text(speeds_body, encoding="utf-8")
+    with pytest.raises(GapError, match=match):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", speeds_path=speeds,
+            write_db=False, write_file=False,
+        )
+    conn.close()
+
+
+def test_staged_fixed_durations_and_handover_are_not_period_multiplied(tmp_path):
+    conn = build_sample_db(
+        tmp_path / "staged-multiplier.db", speed_day=2.0, speed_night=4.0
+    )
+    speeds = tmp_path / "speeds.yaml"
+    speeds.write_text(
+        "day: 2.0\nnight: 4.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+        "stabilise_scenarios_min: [30, 120]\nhandover_min: 0.5\n",
+        encoding="utf-8",
+    )
+    for period in ("day", "night"):
+        compute_gaps(
+            "red", period, conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", speeds_path=speeds,
+            write_db=True, write_file=False,
+        )
+    rows = {
+        (row["period"], row["demand_point_id"]): row
+        for row in conn.execute("SELECT * FROM gap_result").fetchall()
+    }
+    # Day 2x on travel legs only, fixed 1800/7200 and handover 30:
+    # P0420F best staged via H003: 300*2 + 1800 + 30 + 1400*2 = 5230.
+    assert rows[("day", "P0420F")]["staged_sec_30"] == 600 + 1800 + 30 + 2800
+    assert rows[("day", "P0420F")]["staged_sec_120"] == 600 + 7200 + 30 + 2800
+    assert rows[("day", "P0420F")]["direct_sec"] == 1320 * 2
+    # Night 4x on travel legs only: 1200 + 1800 + 30 + 5600 = 8630.
+    assert rows[("night", "P0420F")]["staged_sec_30"] == 1200 + 1800 + 30 + 5600
+    assert rows[("night", "P0420F")]["staged_sec_120"] == 1200 + 7200 + 30 + 5600
+    assert rows[("night", "P0420F")]["direct_sec"] == 1320 * 4
+    # P0800F best staged via H004: day 720*2+1800+30+1200*2=5670.
+    assert rows[("day", "P0800F")]["staged_sec_30"] == 720 * 2 + 1800 + 30 + 1200 * 2
+    assert rows[("night", "P0800F")]["staged_sec_30"] == 720 * 4 + 1800 + 30 + 1200 * 4
+    conn.close()
+
+
+def test_identical_direct_and_staged_times_are_both_stored_independently(tmp_path):
+    travel = copy.deepcopy(SAMPLE_TRAVEL)
+    h2h = copy.deepcopy(SAMPLE_H2H)
+    travel["P0420F"]["H001"] = (2100, 29400)
+    travel["P0420F"]["H003"] = (100, 1400)
+    h2h["H003"]["H001"] = (200, 2800)
+    conn = build_sample_db(tmp_path / "staged-identical.db", travel=travel, h2h=h2h)
+    for _ in range(2):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", write_db=True, write_file=False,
+        )
+    row = conn.execute(
+        "SELECT * FROM gap_result WHERE demand_point_id='P0420F' "
+        "AND category='red' AND period='day'"
+    ).fetchone()
+    # Direct point->L1 = 2100; staged via H003 = 100 + 1800 + 0 + 200 = 2100.
+    assert row["direct_sec"] == 2100
+    assert row["staged_sec_30"] == 2100
+    assert row["staged_sec_120"] == 100 + 7200 + 0 + 200
+    conn.close()
+
+
+def test_configured_stabilise_subset_and_duplicate_order(tmp_path):
+    conn = build_sample_db(tmp_path / "staged-subset.db")
+    subset = tmp_path / "speeds-subset.yaml"
+    subset.write_text(
+        "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+        "stabilise_scenarios_min: [30]\nhandover_min: 0\n",
+        encoding="utf-8",
+    )
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", speeds_path=subset,
+        write_db=True, write_file=False,
+    )
+    row = conn.execute(
+        "SELECT * FROM gap_result WHERE demand_point_id='P0420F' "
+        "AND category='red' AND period='day'"
+    ).fetchone()
+    assert row["staged_sec_30"] == 3500
+    assert row["staged_sec_120"] is None
+
+    ordered = tmp_path / "speeds-ordered.yaml"
+    ordered.write_text(
+        "day: 1.0\nnight: 1.0\nnight_from: '20:00'\nnight_to: '06:00'\n"
+        "stabilise_scenarios_min: [120, 30, 120]\nhandover_min: 0\n",
+        encoding="utf-8",
+    )
+    compute_gaps(
+        "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+        pack_version="2026.12.1", speeds_path=ordered,
+        write_db=True, write_file=False,
+    )
+    row = conn.execute(
+        "SELECT * FROM gap_result WHERE demand_point_id='P0420F' "
+        "AND category='red' AND period='day'"
+    ).fetchone()
+    assert row["staged_sec_30"] == 3500
+    assert row["staged_sec_120"] == 8900
+    conn.close()
+
+
+# ---------------------------------------------------------------------------
 # Categories, planning rules and periods
 
 
