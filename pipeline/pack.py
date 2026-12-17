@@ -886,9 +886,12 @@ def compare_candidate_pruning(
         full_cands = full_candidates.get(point_id)
         if full_cands is None:
             continue
-        full_point = copy.deepcopy(point)
+        # select() is pure and never mutates its inputs, so the same point,
+        # pack view and normalised exceptions can be reused without deepcopy
+        # for each colour/period comparison.
+        full_point = dict(point)
         full_point["cands"] = [list(cand) for cand in full_cands]
-        reduced_point = copy.deepcopy(point)
+        reduced_point = point
         for colour in colours:
             for period in periods:
                 reduced_entry: Any
@@ -896,9 +899,9 @@ def compare_candidate_pruning(
                 try:
                     reduced_entry = select(
                         colour,
-                        copy.deepcopy(reduced_point),
+                        reduced_point,
                         pack_view,
-                        copy.deepcopy(exceptions_list),
+                        exceptions_list,
                         now,
                         period,
                     )
@@ -907,9 +910,9 @@ def compare_candidate_pruning(
                 try:
                     full_entry = select(
                         colour,
-                        copy.deepcopy(full_point),
+                        full_point,
                         pack_view,
-                        copy.deepcopy(exceptions_list),
+                        exceptions_list,
                         now,
                         period,
                     )
@@ -1074,6 +1077,12 @@ def build(
                 row, f"hospital_travel {from_id}->{to_id}"
             )
 
+        # Group travel rows by demand point once; the candidate loop used to
+        # rescan the whole run matrix for every point.
+        travel_by_point: dict[str, list[tuple[str, tuple[int, int]]]] = {}
+        for (pid, hid), pair in travel.items():
+            travel_by_point.setdefault(pid, []).append((hid, pair))
+
         # ---- candidate pruning and full-matrix comparison source ----
         full_candidates: dict[str, list[list[Any]]] = {}
         pack_points: list[dict[str, Any]] = []
@@ -1084,9 +1093,7 @@ def build(
             point_id = point["id"]
             groups: dict[tuple[int, str], list[tuple[int, int, str]]] = {}
             all_entries: list[tuple[int, int, str]] = []
-            for (travel_point, hospital_id), (seconds, metres) in travel.items():
-                if travel_point != point_id:
-                    continue
+            for hospital_id, (seconds, metres) in travel_by_point.get(point_id, ()):
                 hospital = pack_hospitals[hospital_id]
                 entry = (seconds, metres, hospital_id)
                 all_entries.append(entry)

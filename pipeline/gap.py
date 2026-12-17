@@ -396,62 +396,49 @@ def _adjusted(base_seconds: int, multiplier: float) -> int:
 
 def _best_candidate(
     point_id: str,
-    hospitals: list[dict[str, Any]],
     travel: Mapping[tuple[str, str], tuple[int, int]],
-    multiplier: float,
-    predicate: Any,
+    adjusted_leg: Any,
+    eligible_hospitals: list[dict[str, Any]],
 ) -> tuple[int, int, str] | None:
     best: tuple[int, int, str] | None = None
-    for hospital in hospitals:
-        if not predicate(hospital):
-            continue
+    for hospital in eligible_hospitals:
         route = travel.get((point_id, hospital["id"]))
         if route is None:
             continue
-        seconds = _adjusted(route[0], multiplier)
+        seconds = adjusted_leg(route[0])
         candidate = (seconds, route[1], hospital["id"])
         if best is None or candidate < best:
             best = candidate
     return best
 
 
-def _best_staged_seconds(
+def _best_staged_base_seconds(
     point_id: str,
-    hospitals: list[dict[str, Any]],
+    stabs: list[dict[str, Any]],
+    l1_targets: list[dict[str, Any]],
     travel: Mapping[tuple[str, str], tuple[int, int]],
     hospital_travel: Mapping[tuple[str, str], tuple[int, int]],
-    multiplier: float,
-    stab_levels: list[int],
-    definitive_level: int,
-    red_spec: Mapping[str, Any],
-    stabilise_min: int,
-    handover_sec: int,
+    adjusted_leg: Any,
 ) -> int | None:
-    stab_set = set(stab_levels)
-    stabs = [h for h in hospitals if h.get("level") in stab_set]
-    l1_targets = [
-        h
-        for h in hospitals
-        if h.get("level") == definitive_level
-        and _meets_capabilities(h, red_spec["required_capabilities"])
-    ]
+    """Return min adjusted travel-leg seconds for a staged plan, or None.
+
+    Fixed stabilise/hand-over durations are scenario constants added by the
+    caller; the leg minimum is identical for every configured scenario.
+    """
     best: tuple[int, str, str] | None = None
     for stab in stabs:
         leg1 = travel.get((point_id, stab["id"]))
         if leg1 is None:
             continue
-        leg1_adj = _adjusted(leg1[0], multiplier)
+        leg1_adj = adjusted_leg(leg1[0])
         for l1 in l1_targets:
             if stab["id"] == l1["id"]:
                 continue
             leg2 = hospital_travel.get((stab["id"], l1["id"]))
             if leg2 is None:
                 continue
-            leg2_adj = _adjusted(leg2[0], multiplier)
-            total = (
-                leg1_adj + stabilise_min * 60 + handover_sec + leg2_adj
-            )
-            candidate = (total, stab["id"], l1["id"])
+            leg2_adj = adjusted_leg(leg2[0])
+            candidate = (leg1_adj + leg2_adj, stab["id"], l1["id"])
             if best is None or candidate < best:
                 best = candidate
     return None if best is None else best[0]
@@ -594,6 +581,35 @@ def compute_gaps(
             points,
             key=lambda p: (0 if p["dir"] == "F" else 1, float(p["km"]), p["id"]),
         )
+        # Eligibility, staged destination lists and adjusted-leg values do
+        # not depend on the demand point; compute them once per call.
+        emergency_hospitals = [
+            h for h in hospitals if _meets_capabilities(h, ["emergency"])
+        ]
+        suitable_hospitals = [
+            h for h in hospitals if _hospital_matches_category(h, category, spec)
+        ]
+        stabs: list[dict[str, Any]] = []
+        l1_targets: list[dict[str, Any]] = []
+        if category == "red" and red_spec is not None:
+            stab_set = set(red_spec["stabilise_levels"])
+            definitive_level = red_spec["definitive_level"]
+            stabs = [h for h in hospitals if h.get("level") in stab_set]
+            l1_targets = [
+                h
+                for h in hospitals
+                if h.get("level") == definitive_level
+                and _meets_capabilities(h, red_spec["required_capabilities"])
+            ]
+        adjusted_cache: dict[int, int] = {}
+
+        def adjusted_leg(base_seconds: int) -> int:
+            cached = adjusted_cache.get(base_seconds)
+            if cached is None:
+                cached = _adjusted(base_seconds, multiplier)
+                adjusted_cache[base_seconds] = cached
+            return cached
+
         features: list[dict[str, Any]] = []
         db_rows: list[tuple[Any, ...]] = []
         raw_gaps: list[tuple[float, float]] = []
@@ -602,18 +618,10 @@ def compute_gaps(
         for point in ordered_points:
             point_id = point["id"]
             emergency = _best_candidate(
-                point_id,
-                hospitals,
-                travel,
-                multiplier,
-                lambda h: _meets_capabilities(h, ["emergency"]),
+                point_id, travel, adjusted_leg, emergency_hospitals
             )
             suitable = _best_candidate(
-                point_id,
-                hospitals,
-                travel,
-                multiplier,
-                lambda h: _hospital_matches_category(h, category, spec),
+                point_id, travel, adjusted_leg, suitable_hospitals
             )
             emergency_id = emergency[2] if emergency else None
             emergency_sec = emergency[0] if emergency else None
@@ -637,18 +645,19 @@ def compute_gaps(
             if category == "red" and red_spec is not None:
                 if suitable is not None:
                     direct_sec = suitable[0]
+                staged_base = _best_staged_base_seconds(
+                    point_id,
+                    stabs,
+                    l1_targets,
+                    travel,
+                    hospital_travel,
+                    adjusted_leg,
+                )
                 for scenario in staged_scenarios:
-                    value = _best_staged_seconds(
-                        point_id,
-                        hospitals,
-                        travel,
-                        hospital_travel,
-                        multiplier,
-                        red_spec["stabilise_levels"],
-                        red_spec["definitive_level"],
-                        red_spec,
-                        scenario,
-                        handover_sec,
+                    value = (
+                        None
+                        if staged_base is None
+                        else staged_base + scenario * 60 + handover_sec
                     )
                     if scenario == 30:
                         staged_sec_30 = value
