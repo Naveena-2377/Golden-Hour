@@ -16,6 +16,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -947,6 +948,7 @@ def build(
     now: datetime | str | None = None,
     synthetic: bool | None = None,
     demo: bool | None = None,
+    report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build, validate and atomically persist a versioned offline pack.
 
@@ -954,7 +956,12 @@ def build(
     raw/compressed sizes and a candidate-pruning comparison report.  A new
     version is never written over an existing version or manifest is not
     replaced on failure.
+
+    When ``report`` is provided it is filled with safe observability details
+    (versions, sizes, counts, duration, warnings) without changing the return
+    contract.
     """
+    started_perf = time.perf_counter()
     resolved_corridor = _resolve_corridor_id(corridor_id)
     moment = _require_now(built_at if built_at is not None else now)
     built_at_iso = iso_utc(moment)
@@ -1301,6 +1308,44 @@ def build(
             raise PackError(f"cannot finalise pack release {version}: {exc}") from exc
 
         compressed_size = len(gzip.compress(raw_bytes, mtime=0))
+        if report is not None:
+            warnings: list[str] = []
+            if pruning_differences:
+                warnings.append(
+                    f"{len(pruning_differences)} candidate pruning difference(s) detected"
+                )
+            if demo_value and rules_obj["status"] != "approved":
+                warnings.append(
+                    "demo pack built with unapproved rules; non-demo publication blocked"
+                )
+            if speed_day == 1.0 and speed_night == 1.0:
+                warnings.append(
+                    "day/night speed multipliers are placeholder values (1.0); "
+                    "calibration is pending M1 road-leg data"
+                )
+            report.update(
+                {
+                    "corridor_id": resolved_corridor,
+                    "run_id": str(run["id"]),
+                    "version": version,
+                    "rules_version": rules_version,
+                    "osm_date": osm_date,
+                    "demo": demo_value,
+                    "synthetic": synthetic_value,
+                    "speed_day": speed_day,
+                    "speed_night": speed_night,
+                    "sha256": manifest["sha256"],
+                    "size_bytes": size_bytes,
+                    "compressed_size_bytes": compressed_size,
+                    "is_current": make_current,
+                    "pruning_difference_count": len(pruning_differences),
+                    "duration_ms": round(
+                        (time.perf_counter() - started_perf) * 1000.0, 3
+                    ),
+                    "validation_failures": 0,
+                    "warnings": warnings,
+                }
+            )
         return {
             "pack": pack_obj,
             "manifest": manifest,
@@ -1449,13 +1494,16 @@ def publish(
     conn: sqlite3.Connection | str | os.PathLike[str] | None = None,
     output_dir: str | os.PathLike[str] | None = None,
     now: datetime | str | None = None,
+    report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Validate an existing release and make it the current pack.
 
     Refuses non-demo packs while the rule set is not approved, and refuses
     hash/size mismatches or missing artifacts.  Writes ``manifest.json``
-    atomically alongside the pack.
+    atomically alongside the pack.  When ``report`` is provided it is filled
+    with safe observability details.
     """
+    started_perf = time.perf_counter()
     if not isinstance(corridor_id, str) or not corridor_id:
         raise PackError("corridor_id must be a non-empty string")
     if not isinstance(version, str) or not PACK_VERSION_RE.match(version):
@@ -1472,7 +1520,7 @@ def publish(
         )
         if pack_obj["demo"] is False and pack_obj["rules"]["status"] != "approved":
             raise PackError("refusing to publish a non-demo pack with draft rules")
-        return _switch_current(
+        switched = _switch_current(
             con,
             corridor_id=corridor_id,
             version=version,
@@ -1481,6 +1529,28 @@ def publish(
             now_iso=iso_utc(moment),
             require_approved=True,
         )
+    if report is not None:
+        warnings: list[str] = []
+        if manifest.get("demo"):
+            warnings.append(
+                "demo pack published; non-demo release still requires approved rules"
+            )
+        report.update(
+            {
+                "corridor_id": corridor_id,
+                "version": switched["version"],
+                "rules_version": switched["rules_version"],
+                "demo": switched["demo"],
+                "sha256": switched["sha256"],
+                "size_bytes": switched["size_bytes"],
+                "duration_ms": round(
+                    (time.perf_counter() - started_perf) * 1000.0, 3
+                ),
+                "validation_failures": 0,
+                "warnings": warnings,
+            }
+        )
+    return switched
 
 
 def rollback(
@@ -1490,8 +1560,13 @@ def rollback(
     conn: sqlite3.Connection | str | os.PathLike[str] | None = None,
     output_dir: str | os.PathLike[str] | None = None,
     now: datetime | str | None = None,
+    report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Make an existing, validated release current again and restore manifest."""
+    """Make an existing, validated release current again and restore manifest.
+
+    When ``report`` is provided it is filled with safe observability details.
+    """
+    started_perf = time.perf_counter()
     if not isinstance(corridor_id, str) or not corridor_id:
         raise PackError("corridor_id must be a non-empty string")
     if not isinstance(to_version, str) or not PACK_VERSION_RE.match(to_version):
@@ -1506,7 +1581,7 @@ def rollback(
             version=to_version,
             output_dir=output_dir,
         )
-        return _switch_current(
+        switched = _switch_current(
             con,
             corridor_id=corridor_id,
             version=to_version,
@@ -1515,6 +1590,23 @@ def rollback(
             now_iso=iso_utc(moment),
             require_approved=True,
         )
+    if report is not None:
+        report.update(
+            {
+                "corridor_id": corridor_id,
+                "version": switched["version"],
+                "rules_version": switched["rules_version"],
+                "demo": switched["demo"],
+                "sha256": switched["sha256"],
+                "size_bytes": switched["size_bytes"],
+                "duration_ms": round(
+                    (time.perf_counter() - started_perf) * 1000.0, 3
+                ),
+                "validation_failures": 0,
+                "warnings": [],
+            }
+        )
+    return switched
 
 
 def main() -> int:  # pragma: no cover - thin CLI entry point

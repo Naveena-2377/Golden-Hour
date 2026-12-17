@@ -21,6 +21,7 @@ import math
 import os
 import sqlite3
 import sys
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -31,6 +32,12 @@ from ._common import (
     VALID_PERIODS,
     PipelineError,
     read_corridor_config,
+)
+from .observability import (
+    ObservabilityError,
+    append_event,
+    build_event,
+    configured_log_path,
 )
 
 COMMANDS = ["ingest", "corridor", "route", "gaps", "pack", "whatif"]
@@ -129,6 +136,15 @@ def _add_common_db(parser: argparse.ArgumentParser, *, corridor: bool = False) -
         metavar="URL_OR_PATH",
         help="SQLite database URL or file path (default: DATABASE_URL env or data/out/golden.db)",
     )
+    parser.add_argument(
+        "--log-file",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Append one privacy-safe JSON event per command to PATH "
+            "(default: PIPELINE_LOG_FILE env)"
+        ),
+    )
     if corridor:
         parser.add_argument(
             "--corridor",
@@ -175,6 +191,15 @@ def build_parser() -> argparse.ArgumentParser:
     route.add_argument("--osm-date", default=None, metavar="YYYY-MM-DD")
     route.add_argument("--rules-version", default=None, metavar="VERSION")
     route.add_argument("--engine", default="osrm", metavar="NAME")
+    route.add_argument(
+        "--engine-version",
+        default=None,
+        metavar="VERSION",
+        help=(
+            "Routing engine version recorded in run metadata "
+            "(default: OSRM_VERSION env or unspecified)"
+        ),
+    )
     route.add_argument("--stabilise-min", type=int, choices=(30, 120), default=None)
     route.add_argument("--rules-path", default=None, metavar="PATH")
     route.add_argument("--speeds-path", default=None, metavar="PATH")
@@ -260,10 +285,23 @@ def _run_m1(stage: str, args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_route(args: argparse.Namespace) -> int:
+def _run_route(args: argparse.Namespace, report: dict[str, Any] | None = None) -> int:
     from . import routing
 
+    report = report if report is not None else {}
     corridor = _chosen_corridor(args.corridor)
+    report.update(
+        {
+            "corridor_id": corridor,
+            "requested_run_id": args.run_id,
+            "timeout_s": args.timeout,
+            "max_retries": args.max_retries,
+            "retry_backoff_s": args.retry_backoff,
+            "max_locations": args.max_locations,
+            "bearing_range": args.bearing_range,
+            "engine": args.engine,
+        }
+    )
     summary = routing.run_routing(
         conn=args.db,
         corridor_id=corridor,
@@ -279,7 +317,33 @@ def _run_route(args: argparse.Namespace) -> int:
         rules_version=args.rules_version,
         osm_date=args.osm_date,
         engine=args.engine,
+        engine_version=args.engine_version,
         stabilise_min=args.stabilise_min,
+    )
+    report.update(
+        {
+            "run_id": summary["run_id"],
+            "started_at": summary["started_at"],
+            "osm_date": summary["osm_date"],
+            "engine": summary["engine"],
+            "engine_version": summary.get("engine_version"),
+            "rules_version": summary["rules_version"],
+            "speed_day": summary["speed_day"],
+            "speed_night": summary["speed_night"],
+            "stabilise_min": summary["stabilise_min"],
+            "demand_points": summary["demand_points"],
+            "hospitals": summary["hospitals"],
+            "travel_rows": summary["travel_rows"],
+            "hospital_travel_rows": summary["hospital_travel_rows"],
+            "unreachable_travel_count": len(summary["unreachable_travel"]),
+            "unreachable_hospital_travel_count": len(
+                summary["unreachable_hospital_travel"]
+            ),
+            "duration_ms": summary.get("duration_ms"),
+            "validation_failures": summary.get("validation_failures", 0),
+            "request_stats": summary.get("request_stats"),
+            "warnings": list(summary.get("warnings", ())),
+        }
     )
     print(
         "route: stored run {run_id} for {corridor_id} "
@@ -296,12 +360,22 @@ def _run_route(args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_gaps(args: argparse.Namespace) -> int:
+def _run_gaps(args: argparse.Namespace, report: dict[str, Any] | None = None) -> int:
     from . import gap
 
+    report = report if report is not None else {}
     corridor = _chosen_corridor(args.corridor)
     categories = [args.category] if args.category else list(VALID_CATEGORIES)
     periods = [args.period] if args.period else list(VALID_PERIODS)
+    report.update(
+        {
+            "corridor_id": corridor,
+            "requested_run_id": args.run_id,
+            "categories": categories,
+            "periods": periods,
+        }
+    )
+    gap_report: dict[str, Any] = {}
     results = gap.compute_all_gaps(
         corridor,
         conn=args.db,
@@ -312,7 +386,9 @@ def _run_gaps(args: argparse.Namespace) -> int:
         speeds_path=args.speeds_path,
         output_dir=args.output_dir,
         pack_version=args.pack_version,
+        report=gap_report,
     )
+    report.update(gap_report)
     for key, collection in results.items():
         summary = collection["summary"]
         print(
@@ -354,7 +430,8 @@ def _read_whatif_request(args: argparse.Namespace) -> dict[str, Any]:
     return request
 
 
-def _run_whatif(args: argparse.Namespace) -> int:
+def _run_whatif(args: argparse.Namespace, report: dict[str, Any] | None = None) -> int:
+    report = report if report is not None else {}
     try:
         module = importlib.import_module("pipeline.whatif")
     except ImportError as exc:
@@ -362,7 +439,32 @@ def _run_whatif(args: argparse.Namespace) -> int:
     run_whatif = getattr(module, "run_whatif", None)
     if callable(run_whatif):
         request = _read_whatif_request(args)
+        changes = request.get("changes")
+        category = request.get("category")
+        period = request.get("period")
+        report.update(
+            {
+                "corridor_id": request.get("corridor"),
+                "category": category if isinstance(category, str) else None,
+                "period": period if isinstance(period, str) else None,
+                "stabilise_min": request.get("stabilise_min"),
+                "include_geojson": bool(request.get("include_geojson", False)),
+                "change_count": len(changes) if isinstance(changes, list) else 0,
+            }
+        )
         response = run_whatif(request, conn=args.db)
+        if isinstance(response, dict):
+            for key in ("base", "scenario", "delta"):
+                value = response.get(key)
+                if isinstance(value, dict):
+                    report[key] = value
+            if isinstance(response.get("geojson"), dict):
+                features = response["geojson"].get("features")
+                report["geojson_feature_count"] = (
+                    len(features) if isinstance(features, list) else 0
+                )
+        report.setdefault("validation_failures", 0)
+        report.setdefault("warnings", [])
         print(json.dumps(response, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
     entry = getattr(module, "main", None)
@@ -376,24 +478,38 @@ def _run_whatif(args: argparse.Namespace) -> int:
     raise _CliFailure("whatif stage has no callable entry point")
 
 
-def _run_pack(args: argparse.Namespace) -> int:
+def _run_pack(args: argparse.Namespace, report: dict[str, Any] | None = None) -> int:
     from . import pack
 
+    report = report if report is not None else {}
     corridor = _chosen_corridor(args.corridor)
+    report.update(
+        {
+            "corridor_id": corridor,
+            "requested_run_id": args.run_id,
+            "requested_version": args.version,
+            "publish": bool(args.publish),
+            "rollback_to": args.rollback,
+        }
+    )
     if args.rollback is not None:
         if args.version is not None or args.publish:
             raise _CliFailure("--rollback cannot be combined with --version or --publish")
+        rollback_report: dict[str, Any] = {}
         manifest = pack.rollback(
             corridor,
             args.rollback,
             conn=args.db,
             output_dir=args.output_dir,
+            report=rollback_report,
         )
+        report.update(rollback_report)
         print(
             f"pack: rolled back {corridor} to {manifest['version']} "
             f"(sha256={manifest['sha256']}, size={manifest['size_bytes']})"
         )
         return 0
+    build_report: dict[str, Any] = {}
     result = pack.build(
         corridor,
         conn=args.db,
@@ -402,7 +518,9 @@ def _run_pack(args: argparse.Namespace) -> int:
         output_dir=args.output_dir,
         rules_path=args.rules_path,
         speeds_path=args.speeds_path,
+        report=build_report,
     )
+    report.update(build_report)
     print(
         f"pack: built {corridor} {result['version']} "
         f"(sha256={result['sha256']}, size={result['size_bytes']} bytes, "
@@ -416,17 +534,59 @@ def _run_pack(args: argparse.Namespace) -> int:
             "see build report"
         )
     if args.publish:
+        publish_report: dict[str, Any] = {}
         manifest = pack.publish(
             corridor,
             result["version"],
             conn=args.db,
             output_dir=args.output_dir,
+            report=publish_report,
         )
+        report["publish_result"] = publish_report
+        report["published_version"] = manifest["version"]
         print(
             f"pack: published {manifest['version']} "
             f"(sha256={manifest['sha256']}, size={manifest['size_bytes']})"
         )
     return 0
+
+
+def _emit_event(
+    log_path: Path | None,
+    stage: str,
+    *,
+    status: str,
+    started_perf: float,
+    report: dict[str, Any],
+    error: BaseException | str | None = None,
+    error_category: str | None = None,
+) -> bool:
+    """Append one sanitised command event; returns False on log write failure."""
+    if log_path is None:
+        return True
+    details = dict(report)
+    warnings = details.pop("warnings", [])
+    if isinstance(warnings, str):
+        warning_list = [warnings]
+    elif isinstance(warnings, list):
+        warning_list = [str(item) for item in warnings]
+    else:
+        warning_list = [str(item) for item in (warnings or ())]
+    try:
+        event = build_event(
+            stage,
+            status=status,
+            duration_ms=(time.perf_counter() - started_perf) * 1000.0,
+            details=details,
+            warnings=warning_list,
+            error=error,
+            error_category=error_category,
+        )
+        append_event(log_path, event)
+        return True
+    except ObservabilityError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return False
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -448,29 +608,93 @@ def main(argv: list[str] | None = None) -> int:
         print(USAGE, file=sys.stderr)
         return 2
     try:
+        log_path = configured_log_path(getattr(args, "log_file", None))
+    except ObservabilityError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    started_perf = time.perf_counter()
+    report: dict[str, Any] = {"command": args.command}
+    try:
         if args.command in ("ingest", "corridor"):
-            return _run_m1(args.command, args)
-        if args.command == "route":
-            return _run_route(args)
-        if args.command == "gaps":
-            return _run_gaps(args)
-        if args.command == "pack":
-            return _run_pack(args)
-        if args.command == "whatif":
-            return _run_whatif(args)
-        raise _CliFailure(f"unknown command: {args.command}")
-    except KeyboardInterrupt:
+            code = _run_m1(args.command, args)
+        elif args.command == "route":
+            code = _run_route(args, report)
+        elif args.command == "gaps":
+            code = _run_gaps(args, report)
+        elif args.command == "pack":
+            code = _run_pack(args, report)
+        elif args.command == "whatif":
+            code = _run_whatif(args, report)
+        else:
+            raise _CliFailure(f"unknown command: {args.command}")
+    except KeyboardInterrupt as exc:
         print("error: interrupted", file=sys.stderr)
+        _emit_event(
+            log_path,
+            args.command,
+            status="failed",
+            started_perf=started_perf,
+            report=report,
+            error=exc,
+            error_category="interrupted",
+        )
         return 130
     except (PipelineError, sqlite3.Error, OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
+        _emit_event(
+            log_path,
+            args.command,
+            status="failed",
+            started_perf=started_perf,
+            report=report,
+            error=exc,
+        )
         return 1
     except NotImplementedError as exc:
-        print(f"error: {exc or 'not implemented yet'}", file=sys.stderr)
+        message = str(exc) or "not implemented yet"
+        print(f"error: {message}", file=sys.stderr)
+        _emit_event(
+            log_path,
+            args.command,
+            status="failed",
+            started_perf=started_perf,
+            report=report,
+            error=exc,
+            error_category="not_implemented",
+        )
         return 1
-    except Exception as exc:  # noqa: BLE001 - keep CLI failures clear, no traceback by default
+    except Exception as exc:  # noqa: BLE001 - clear CLI failures, no traceback by default
         print(f"error: {exc}", file=sys.stderr)
+        _emit_event(
+            log_path,
+            args.command,
+            status="failed",
+            started_perf=started_perf,
+            report=report,
+            error=exc,
+            error_category="unexpected",
+        )
         return 1
+    if code == 0:
+        if not _emit_event(
+            log_path,
+            args.command,
+            status="ok",
+            started_perf=started_perf,
+            report=report,
+        ):
+            return 1
+    else:
+        _emit_event(
+            log_path,
+            args.command,
+            status="failed",
+            started_perf=started_perf,
+            report=report,
+            error=f"command exited with code {code}",
+            error_category="exit",
+        )
+    return code
 
 
 if __name__ == "__main__":  # pragma: no cover

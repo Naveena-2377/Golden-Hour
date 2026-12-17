@@ -24,6 +24,7 @@ from urllib.parse import urlencode
 from ._common import (
     DataError,
     RoutingError,
+    RoutingValidationError,
     connection_scope,
     haversine_m,
     initial_bearing_deg,
@@ -170,6 +171,24 @@ class OSRMTableClient:
         )
         self.bearing_range = bearing_range
         self.transport = transport
+        self._stats: dict[str, int] = {}
+        self.reset_stats()
+
+    def reset_stats(self) -> None:
+        """Reset request metrics collected across future :meth:`matrix` calls."""
+        self._stats = {
+            "batches_total": 0,
+            "batches_succeeded": 0,
+            "batches_failed": 0,
+            "http_request_attempts": 0,
+            "retries": 0,
+            "cells_requested": 0,
+            "cells_unreachable": 0,
+        }
+
+    def stats(self) -> dict[str, int]:
+        """Return a copy of cumulative request metrics (safe, no coordinates)."""
+        return dict(self._stats)
 
     def _request_once(self, url: str) -> dict[str, Any]:
         if self.transport is not None:
@@ -220,6 +239,9 @@ class OSRMTableClient:
     def _request_json(self, url: str) -> dict[str, Any]:
         last_error: Exception | None = None
         for attempt in range(self.max_retries + 1):
+            if attempt > 0:
+                self._stats["retries"] += 1
+            self._stats["http_request_attempts"] += 1
             try:
                 return self._request_once(url)
             except _PermanentRequestError as exc:
@@ -353,9 +375,19 @@ class OSRMTableClient:
                     query_bearings,
                     bearing_range=self.bearing_range,
                 )
-                response = self._request_json(url)
-                chunk_matrix = self._validate_matrix_response(
-                    response, src_chunk, dst_chunk
+                self._stats["batches_total"] += 1
+                self._stats["cells_requested"] += len(src_chunk) * len(dst_chunk)
+                try:
+                    response = self._request_json(url)
+                    chunk_matrix = self._validate_matrix_response(
+                        response, src_chunk, dst_chunk
+                    )
+                except Exception:
+                    self._stats["batches_failed"] += 1
+                    raise
+                self._stats["batches_succeeded"] += 1
+                self._stats["cells_unreachable"] += sum(
+                    1 for row in chunk_matrix for cell in row if cell is None
                 )
                 for local_i, src_index in enumerate(
                     range(src_start, src_start + len(src_chunk))
@@ -453,6 +485,7 @@ def run_routing(
     rules_version: str | None = None,
     osm_date: str | None = None,
     engine: str = "osrm",
+    engine_version: str | None = None,
     stabilise_min: int | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
@@ -461,15 +494,30 @@ def run_routing(
     Unreachable (``null``) pairs are omitted from the tables and reported in
     the returned summary and run notes; they are never stored as zero seconds.
     Any request/response failure aborts before the run row is written.
+
+    ``run.notes`` also records safe observability fields: duration, request
+    batch/cell counts, validation failures, engine/engine version, dataset
+    date and non-fatal warnings.  No coordinates, raw URLs or secrets are
+    stored.  ``engine_version`` defaults to the ``OSRM_VERSION`` environment
+    variable or ``"unspecified"`` (it is never inferred or fabricated).
     """
+    started_perf = time.perf_counter()
     if not isinstance(corridor_id, str) or not corridor_id:
-        raise RoutingError("corridor_id must be a non-empty string")
+        raise RoutingValidationError("corridor_id must be a non-empty string")
     if not isinstance(engine, str) or not engine.strip():
-        raise RoutingError("engine must be a non-empty string")
+        raise RoutingValidationError("engine must be a non-empty string")
+    if engine_version is not None:
+        if not isinstance(engine_version, str) or not engine_version.strip():
+            raise RoutingValidationError("engine_version must be a non-empty string")
+        effective_engine_version = engine_version.strip()
+    else:
+        effective_engine_version = (
+            os.getenv("OSRM_VERSION", "").strip() or "unspecified"
+        )
     if stabilise_min is not None and (
         isinstance(stabilise_min, bool) or stabilise_min not in (30, 120)
     ):
-        raise RoutingError("stabilise_min must be 30 or 120")
+        raise RoutingValidationError("stabilise_min must be 30 or 120")
 
     with connection_scope(conn, require_exists=True) as con:
         corridor = load_corridor(con, corridor_id)
@@ -500,7 +548,9 @@ def run_routing(
         speeds = load_speeds_config(speeds_path)
         effective_rules_version = str(rules.get("version", rules_version or ""))
         if rules_version is not None and effective_rules_version != str(rules_version):
-            raise RoutingError("loaded rule set version does not match requested version")
+            raise RoutingValidationError(
+                "loaded rule set version does not match requested version"
+            )
         if stabilise_min is None:
             stabilise_min = speeds["stabilise_scenarios_min"][0]
         if osm_date is None:
@@ -508,7 +558,7 @@ def run_routing(
         try:
             date.fromisoformat(str(osm_date))
         except ValueError as exc:
-            raise RoutingError(f"invalid osm_date: {osm_date!r}") from exc
+            raise RoutingValidationError(f"invalid osm_date: {osm_date!r}") from exc
 
         if client is None:
             client = OSRMTableClient(
@@ -525,6 +575,9 @@ def run_routing(
             {"lon": hospital["lon"], "lat": hospital["lat"]} for hospital in hospitals
         ]
         point_coords = [{"lon": point["lon"], "lat": point["lat"]} for point in points]
+        reset_stats = getattr(client, "reset_stats", None)
+        if callable(reset_stats):
+            reset_stats()
         try:
             point_matrix = client.matrix(
                 point_coords,
@@ -536,6 +589,17 @@ def run_routing(
             raise
         except Exception as exc:
             raise RoutingError(f"routing matrix failed: {exc}") from exc
+        stats_getter = getattr(client, "stats", None)
+        raw_stats = stats_getter() if callable(stats_getter) else None
+        request_stats = (
+            {
+                str(key): int(value)
+                for key, value in raw_stats.items()
+                if isinstance(value, (int, float)) and not isinstance(value, bool)
+            }
+            if isinstance(raw_stats, dict)
+            else None
+        )
 
         travel_rows: list[tuple[str, str, int, int]] = []
         unreachable_travel: list[str] = []
@@ -579,7 +643,7 @@ def run_routing(
             allocated_run_id = _make_run_id(moment, con)
         else:
             if not isinstance(run_id, str) or not run_id.strip():
-                raise RoutingError("run_id must be a non-empty string")
+                raise RoutingValidationError("run_id must be a non-empty string")
             existing = con.execute(
                 "SELECT 1 FROM run WHERE id = ?", (run_id,)
             ).fetchone()
@@ -587,6 +651,16 @@ def run_routing(
                 raise RoutingError(f"run id already exists: {run_id}")
             allocated_run_id = run_id
 
+        warnings: list[str] = []
+        if unreachable_travel:
+            warnings.append(
+                f"{len(unreachable_travel)} travel pair(s) unreachable and omitted from tables"
+            )
+        if unreachable_h2h:
+            warnings.append(
+                f"{len(unreachable_h2h)} hospital-to-hospital pair(s) unreachable and omitted from tables"
+            )
+        duration_ms = round((time.perf_counter() - started_perf) * 1000.0, 3)
         notes = {
             "complete": True,
             "demand_points": len(points),
@@ -600,6 +674,14 @@ def run_routing(
             "unreachable_travel": unreachable_travel,
             "unreachable_hospital_travel": unreachable_h2h,
             "bearing_constraints_applied": True,
+            "engine": engine,
+            "engine_version": effective_engine_version,
+            "profile": OSRM_PROFILE,
+            "osm_date": osm_date,
+            "duration_ms": duration_ms,
+            "validation_failures": 0,
+            "request_stats": request_stats,
+            "warnings": warnings,
         }
         try:
             with con:
@@ -642,6 +724,7 @@ def run_routing(
             "started_at": started_at,
             "osm_date": osm_date,
             "engine": engine,
+            "engine_version": effective_engine_version,
             "rules_version": effective_rules_version,
             "speed_day": speeds["day"],
             "speed_night": speeds["night"],
@@ -652,6 +735,10 @@ def run_routing(
             "hospital_travel_rows": len(hospital_travel_rows),
             "unreachable_travel": unreachable_travel,
             "unreachable_hospital_travel": unreachable_h2h,
+            "duration_ms": duration_ms,
+            "validation_failures": 0,
+            "request_stats": request_stats,
+            "warnings": warnings,
         }
 
 

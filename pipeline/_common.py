@@ -54,6 +54,10 @@ class RoutingError(PipelineError):
     """Routing request or routing result is invalid."""
 
 
+class RoutingValidationError(RoutingError):
+    """Routing input/config validation failed before an OSRM request."""
+
+
 class GapError(PipelineError):
     """Gap calculation cannot be completed safely."""
 
