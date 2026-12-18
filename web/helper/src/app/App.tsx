@@ -1,5 +1,5 @@
 // OWNER: M4. M4-02: state machine drives which screen is shown. Later PRs plug screens into the switch.
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { snapToPoint, triage, type Answers, type PackPoint } from 'engine';
 import { KmEntryScreen } from '../screens/KmEntry';
 import { HandoverScreen } from '../screens/Handover';
@@ -13,14 +13,36 @@ import { track } from '../lib/track';
 import { HomeScreen } from '../screens/Home';
 import { LangContext, initialLang, rememberLang, type Lang } from '../i18n';
 import { daysSince } from '../lib/time';
-import { useData } from '../store/useData';
+import { useData, type Data } from '../store/useData';
+import { emit, startAutoFlush } from '../store/eventQueue';
+import { setTrackSink } from '../lib/track';
+import { Shell } from '../components/Shell';
+import { BigLink } from '../components/BigButton';
+import { useT } from '../i18n';
 import { initState, reducer } from './state';
 
 const newCaseId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
+function Boot({ failed }: { failed: boolean }) {
+  const t = useT();
+  return (
+    <Shell screen="LOADING">
+      {failed ? (<><h1 data-testid="pack-unavailable">{t('pack.unavailable')}</h1><BigLink variant="danger" big href="tel:108">{t('common.call_108')}</BigLink><BigLink variant="danger" big href="tel:112">{t('common.call_112')}</BigLink></>)
+        : <p data-testid="loading">{t('common.loading')}</p>}
+    </Shell>
+  );
+}
+
 export function App() {
-  const { pack, exceptions } = useData();
-  const [state, dispatch] = useReducer(reducer, undefined, () => initState(initialLang(), newCaseId()));
+  const ds = useData();
+  const [lang, setLang] = useState<Lang>(initialLang);
+  if (!ds.data) return <LangContext.Provider value={lang}><ShellCtx.Provider value={{ onLang: setLang }}><Boot failed={ds.failed} /></ShellCtx.Provider></LangContext.Provider>;
+  return <Main data={ds.data} hasPending={ds.hasPending} applyPending={ds.applyPending} initialLanguage={lang} />;
+}
+
+function Main({ data, hasPending, applyPending, initialLanguage }: { data: Data; hasPending: boolean; applyPending: () => void; initialLanguage: Lang }) {
+  const { pack, exceptions } = data;
+  const [state, dispatch] = useReducer(reducer, undefined, () => initState(initialLanguage, newCaseId()));
   const stateRef = useRef(state); stateRef.current = state;
   const gps = useRef<GpsHandle | null>(null);
   const chosenDir = useRef<'F' | 'R' | null>(null);
@@ -59,11 +81,16 @@ export function App() {
     else if (state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE') dispatch({ type: 'GOTO', screen: 'KM_ENTRY' });
   }, [state.screen, state.loc.status]);
 
+  const ctx = useRef({ caseId: state.caseId, packVersion: pack.version, rulesVersion: pack.rules_version });
+  ctx.current = { caseId: state.caseId, packVersion: pack.version, rulesVersion: pack.rules_version };
+  useEffect(() => { setTrackSink((type, payload) => { void emit(ctx.current, type, payload); }); startAutoFlush(); }, []);
+  useEffect(() => { if (state.screen === 'HOME' && hasPending) applyPending(); }, [state.screen, hasPending, applyPending]);
+
   useEffect(() => { document.documentElement.lang = state.lang; rememberLang(state.lang); }, [state.lang]);
 
   const age = daysSince(pack.built_at, new Date());
   const staleDays = age > pack.rules.thresholds.stale_data_days ? age : null;
-  const onLang = (lang: Lang) => dispatch({ type: 'SET_LANG', lang });
+  const onLang = (lang: Lang) => { track('lang_change', { lang }); dispatch({ type: 'SET_LANG', lang }); };
 
   const onAnswer = (key: keyof Answers, value: Answers[keyof Answers], q: string) => {
     track('answer', { q, value: value as string | string[] });

@@ -105,5 +105,6 @@
   "handover.location": "Location",
   "handover.hospital": "Suggested hospital",
   "handover.none": "None of the listed signs",
-  "stale.warning": "This data is {n} days old. Confirm with 108."
+  "stale.warning": "This data is {n} days old. Confirm with 108.",
+  "pack.unavailable": "Hospital data could not be loaded. Call 108 or 112."
 }
