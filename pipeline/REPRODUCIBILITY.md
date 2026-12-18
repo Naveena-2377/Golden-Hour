@@ -119,10 +119,12 @@ require its real dataset.
 
 ## Recorded verification (2026-12-18)
 
-- `.venv\Scripts\python -m pytest tests\python -q` -> **426 passed, 1 warning**
-  (the warning is the pre-existing FastAPI/Starlette deprecation emitted by a
+- `.venv\Scripts\python -m pytest tests\python -q` -> **433 passed, 1 warning**
+  after the Task 19 M2-side handoff tests (431 passed at the Task 17 commit;
+  the warning is the pre-existing FastAPI/Starlette deprecation emitted by a
   third-party dependency; no failing tests).
-- `pnpm --filter engine test` -> **7 files / 270 tests passed**.
+- `pnpm --filter engine test` -> **8 files / 276 tests passed** after the
+  Task 20 M4-side handoff scenarios (270 tests / 7 files before).
 - `pnpm --filter engine typecheck` -> exit 0.
 - `.venv\Scripts\python -m ruff check pipeline tests\python packages` -> only
   one pre-existing import-order finding remains at `tests/python/test_health.py`
