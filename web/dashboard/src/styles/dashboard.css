@@ -1,0 +1,37 @@
+/* OWNER: M4. Dashboard styles. Tokens from tokens.css. Tabular figures for every number. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 var(--font-en); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 5px #000; }
+.num { font-variant-numeric: tabular-nums; }
+.small { font-size: var(--fs-small); color: var(--muted); }
+.dash { min-height: 100dvh; display: flex; flex-direction: column; }
+.dash__head { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-2) var(--s-4); background: #111; color: #fff; }
+.dash__head nav { display: flex; gap: var(--s-3); }
+.dash__head a { color: #fff; text-decoration: none; padding: var(--s-2) var(--s-3); border-radius: 6px; min-height: 40px; display: inline-flex; align-items: center; }
+.dash__head a[aria-current="page"] { background: #fff; color: #111; font-weight: 700; }
+.banner { padding: var(--s-2) var(--s-4); font-size: var(--fs-small); font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); border-bottom: 1px solid var(--warn-line); }
+.banner--synthetic { background: #000; color: #fff; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line); background: var(--surface); }
+.seg { display: flex; align-items: center; gap: 0; }
+.seg__label { font-size: var(--fs-small); font-weight: 700; margin-right: var(--s-2); color: var(--muted); }
+.seg button { min-height: 40px; padding: 0 var(--s-3); border: 2px solid var(--accent); background: var(--bg); color: var(--accent); font: inherit; font-size: var(--fs-small); font-weight: 700; cursor: pointer; margin-left: -2px; }
+.seg button:first-of-type { border-radius: 8px 0 0 8px; margin-left: 0; } .seg button:last-of-type { border-radius: 0 8px 8px 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.layout { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+.mapwrap { position: relative; min-height: 420px; }
+.map { position: absolute; inset: 0; }
+.overlay { position: absolute; z-index: 500; top: var(--s-3); left: 50%; transform: translateX(-50%); background: #fff; border: 2px solid var(--fg); padding: var(--s-2) var(--s-4); border-radius: 8px; font-weight: 700; }
+.overlay--err { border-color: var(--red); color: var(--red); }
+.side { overflow: auto; padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); border-left: 1px solid var(--line); max-height: calc(100dvh - 120px); }
+.panel { border: 2px solid var(--line); border-radius: var(--radius); padding: var(--s-3); background: var(--bg); }
+.panel h2 { font-size: 15px; margin: 0 0 var(--s-2); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-3); margin: 0; }
+.stat dt { font-size: 13px; color: var(--muted); font-weight: 600; } .stat dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; } .stat small { font-size: 13px; font-weight: 600; color: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.legend li { display: flex; align-items: center; gap: var(--s-2); }
+.legend i { width: 36px; height: 10px; border-radius: 3px; display: inline-block; } .legend i.dashed { background: none; border-top: 4px dotted; height: 0; }
+.stretches { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.stretches button { width: 100%; display: flex; gap: var(--s-3); align-items: flex-start; text-align: left; min-height: 48px; padding: var(--s-2) var(--s-3); border: 2px solid var(--line); border-radius: 8px; background: var(--bg); font: inherit; cursor: pointer; }
+.stretches button[aria-pressed="true"] { border-color: var(--accent); background: #e6efff; }
+.rank { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .mapwrap { height: 55vh; min-height: 320px; } .side { max-height: none; border-left: 0; } .stats { grid-template-columns: 1fr 1fr; } }
