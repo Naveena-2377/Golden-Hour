@@ -59,3 +59,13 @@ p { margin: 0 0 var(--s-3); }
 
 .field { width: 100%; min-height: var(--target); padding: var(--s-3); font: inherit; font-size: 24px; border: 2px solid var(--fg); border-radius: var(--radius); background: var(--bg); color: var(--fg); }
 .field[aria-invalid="true"] { border-color: var(--red); }
+
+.hname { font-size: var(--fs-body); margin: 0; font-weight: 800; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.chip { padding: var(--s-1) var(--s-3); border: 2px solid var(--line); border-radius: 999px; background: var(--bg); font-size: var(--fs-small); font-weight: 600; }
+.chip--strong { border-color: var(--fg); font-weight: 800; }
+.bigtext { font-size: var(--fs-heading); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.bigtext--sub { font-size: var(--fs-body); font-weight: 700; }
+.stage { display: flex; flex-direction: column; gap: var(--s-2); }
+.stage__label { font-weight: 800; }
+.sectionlabel { font-weight: 800; margin: 0; }

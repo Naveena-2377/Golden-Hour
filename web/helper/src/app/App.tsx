@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { snapToPoint, triage, type Answers, type PackPoint } from 'engine';
 import { KmEntryScreen } from '../screens/KmEntry';
+import { ResultScreen } from '../screens/Result';
 import { OffCoverageScreen } from '../screens/OffCoverage';
 import { accuracyBucket, parseSim, startGps, type Fix, type GpsHandle } from '../geo/gps';
 import { oppositePoint } from '../geo/kmLookup';
@@ -17,7 +18,7 @@ import { initState, reducer } from './state';
 const newCaseId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
 export function App() {
-  const { pack } = useData();
+  const { pack, exceptions } = useData();
   const [state, dispatch] = useReducer(reducer, undefined, () => initState(initialLang(), newCaseId()));
   const stateRef = useRef(state); stateRef.current = state;
   const gps = useRef<GpsHandle | null>(null);
@@ -81,7 +82,10 @@ export function App() {
       body = <KmEntryScreen pack={pack} hint={state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' ? state.loc.status : undefined}
         onBack={() => dispatch({ type: 'BACK' })} onSubmit={(p) => { chosenDir.current = p.dir; track('location_manual', { point_id: p.id }); dispatch({ type: 'LOC_MANUAL', point: p }); }} />; break;
     case 'OFF_COVERAGE': body = <OffCoverageScreen onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onRestart={restart} />; break;
-    default: body = <p>{state.screen}</p>;   // RESULT / HANDOVER arrive in the result-screen PR
+    case 'RESULT':
+      body = <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
+        onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }} onHandover={() => { track('handover_view'); dispatch({ type: 'GOTO', screen: 'HANDOVER' }); }} />; break;
+    default: body = <p>{state.screen}</p>;   // HANDOVER arrives in the actions PR
   }
   return (
     <LangContext.Provider value={state.lang}>
