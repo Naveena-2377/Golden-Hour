@@ -47,6 +47,7 @@ from ._common import (
     require_positive_number,
     resolve_run,
     round_half_away,
+    speed_assumption_warnings,
     utc_now,
     validate_demand_points,
 )
@@ -994,6 +995,9 @@ def build(
             speeds_config = load_speeds_config(speeds_path)
             speed_day = require_positive_number(run.get("speed_day"), "run.speed_day")
             speed_night = require_positive_number(run.get("speed_night"), "run.speed_night")
+            # Frozen Pack.speed carries only numeric multipliers and night
+            # bounds; placeholder status is labelled in config, GeoJSON meta,
+            # reports and pipeline/SPEED_ASSUMPTIONS.md.
             speed_obj = {
                 "day": speed_day,
                 "night": speed_night,
@@ -1308,11 +1312,9 @@ def build(
                 warnings.append(
                     "demo pack built with unapproved rules; non-demo publication blocked"
                 )
-            if speed_day == 1.0 and speed_night == 1.0:
-                warnings.append(
-                    "day/night speed multipliers are placeholder values (1.0); "
-                    "calibration is pending M1 road-leg data"
-                )
+            warnings.extend(
+                speed_assumption_warnings(speed_day, speed_night)
+            )
             report.update(
                 {
                     "corridor_id": resolved_corridor,

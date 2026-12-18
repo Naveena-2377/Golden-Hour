@@ -28,6 +28,16 @@ DEFAULT_CORRIDOR_PATH = ROOT / "config" / "corridor.yaml"
 DEFAULT_PACK_DIR = ROOT / "data" / "out" / "packs"
 DEFAULT_GAP_DIR = ROOT / "data" / "out" / "gaps"
 
+# Initial day/night multipliers are placeholders, not measured calibration.
+# The frozen Pack schema stores only the numeric speed values; the label is
+# carried by config/speeds.yaml, GeoJSON ``meta.assumptions``, reports and
+# pipeline/SPEED_ASSUMPTIONS.md.
+PLACEHOLDER_SPEED_MULTIPLIER = 1.0
+SPEED_ASSUMPTION_WARNING = (
+    "day/night speed multipliers are placeholder assumptions (1.0); "
+    "calibration is pending M1 road-leg observations"
+)
+
 VALID_CATEGORIES = ("red", "yellow", "green")
 VALID_PERIODS = ("day", "night")
 VALID_DIRS = ("F", "R")
@@ -234,6 +244,16 @@ def load_speeds_config(path: str | os.PathLike[str] | None = None) -> dict[str, 
         "stabilise_scenarios_min": scenarios,
         "handover_min": handover_value,
     }
+
+
+def speed_assumption_warnings(speed_day: float, speed_night: float) -> list[str]:
+    """Return the placeholder-assumption warning while both multipliers stay 1.0."""
+    if (
+        speed_day == PLACEHOLDER_SPEED_MULTIPLIER
+        and speed_night == PLACEHOLDER_SPEED_MULTIPLIER
+    ):
+        return [SPEED_ASSUMPTION_WARNING]
+    return []
 
 
 def load_rules_config(path: str | os.PathLike[str] | None = None) -> dict[str, Any]:

@@ -57,7 +57,9 @@ hospital checksum validation still require M1 data.
   assumptions**, not calibration: `day: 1.0`, `night: 1.0`,
   `night_from: "20:00"`, `night_to: "06:00"`,
   `stabilise_scenarios_min: [30, 120]`, `handover_min: 0`.  Calibration needs
-  M1 road-leg observations and is blocked.
+  M1 road-leg observations and is blocked; see
+  `pipeline/SPEED_ASSUMPTIONS.md` for where the multipliers apply, parity
+  coverage and the pending recalibration procedure.
 - Routing runs store `run.id`, `corridor_id`, `started_at`, `osm_date`,
   `engine`, `rules_version`, `speed_day`, `speed_night`, `stabilise_min` and
   JSON `notes`.  Notes include `engine_version` (taken from CLI

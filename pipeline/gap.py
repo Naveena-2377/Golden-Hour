@@ -70,6 +70,7 @@ from ._common import (
     resolve_run,
     round_half_away,
     slice_polyline,
+    speed_assumption_warnings,
     utc_now,
     validate_demand_points,
 )
@@ -747,6 +748,8 @@ def compute_gaps(
             "km_over_20": _km_where(lambda gap: gap > 20.0),
             "km_over_30": _km_where(lambda gap: gap > 30.0),
         }
+        # Frozen GapCollection.meta labels these run multipliers as
+        # ``assumptions``; no calibration claim is embedded in GeoJSON.
         meta = {
             "run_id": str(run["id"]),
             "pack_version": pack_version,
@@ -800,11 +803,9 @@ def compute_gaps(
                     f"{unknown_gaps} feature(s) have no computable gap "
                     "(missing emergency or suitable destination)"
                 )
-            if speed_day == 1.0 and speed_night == 1.0:
-                warnings.append(
-                    "day/night speed multipliers are placeholder values (1.0); "
-                    "calibration is pending M1 road-leg data"
-                )
+            warnings.extend(
+                speed_assumption_warnings(speed_day, speed_night)
+            )
             report.update(
                 {
                     "run_id": str(run["id"]),

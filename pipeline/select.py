@@ -308,7 +308,11 @@ def _first(
 
 
 def _speed_multiplier(pack: Mapping[str, Any], period: str) -> float:
-    """Read and validate the period speed multiplier from the pack."""
+    """Read and validate the period speed-assumption multiplier from the pack.
+
+    The value is applied once to each candidate's base seconds and once to any
+    required hospital-to-hospital second leg; it is never applied twice.
+    """
     if not isinstance(period, str) or period not in _VALID_PERIODS:
         raise SelectionInputError("period must be 'day' or 'night'")
     speed = pack.get("speed")
@@ -325,7 +329,12 @@ def _build_legs(
     pack: Mapping[str, Any],
     multiplier: float,
 ) -> list[dict[str, Any]]:
-    """Build contractual plan legs, validating any required hospital-to-hospital route."""
+    """Build contractual plan legs, validating any required hospital-to-hospital route.
+
+    First-leg seconds were already multiplied once while scoring candidates.
+    Each required second leg multiplies its stored h2h base seconds by the same
+    period multiplier exactly once; non-travel scenario durations are untouched.
+    """
     legs: list[dict[str, Any]] = []
     for index, candidate in enumerate(plan):
         if index == 0:

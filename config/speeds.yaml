@@ -1,4 +1,8 @@
-# Planning assumptions, labelled in packs and on the dashboard. M2 edits after road tests (M1-10).
+# PLACEHOLDER planning assumptions (not calibrated travel speeds).
+# day/night multiply OSRM base seconds once for travel legs, including h2h
+# second legs, and are labelled as assumptions in GeoJSON meta and pack/gap
+# reports.  Keep both at 1.0 until M1 road-leg observations are documented
+# and a calibration method is approved (M2-09 / Task 11).
 day: 1.0
 night: 1.0
 night_from: "20:00"
