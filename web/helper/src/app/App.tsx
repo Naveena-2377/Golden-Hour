@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { snapToPoint, triage, type Answers, type PackPoint } from 'engine';
 import { KmEntryScreen } from '../screens/KmEntry';
+import { HandoverScreen } from '../screens/Handover';
 import { ResultScreen } from '../screens/Result';
 import { OffCoverageScreen } from '../screens/OffCoverage';
 import { accuracyBucket, parseSim, startGps, type Fix, type GpsHandle } from '../geo/gps';
@@ -85,7 +86,8 @@ export function App() {
     case 'RESULT':
       body = <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
         onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }} onHandover={() => { track('handover_view'); dispatch({ type: 'GOTO', screen: 'HANDOVER' }); }} />; break;
-    default: body = <p>{state.screen}</p>;   // HANDOVER arrives in the actions PR
+    case 'HANDOVER': body = <HandoverScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} />; break;
+    default: body = null;
   }
   return (
     <LangContext.Provider value={state.lang}>

@@ -5,6 +5,7 @@ import { BigButton, BigLink } from '../components/BigButton';
 import { HospitalCard } from '../components/HospitalCard';
 import { LocationBlock } from '../components/LocationBlock';
 import { Notice } from '../components/Banner';
+import { MockAlert } from '../components/MockAlert';
 import { Shell } from '../components/Shell';
 import { UrgencyBadge } from '../components/UrgencyBadge';
 import { useLang, useT } from '../i18n';
@@ -111,6 +112,8 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
       <p className="small" data-testid="not-availability">{t('result.not_availability')}</p>
 
       <LocationBlock pack={pack} point={loc.point!} coords={loc.coords} />
+      <MockAlert build={() => ({ case_id: state.caseId, hospital_id: primary.id, colour: view.colour, signs: state.answers.signs ?? [],
+        casualties: state.answers.casualties, eta_min: view.legs.reduce((n, l) => n + l.minutes, 0), plan: view.legs.map((l) => l.id) })} />
 
       {view.alternatives.length > 0 && (
         <section className="stack" data-testid="alternatives">
