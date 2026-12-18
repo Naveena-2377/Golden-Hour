@@ -62,7 +62,9 @@ export function reducer(s: State, a: Action): State {
           return { ...s, answers, screen: 'ASKING' };
         }
         case 'HANDOVER': return { ...s, screen: 'RESULT' };
-        case 'KM_ENTRY': return { ...s, screen: s.returnTo };
+        case 'KM_ENTRY':
+          // Opened automatically from RESULT (GPS denied/inaccurate): going back must not bounce straight into KM_ENTRY again.
+          return s.returnTo === 'RESULT' ? { ...s, answers: dropLastAnswer(s.answers), screen: 'ASKING' } : { ...s, screen: s.returnTo };
         default: return s;
       }
     }
@@ -71,7 +73,7 @@ export function reducer(s: State, a: Action): State {
     case 'LOC_FIXED':
       return { ...s, loc: { status: 'FIXED', point: a.point, ambiguousWith: a.ambiguousWith, coords: a.coords, accuracy_m: a.accuracy_m, startedAt: s.loc.startedAt } };
     case 'LOC_MANUAL':
-      return { ...s, screen: triage(s.answers).colour ? 'RESULT' : s.returnTo === 'HOME' ? 'ASKING' : s.returnTo, loc: { status: 'MANUAL', point: a.point } };
+      return { ...s, screen: triage(s.answers).colour ? 'RESULT' : 'ASKING', loc: { status: 'MANUAL', point: a.point } };
     case 'LOC_STATUS':
       // A manual or fixed location is never overwritten by a late GPS error.
       if (s.loc.status === 'MANUAL' || s.loc.status === 'FIXED') return s;

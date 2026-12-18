@@ -9,8 +9,8 @@ import { useT } from '../i18n';
 type Q = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Q5';
 interface Opt { value: string; label: string }
 
-export function QuestionScreen({ q, n, onAnswer, onBack }: {
-  q: Q; n: number; onAnswer: (key: keyof Answers, value: Answers[keyof Answers], q: Q) => void; onBack: () => void;
+export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm }: {
+  q: Q; n: number; locationProblem?: 'DENIED' | 'INACCURATE'; onKm?: () => void; onAnswer: (key: keyof Answers, value: Answers[keyof Answers], q: Q) => void; onBack: () => void;
 }) {
   const t = useT();
   const [signs, setSigns] = useState<string[]>([]);
@@ -23,6 +23,12 @@ export function QuestionScreen({ q, n, onAnswer, onBack }: {
     <>
       <div className="progress" data-testid="progress">{t('q.progress', { n })}</div>
       <h1 data-testid="question-title">{t(`${q.toLowerCase()}.title`)}</h1>
+      {locationProblem && onKm && (
+        <div className="notice stack" data-testid="loc-problem">
+          <span>{t(locationProblem === 'DENIED' ? 'gps.denied' : 'gps.inaccurate')}</span>
+          <button type="button" className="btn-link" data-testid="enter-km-inline" onClick={onKm}>{t('result.enter_km')}</button>
+        </div>
+      )}
     </>
   );
 
