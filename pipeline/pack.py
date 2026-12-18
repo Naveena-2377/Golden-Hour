@@ -36,6 +36,7 @@ from ._common import (
     PackVersionError,
     PipelineError,
     connection_scope,
+    ensure_run_complete,
     iso_utc,
     load_corridor,
     load_demand_points,
@@ -746,17 +747,6 @@ def _resolve_corridor_id(corridor_id: str | None) -> str:
     )
 
 
-def _ensure_complete_run(run: Mapping[str, Any]) -> None:
-    notes = run.get("notes")
-    if isinstance(notes, str) and notes.strip().startswith("{"):
-        try:
-            parsed = json.loads(notes)
-        except ValueError as exc:
-            raise PackError(f"run {run.get('id')} notes are invalid JSON") from exc
-        if isinstance(parsed, dict) and parsed.get("complete") is False:
-            raise PackError(f"run {run.get('id')} is incomplete")
-
-
 def _detect_synthetic(hospitals: list[Mapping[str, Any]]) -> bool:
     return any(
         "synthetic" in str(hospital.get("source_name") or "").lower()
@@ -973,7 +963,7 @@ def build(
             points = load_demand_points(con, resolved_corridor)
             validate_demand_points(points, corridor)
             run = resolve_run(con, corridor_id=resolved_corridor, run_id=run_id)
-            _ensure_complete_run(run)
+            ensure_run_complete(run, error_cls=PackError)
             rules_version = run.get("rules_version")
             if not isinstance(rules_version, str) or not rules_version:
                 raise PackError(f"run {run['id']} has no rules_version")

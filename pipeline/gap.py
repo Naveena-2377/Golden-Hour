@@ -55,6 +55,7 @@ from ._common import (
     DataError,
     GapError,
     connection_scope,
+    ensure_run_complete,
     km_to_distance,
     load_corridor,
     load_demand_points,
@@ -128,17 +129,6 @@ def _require_now(now: datetime | str | None) -> datetime:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     return parsed.astimezone(UTC)
-
-
-def _ensure_complete_run(run: Mapping[str, Any]) -> None:
-    notes = run.get("notes")
-    if isinstance(notes, str) and notes.strip().startswith("{"):
-        try:
-            parsed = json.loads(notes)
-        except ValueError as exc:
-            raise GapError(f"run {run.get('id')} notes are invalid JSON") from exc
-        if isinstance(parsed, dict) and parsed.get("complete") is False:
-            raise GapError(f"run {run.get('id')} is incomplete")
 
 
 def _validate_rule_caps_and_group(
@@ -494,7 +484,7 @@ def compute_gaps(
             run = resolve_run(con, corridor_id=corridor_id, run_id=run_id)
         except DataError as exc:
             raise GapError(str(exc)) from exc
-        _ensure_complete_run(run)
+        ensure_run_complete(run, error_cls=GapError)
         resolved_corridor = str(run["corridor_id"])
         corridor = load_corridor(con, resolved_corridor)
         points = load_demand_points(con, resolved_corridor)
@@ -911,7 +901,7 @@ def compute_all_gaps(
             run = resolve_run(con, corridor_id=corridor_id, run_id=run_id)
         except DataError as exc:
             raise GapError(str(exc)) from exc
-        _ensure_complete_run(run)
+        ensure_run_complete(run, error_cls=GapError)
         selected_run_id = str(run["id"])
         for category in cat_list:
             for period in per_list:

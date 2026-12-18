@@ -6,11 +6,12 @@ modules. Nothing here performs I/O at import time.
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -668,12 +669,36 @@ def validate_demand_points(
         validate_lat_lon(point.get("lat"), point.get("lon"), f"demand point {pid}")
 
 
+def ensure_run_complete(
+    run: Mapping[str, Any],
+    *,
+    error_cls: type[PipelineError] = DataError,
+) -> None:
+    """Reject a routing run whose JSON notes explicitly mark it incomplete.
+
+    ``run.notes`` is free text in the schema, so notes that are absent or do
+    not look like a JSON object are left untouched for compatibility.  A JSON
+    object must parse and must not carry ``"complete": false``; both problems
+    are reported instead of being silently treated as a successful run.
+    """
+    notes = run.get("notes")
+    if not isinstance(notes, str) or not notes.strip().startswith("{"):
+        return
+    try:
+        parsed = json.loads(notes)
+    except ValueError as exc:
+        raise error_cls(f"run {run.get('id')} notes are invalid JSON") from exc
+    if isinstance(parsed, dict) and parsed.get("complete") is False:
+        raise error_cls(f"routing run {run.get('id')} is incomplete")
+
+
 def resolve_run(
     conn: sqlite3.Connection,
     *,
     corridor_id: str | None = None,
     run_id: str | None = None,
 ) -> dict[str, Any]:
+    """Load one routing run and reject incomplete runs before dependent work."""
     if run_id is not None:
         row = conn.execute("SELECT * FROM run WHERE id = ?", (str(run_id),)).fetchone()
         if row is None:
@@ -693,16 +718,7 @@ def resolve_run(
             f"run {run['id']} belongs to corridor {run['corridor_id']!r}, "
             f"not {corridor_id!r}"
         )
-    notes = run.get("notes")
-    if isinstance(notes, str) and notes.strip().startswith("{"):
-        try:
-            import json
-
-            parsed = json.loads(notes)
-            if isinstance(parsed, dict) and parsed.get("complete") is False:
-                raise DataError(f"routing run {run['id']} is incomplete")
-        except ValueError:
-            pass
+    ensure_run_complete(run)
     return run
 
 

@@ -1069,6 +1069,21 @@ def test_incomplete_run_is_rejected(tmp_path):
     conn.close()
 
 
+def test_invalid_run_notes_json_is_rejected(tmp_path):
+    conn = build_sample_db(tmp_path / "gap.db")
+    conn.execute(
+        "UPDATE run SET notes = ? WHERE id = ?",
+        ('{"complete": false', RUN_ID),
+    )
+    conn.commit()
+    with pytest.raises(GapError, match="notes are invalid JSON"):
+        compute_gaps(
+            "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
+            pack_version="2026.12.1", write_db=False, write_file=False,
+        )
+    conn.close()
+
+
 def test_travel_reference_or_value_errors_are_gap_errors(tmp_path):
     conn = build_sample_db(tmp_path / "gap.db")
     # An unchecked hospital exists and is referenced by travel, but is gated
