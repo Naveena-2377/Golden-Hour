@@ -1,13 +1,14 @@
 // OWNER: M4. Every screen renders inside Shell so 108/112 + DEMO banner can never be forgotten.
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { EmergencyBar } from './EmergencyBar';
 import { DemoBanner } from './Banner';
 import { useLang, useT, type Lang } from '../i18n';
 
-export function Shell({ screen, children, footer, onLang, onCallTap }: {
-  screen: string; children: ReactNode; footer?: ReactNode; onLang: (l: Lang) => void; onCallTap?: (n: '108' | '112', s: string) => void;
-}) {
-  const t = useT(); const lang = useLang();
+export interface ShellCtxValue { onLang: (l: Lang) => void; onCallTap?: (n: '108' | '112', s: string) => void }
+export const ShellCtx = createContext<ShellCtxValue>({ onLang: () => {} });
+
+export function Shell({ screen, children, footer }: { screen: string; children: ReactNode; footer?: ReactNode }) {
+  const t = useT(); const lang = useLang(); const { onLang, onCallTap } = useContext(ShellCtx);
   return (
     <div className="app" data-screen={screen}>
       <EmergencyBar screen={screen} onTap={onCallTap} />
