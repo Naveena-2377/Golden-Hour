@@ -1,0 +1,774 @@
+﻿id,s_no,tpa,entity_code,hospital_name,district,directorate,level,latitude,longitude,distance,created_on,updated_on
+198,198,MA,H_18722,"Chengalpet Medical College, Chengalpet TN.",Chengalpattu,Govt,Level 1,12.6776,79.9803,,2026-06-25 12:31:23,2026-06-25 12:31:23
+205,205,MA,H_18220,"Chettinad Super Speciality Hosp, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.7958,80.2156,,2026-06-25 12:31:23,2026-06-25 12:31:23
+206,206,MA,H_18300,"Dr Kamakshi Memorial Hospital, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.9492371,80.2091585,,2026-06-25 12:31:23,2026-06-25 12:31:23
+207,207,MA,H_22863,"Dr. Rela Inst. and Medical Centre, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.953614,80.1385857,,2026-06-25 12:31:23,2026-06-25 12:31:23
+209,209,MA,H_19648,"Karpaga Vinyaga Institute, Chengalpet,TN.",Chengalpattu,Pvt,Level 1,12.59215,79.918908,,2026-06-25 12:31:23,2026-06-25 12:31:23
+210,210,MA,H_18400,"Melmaruvathur Adhiparsakthi Inst, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.429532,79.831233,,2026-06-25 12:31:23,2026-06-25 12:31:23
+211,211,MA,H_18233,"Parvathy Ortho Hospital, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.946075,80.1367453,,2026-06-25 12:31:23,2026-06-25 12:31:23
+213,213,MA,H_18793,"Sri Balaji Medical Coll and Hosp, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.9549137,80.1381689,,2026-06-25 12:31:23,2026-06-25 12:31:23
+214,214,MA,H_18283,"SRM Medical College Hospital, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.823136,80.049244,,2026-06-25 12:31:23,2026-06-25 12:31:23
+217,217,MA,H_18768,"Tagore Medical Coll And Hosp, Chengalpet TN.",Chengalpattu,Pvt,Level 1,12.8601332,80.1358744,,2026-06-25 12:31:23,2026-06-25 12:31:23
+770,770,MA,H_26415,"Shri Sathya Sai Medical College, Chengalpet TN.",Chengalpet,Pvt,Level 1,12.746316,80.130538,,2026-06-25 12:31:25,2026-06-25 12:31:25
+228,228,MA,H_18644,"Apollo Greams,Chennai TN.",Chennai,Pvt,Level 1,13.063112,80.251827,,2026-06-25 12:31:23,2026-06-25 12:31:23
+231,231,MA,H_22088,"Chennai National Hospital, Chennai TN.",Chennai,Pvt,Level 1,13.09646,80.291664,,2026-06-25 12:31:23,2026-06-25 12:31:23
+234,234,MA,H_18624,"Fortis Malar Hospital,Chennai TN.",Chennai,Pvt,Level 1,13.010154,80.258632,,2026-06-25 12:31:23,2026-06-25 12:31:23
+719,719,MA,H_26030,"Govt Kalaignar Centenary Sup Spl Hosp, Chennai TN.",Chennai,Pvt,Level 1,13.014669'  ,80.215591,,2026-06-25 12:31:24,2026-06-25 12:31:24
+220,220,MA,H_25477,"Govt. Omandhurar Medical coll and hosp,Chennai TN.",Chennai,Govt,Level 1,13.067967' ,80.27414',,2026-06-25 12:31:23,2026-06-25 12:31:23
+221,221,MA,H_18729,"Govt. Royapettah Hospital, Royapetta,Chennai TN.",Chennai,Govt,Level 1,13.025585' ,80.264850',,2026-06-25 12:31:23,2026-06-25 12:31:23
+222,222,MA,H_18719,"Govt. Stanley Medical College Hospital,Chennai TN.",Chennai,Govt,Level 1,13.10569' , 80.284028',,2026-06-25 12:31:23,2026-06-25 12:31:23
+223,223,MA,H_18702,"Govt.Kilpauk Medical CollegeHospitalChennai,TN.",Chennai,Govt,Level 1,13.07715'  ,80.242689',,2026-06-25 12:31:23,2026-06-25 12:31:23
+224,224,MA,H_20624,"Govt.Super Speciality Hospital,Omandur Chennai TN.",Chennai,Govt,Level 1,13.070748' ,80.274701',,2026-06-25 12:31:23,2026-06-25 12:31:23
+225,225,MA,H_18725,"ICH,Egmore,Chennai TN.",Chennai,Govt,Level 1,13.072032'  ,80.259364',,2026-06-25 12:31:23,2026-06-25 12:31:23
+226,226,MA,H_18726,"IOG,Egmore,Chennai TN.",Chennai,Govt,Level 1, 13.073364' ,80.258482',,2026-06-25 12:31:23,2026-06-25 12:31:23
+237,237,MA,H_19649,"Kauvery Hospital Chennai,TN.",Chennai,Pvt,Level 1,13.0390564,80.2568208,,2026-06-25 12:31:23,2026-06-25 12:31:23
+227,227,MA,H_18721,"Madras Medical College,Chennai TN.",Chennai,Govt,Level 1,13.08125'  ,80.278105',,2026-06-25 12:31:23,2026-06-25 12:31:23
+238,238,MA,H_23009,"MGM HOSPITAL, Chennai TN.",Chennai,Pvt,Level 1,13.070984,80.221914,,2026-06-25 12:31:23,2026-06-25 12:31:23
+240,240,MA,H_23682,"Promed Hospital, Kottivakkam, Chennai TN.",Chennai,Pvt,Level 1,12.969227,80.258616,,2026-06-25 12:31:23,2026-06-25 12:31:23
+241,241,MA,H_22030,"SIMS, Vadapalani, Chennai TN.",Chennai,Pvt,Level 1,13.052192,80.212051,,2026-06-25 12:31:23,2026-06-25 12:31:23
+1,1,HITPA,H_18519,"Coimbatore Govt Medical College,Coimbatore TN.",Coimbatore,Govt,Level 1,10.9954436,76.9679658,,2026-06-25 12:31:22,2026-06-25 12:31:22
+115,115,HITPA,H_25532,"Dr.Muthus Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 1,10.9982815,77.053568,,2026-06-25 12:31:23,2026-06-25 12:31:23
+116,116,HITPA,H_25533,"Dr.Muthus Hospital, Saravanampatti,Coimbatore TN.",Coimbatore,Pvt,Level 1,11.07385,77.00224,,2026-06-25 12:31:23,2026-06-25 12:31:23
+26,26,HITPA,H_25422,"G.Kuppuswamy Naidu Memorial Hosp,Coimbatore TN.",Coimbatore,Pvt,Level 1,11.0122,76.9809,,2026-06-25 12:31:22,2026-06-25 12:31:22
+16,16,HITPA,H_23249,"Govt.ESI Medical College Hospital, Coimbatore TN.",Coimbatore,Govt,Level 1,11.00951,77.02412,,2026-06-25 12:31:22,2026-06-25 12:31:22
+739,739,HITPA,H_26329,"KMCH Kovilampalayam Hospital, Coimbatore, TN.",Coimbatore,Pvt,Level 1,11.08666,76.94403,,2026-06-25 12:31:24,2026-06-25 12:31:24
+762,762,HITPA,H_26363,"KOVAI HEART FOUNDATION PVT LTD, COIMBATORE, TN.",Coimbatore,Pvt,Level 1,11.0426077,77.0406074,,2026-06-25 12:31:25,2026-06-25 12:31:25
+38,38,HITPA,H_18603,"Kovai Medical Center and Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 1,11.1974494,77.0023463,,2026-06-25 12:31:22,2026-06-25 12:31:22
+39,39,HITPA,H_24035,"KPS Hospitals Pvt ltd, Metupalayam, Coimbatore TN.",Coimbatore,Pvt,Level 1,11.00257,76.95619,,2026-06-25 12:31:22,2026-06-25 12:31:22
+48,48,HITPA,H_25435,"PSG Hospitals,Coimbatore TN.",Coimbatore,Pvt,Level 1,11.01877,77.00696,,2026-06-25 12:31:23,2026-06-25 12:31:23
+56,56,HITPA,H_25485,"Savitha Hospital, Mettupalayam, Coimbatore TN.",Coimbatore,Pvt,Level 1,11.00838,76.95546,,2026-06-25 12:31:23,2026-06-25 12:31:23
+61,61,HITPA,H_18324,"Sree Abirami Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 1,10.952806,76.973439,,2026-06-25 12:31:23,2026-06-25 12:31:23
+460,460,VIDAL,H_19771,"Jipmer Hospital Pondicherry,TN.",Cuddalore,Pvt,Level 1,11.9524266,79.7965866,,2026-06-25 12:31:24,2026-06-25 12:31:24
+450,450,VIDAL,H_18614,"Mahatma Gandhi Medical College,Pondicherry TN.",Cuddalore,PVT,Level 1,11.8120072,79.7759123,,2026-06-25 12:31:24,2026-06-25 12:31:24
+458,458,VIDAL,H_18801,"MANAKULA VINAYAGAR MEDICAL COLLEGE, PONDICHERRY TN",Cuddalore,Pvt,Level 1,11.9227712,79.6251344,,2026-06-25 12:31:24,2026-06-25 12:31:24
+461,461,VIDAL,H_25403,"PIMS, Pondicherry TN.",Cuddalore,PVT,Level 1,12.0462874,79.8529261,,2026-06-25 12:31:24,2026-06-25 12:31:24
+448,448,VIDAL,H_25513 ,"SRI VENKATESWARA MEDICAL COLLEGE, PONDICHERRY TN. ",Cuddalore,PVT,Level 1,11.9036522,79.6994715,,2026-06-25 12:31:24,2026-06-25 12:31:24
+354,354,MA,H_18695,"Govt. Dharmapuri Medical College,Dharmapuri TN.",Dharmapuri ,Govt,Level 1,12.1228,78.1582,,2026-06-25 12:31:23,2026-06-25 12:31:23
+252,252,MA,H_18406,"Miot Hospital, Kancheepuram TN.",Kancheepuram,Pvt,Level 1,13.02,80.19,,2026-06-25 12:31:23,2026-06-25 12:31:23
+753,753,MA,H_26336,"Rajalakshmi MedCg and Res Inst, Kancheepuram,TN.",Kancheepuram,Pvt,Level 1,12.9709996639099,79.9763232306852,,2026-06-25 12:31:24,2026-06-25 12:31:24
+766,766,VIDAL,H_26358,"Kanyakumari Med Missn Resrch Cent, Kanyakumari TN.",Kanyakumari ,Pvt,Level 1,8.13369250405397,77.320862412104,,2026-06-25 12:31:25,2026-06-25 12:31:25
+524,524,VIDAL,H_18246,"Sri Mookambika Inst of Med Scs Hosp,Kanykumari TN.",Kanyakumari ,Pvt,Level 1,8.3609073,77.2904737,,2026-06-25 12:31:24,2026-06-25 12:31:24
+617,617,VIDAL,H_25465,"Narayana Hrudayalaya,Bangalore,Karnataka TN.",Krishnagiri,Pvt,Level 1,12.809347,77.695277,,2026-06-25 12:31:24,2026-06-25 12:31:24
+546,546,VIDAL,H_18421,"Apollo Speciality Hospital,Madurai TN.",Madurai ,PVT,Level 1,9.9277634,78.1472503,,2026-06-25 12:31:24,2026-06-25 12:31:24
+545,545,VIDAL,H_18714,"Govt. Rajaji Hospital,Madurai TN.",Madurai ,Govt,Level 1,9.9280762,78.1272745,,2026-06-25 12:31:24,2026-06-25 12:31:24
+553,553,VIDAL,H_18431,"Meenakshi Mission Hosp and Rsrch Centr,Madurai TN.",Madurai ,PVT,Level 1,9.9479268,78.1603558,,2026-06-25 12:31:24,2026-06-25 12:31:24
+540,540,VIDAL,H_20932,"Velammal MC Hosp and Research Institute,Madurai TN",Madurai ,PVT,Level 1,9.6568954,77.8388312,,2026-06-25 12:31:24,2026-06-25 12:31:24
+413,413,MA,H_18294,"Dhanalakshmi Srinivas Hospital,Perambalur TN.",Perambalur,Pvt,Level 1,11.196173,78.873703,,2026-06-25 12:31:24,2026-06-25 12:31:24
+72,72,HITPA,H_18517,"Govt Mohan Kumaramangalam Med College, Salem TN.",Salem,Govt,Level 1,11.655779,78.1513507,,2026-06-25 12:31:23,2026-06-25 12:31:23
+773,773,HITPA,H_26419,"Naam Hospital, Salem, TN.",Salem,Pvt,Level 1,11.6418,78.1401,,2026-06-25 12:31:25,2026-06-25 12:31:25
+737,737,HITPA,H_26327,"Shanmuga Hospital Limited, Salem TN.",Salem,Pvt,Level 1,11.676905,78.150771,,2026-06-25 12:31:24,2026-06-25 12:31:24
+85,85,HITPA,H_18574,"Sri Gokulam Hospital,Salem TN.",Salem,Pvt,Level 1,11.672815,78.130962,,2026-06-25 12:31:23,2026-06-25 12:31:23
+675,675,VIDAL,H_19983,Meenakshi Multispeciality Hospital Thanjavur TN. ,Thanjavur,PVT,Level 1,10.7453640743979,79.1119863082617,,2026-06-25 12:31:24,2026-06-25 12:31:24
+680,680,VIDAL,H_23489,"Sri Naadi hospital, Pattukottai TN.",Thanjavur,PVT,Level 1,10.4220357598818,79.322821221749,,2026-06-25 12:31:24,2026-06-25 12:31:24
+663,663,VIDAL,H_18723,"Thanjavur Medical College Hospital,Thanjavur TN.",Thanjavur,GOVT,Level 1,10.7620527233508,79.1047999495142,,2026-06-25 12:31:24,2026-06-25 12:31:24
+194,194,MDI,H_25619,"DM Wayanad Inst. of Medical science, Wayanad TN.",The Nilgiris,Pvt,Level 1,11.5626043441759,76.1617027818016,,2026-06-25 12:31:23,2026-06-25 12:31:23
+433,433,MA,H_18710,"Theni Govt. Medical College and Hospital,Theni TN.",Theni,Govt,Level 1,10.0071990991405,77.4720101818914,,2026-06-25 12:31:24,2026-06-25 12:31:24
+308,308,MA,H_20516,"Apollo Hospitals, Trichy TN.",Tiruchirapalli,Pvt,Level 1,10.8070,78.7111,,2026-06-25 12:31:23,2026-06-25 12:31:23
+306,306,MA,H_18518,"K.A.P.Viswanathan Govt. Medical College,Trichy TN.",Tiruchirapalli,Govt,Level 1,10.8121,78.6787,,2026-06-25 12:31:23,2026-06-25 12:31:23
+318,318,MA,H_18572,"KMC Speciality,Trichy TN.",Tiruchirapalli,Pvt,Level 1,10.8023,78.6801,,2026-06-25 12:31:23,2026-06-25 12:31:23
+327,327,MA,H_18539,"Trichy SRM Medi Col Hosp And Res Centr, Trichy TN.",Tiruchirapalli,Pvt,Level 1,10.954422,78.7548923,,2026-06-25 12:31:23,2026-06-25 12:31:23
+375,375,MA,H_18717,"Tirunelveli Medical College Hosp,Tirunelveli TN.",Tirunelveli ,Govt,Level 1,8.730124,77.722722,,2026-06-25 12:31:24,2026-06-25 12:31:24
+109,109,HITPA,H_18389,"Revathi Medical Centre, Tirupur TN.",Tiruppur,Pvt,Level 1,11.104096,77.346402,,2026-06-25 12:31:23,2026-06-25 12:31:23
+286,286,MA,H_20074,"Apollo Hospitals Ayyanambakkam,Thiruvallur TN.",Tiruvallur,Pvt,Level 1,13.0711866,80.1483737,,2026-06-25 12:31:23,2026-06-25 12:31:23
+281,281,MA,H_18522,"Government Medical College, Tiruvallur TN.",Tiruvallur,Govt,Level 1,13.127412,79.91102,,2026-06-25 12:31:23,2026-06-25 12:31:23
+353,353,MA,H_23715,"Arunai hospital,Tiruvannamalai TN.",Tiruvannamalai ,Pvt,Level 1,12.191173,79.085013,,2026-06-25 12:31:23,2026-06-25 12:31:23
+422,422,MA,H_18650,"Christian Medical College And Hospital,Vellore TN.",Vellore,Pvt,Level 1,12.9244,79.1353,,2026-06-25 12:31:24,2026-06-25 12:31:24
+417,417,MA,H_18703,"Govt. Medical College Hospital,Vellore TN.",Vellore,Govt,Level 1,12.844642,79.137998,,2026-06-25 12:31:24,2026-06-25 12:31:24
+427,427,MA,H_23781,"Naruvi Hospitals A Unit of Ms.Sanco, Vellore TN.",Vellore,Pvt,Level 1,12.93414,79.14133,,2026-06-25 12:31:24,2026-06-25 12:31:24
+175,175,MA,H_18638,"Sri Narayani Hospital and Res Ctr,Vellore TN.",Vellore,Pvt,Level 1,12.8706261,79.0888619,,2026-06-25 12:31:23,2026-06-25 12:31:23
+387,387,MA,H_18734,"Govt.of Villupuram Med Coll and Hsp,Villupuram TN.",Villupuram,Govt,Level 1,11.99343322,79.51608758,,2026-06-25 12:31:24,2026-06-25 12:31:24
+399,399,MA,H_18494,"Govt. Medical College and Hosp, Ariyalur TN.",Ariyalur,Govt,Level 2,11.147265,79.079772,,2026-06-25 12:31:24,2026-06-25 12:31:24
+212,212,MA,H_20052,"Dr Kumars Health Care Pvt Ltd, Chengalpet, TN.",Chengalpattu,Pvt,Level 2,12.9713, 80.1428,,2026-06-25 12:31:23,2026-06-25 12:31:23
+204,204,MA,H_18866,"Govt Head Qrtrs Hospital, Tambaram, Chengalpet TN.",chengalpattu,Govt,Level 2,12.91,80.13,,2026-06-25 12:31:23,2026-06-25 12:31:23
+248,248,MA,H_22958,"Govt Hospital, Thiruporur, Chengalpet TN.",Chengalpattu,Govt,Level 2,12,79,,2026-06-25 12:31:23,2026-06-25 12:31:23
+201,201,MA,H_19477,"Govt Sanatorium, Chengalpet TN.",chengalpattu,Govt,Level 2,12.945,80.130,,2026-06-25 12:31:23,2026-06-25 12:31:23
+208,208,MA,H_18204,"Hindu Mission Hospital, Chengalpet TN.",Chengalpattu,Pvt,Level 2,12.92389,80.11389,,2026-06-25 12:31:23,2026-06-25 12:31:23
+215,215,MA,H_18623,"St. Thomas Hospital, Chengalpet TN.",Chengalpattu,Pvt,Level 2,13.0121,80.1964,,2026-06-25 12:31:23,2026-06-25 12:31:23
+216,216,MA,H_23134,"Sugam Hospital, Chengalpet TN.",Chengalpattu,Pvt,Level 2,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+218,218,MA,H_23927,"Unittas Multi Speciality Hospital,chenglapattu TN.",Chengalpattu,Pvt,Level 2,12.922915,80.127457,,2026-06-25 12:31:23,2026-06-25 12:31:23
+229,229,MA,H_23811,"Apollo Hospitals, Tondiarpet, Chennai TN.",Chennai,Pvt,Level 2,13.1289367,80.2905623,,2026-06-25 12:31:23,2026-06-25 12:31:23
+230,230,MA,H_18759,"Bharathirajaa Speciality Hospital, Chennai TN.",Chennai,Pvt,Level 2,13.048163,80.245057,,2026-06-25 12:31:23,2026-06-25 12:31:23
+232,232,MA,H_22860,"Chennai Urology And Robotics Inst, OMR, Chengalpet  TN.",Chennai,Pvt,Level 2,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+233,233,MA,H_18403,"Dr Mehtas Hospitals Chetpet,Chennai TN.",Chennai,Pvt,Level 2,13.07154,80.240517,,2026-06-25 12:31:23,2026-06-25 12:31:23
+239,239,MA,H_20715,Prashanth Hospital Velachery Chennai TN.,Chennai,Pvt,Level 2,12.978335,80.221267,,2026-06-25 12:31:23,2026-06-25 12:31:23
+242,242,MA,H_22750,"Venkataeswara Hospital, Nandhanam, Chennai TN.",Chennai,Pvt,Level 2,13.030105,80.241425,,2026-06-25 12:31:23,2026-06-25 12:31:23
+243,243,MA,H_20055,VOLUNTARY HEALTH SERVICES THARAMANI CHENNAI TN.,Chennai,Pvt,Level 2,13.004274,80.247284,,2026-06-25 12:31:23,2026-06-25 12:31:23
+27,27,HITPA,H_18601,"Ganga Medical Center and Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 2,11.0225,76.9606,,2026-06-25 12:31:22,2026-06-25 12:31:22
+6,6,HITPA,H_18474,"Govt. Dist. Head Quarters Hospital,Coimbatore TN.",Coimbatore,Govt,Level 2,11.00148,76.96878,,2026-06-25 12:31:22,2026-06-25 12:31:22
+114,114,HITPA,H_25531,"Karpagam Hospital Mandapam,Coimbatore TN.",Coimbatore,Pvt,Level 2,10.8850, 77.0082,,2026-06-25 12:31:23,2026-06-25 12:31:23
+34,34,HITPA,H_25427,"KG Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 2,11.0002 .N,76.9716,,2026-06-25 12:31:22,2026-06-25 12:31:22
+36,36,HITPA,H_22668,"KMCH Sulur centre, Sulur,Coimbatore TN.",Coimbatore,Pvt,Level 2,11.0126482,77.1937931,,2026-06-25 12:31:22,2026-06-25 12:31:22
+37,37,HITPA,H_25429,"Kongunad Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 2,11.0181.N,76.9606,,2026-06-25 12:31:22,2026-06-25 12:31:22
+57,57,HITPA,H_24321,"SGK Hospital, Mettupalayam, Coimbatore TN.",Coimbatore,Pvt,Level 2,11.00838,76.95546,,2026-06-25 12:31:23,2026-06-25 12:31:23
+58,58,HITPA,H_22444,"Shree Vetrivel Hospital,Mettupalayam,CoimbatoreTN.",Coimbatore,Pvt,Level 2,11.2890873,76.9409686,,2026-06-25 12:31:23,2026-06-25 12:31:23
+63,63,HITPA,H_18599,"Sri Ramakrishna Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 2,11.02334427322,76.9778759231072,,2026-06-25 12:31:23,2026-06-25 12:31:23
+64,64,HITPA,H_24038,"Supa Hospital, Mettupalayam, Coimbatore TN. ",Coimbatore,Pvt,Level 2,11.00838,76.95546,,2026-06-25 12:31:23,2026-06-25 12:31:23
+67,67,HITPA,H_18595,"VGM Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 2,10.9981,77.0145,,2026-06-25 12:31:23,2026-06-25 12:31:23
+449,449,VIDAL,H_18475,"Govt.Head Quarters Hospital,Cuddalore TN.",Cuddalore,Govt,Level 2,11.7566877,79.7570751,,2026-06-25 12:31:24,2026-06-25 12:31:24
+456,456,VIDAL,H_18357,"Rajah Muthiah Med Coll And Hospital, Cuddalore TN.",Cuddalore,Govt,Level 2,11.3952526,79.7139008,,2026-06-25 12:31:24,2026-06-25 12:31:24
+444,444,VIDAL,H_25404,"Surendra Multi Speciality Hospital, Cuddalore TN.",Cuddalore,PVT,Level 2,11.7284482,79.7468408,,2026-06-25 12:31:24,2026-06-25 12:31:24
+459,459,VIDAL,H_25407 ,"Vinayaga Mission Hospital, Karaikal,Cuddalore,TN. ",Cuddalore,PVT,Level 2,11.922941,79.5594707,,2026-06-25 12:31:24,2026-06-25 12:31:24
+764,764,MA,H_26369,"Vijay Super Spl Hosp Cancer Centr, Dharmapuri TN.",Dharmapuri ,Pvt,Level 2,12.977672,77.7256,,2026-06-25 12:31:25,2026-06-25 12:31:25
+141,141,MDI,H_18226,"Christian Fellow Community Centr,Dindigul TN.",Dindigul,Pvt,Level 2,10.545977,77.725235,,2026-06-25 12:31:23,2026-06-25 12:31:23
+142,142,MDI,H_18231,"Christian Fellowship Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.488019,77.751707,,2026-06-25 12:31:23,2026-06-25 12:31:23
+143,143,MDI,H_18242,"City Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.372464,77.987739,,2026-06-25 12:31:23,2026-06-25 12:31:23
+144,144,MDI,H_22116,"DMS Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.1648899,77.7537947,,2026-06-25 12:31:23,2026-06-25 12:31:23
+140,140,MDI,H_18477,"Government Medical College, Dindigul TN.",Dindigul,Govt,Level 2,10.363893,77.976363,,2026-06-25 12:31:23,2026-06-25 12:31:23
+145,145,MDI,H_18673,"K G Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.448918,77.520939,,2026-06-25 12:31:23,2026-06-25 12:31:23
+146,146,MDI,H_18282,"KT Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.727369,77.527574,,2026-06-25 12:31:23,2026-06-25 12:31:23
+147,147,MDI,H_22859,"Malar Hospital, Oddanchatram, Dindigul TN.",Dindigul,Pvt,Level 2,10.4881169,77.749013,,2026-06-25 12:31:23,2026-06-25 12:31:23
+148,148,MDI,H_22115,"NP Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.4939319,77.7437973,,2026-06-25 12:31:23,2026-06-25 12:31:23
+149,149,MDI,H_18281,"Priya Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.448417,77.531354,,2026-06-25 12:31:23,2026-06-25 12:31:23
+150,150,MDI,H_18320,"Sanjay Surgical Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.454166,77.513974,,2026-06-25 12:31:23,2026-06-25 12:31:23
+151,151,MDI,H_18423,"Shifa Hospital, Dindigul TN.",Dindigul,Pvt,Level 2,10.389748,77.961559,,2026-06-25 12:31:23,2026-06-25 12:31:23
+152,152,MDI,H_18227,"Soba General Hospital,Dindigul TN.",Dindigul,Pvt,Level 2,10.365908,77.97658,,2026-06-25 12:31:23,2026-06-25 12:31:23
+153,153,MDI,H_22033,"Sree Kumaran Hospital, Dindigul,TN.",Dindigul,Pvt,Level 2,10.4897441,77.7448951,,2026-06-25 12:31:23,2026-06-25 12:31:23
+154,154,MDI,H_22400,"St Joseph Hospital, Dindigul TN.",Dindigul,Pvt,Level 2,10.369834,77.9795626,,2026-06-25 12:31:23,2026-06-25 12:31:23
+155,155,MDI,H_23610,"Vadamalayan Hospitals Pvt Ltd, Dindigul TN.",Dindigul,Pvt,Level 2,10.3808067,77.9667779,,2026-06-25 12:31:23,2026-06-25 12:31:23
+157,157,MDI,H_21140,"Vel Multispeciality Hospital,Dindugul TN.",Dindigul,Pvt,Level 2,10.459741,77.512615,,2026-06-25 12:31:23,2026-06-25 12:31:23
+468,468,VIDAL,H_25458,"Abhi SK Hospital,Gobichettipalayam Erode TN.",Erode,Pvt,Level 2,11.4571912,77.4102925,,2026-06-25 12:31:24,2026-06-25 12:31:24
+469,469,VIDAL,H_21974,"Abirami Kidney Care Dr Thangavelu Hosp, Erode TN.",Erode,Pvt,Level 2,11.339776052485615,77.71769227497853,,2026-06-25 12:31:24,2026-06-25 12:31:24
+472,472,VIDAL,H_25449,"Bewell Hospitals, Gandhiji Road, Erode TN.",Erode,Pvt,Level 2,11.3367223,77.7248553,,2026-06-25 12:31:24,2026-06-25 12:31:24
+506,506,VIDAL,H_25612 ,"Care24 Medical Centre and Hospital, Erode TN.",Erode,Pvt,Level 2,11.3265557,77.6859569,,2026-06-25 12:31:24,2026-06-25 12:31:24
+463,463,VIDAL,H_22311,"Govt. Erode Medical College and Hosp, Erode TN.",Erode,Govt,Level 2,11.281323636393699,77.56770011729164,,2026-06-25 12:31:24,2026-06-25 12:31:24
+467,467,VIDAL,H_18478,"Govt.Head Quarters Hospital,Erode TN.",Erode,Govt,Level 2,11.34755,77.71666,,2026-06-25 12:31:24,2026-06-25 12:31:24
+483,483,VIDAL,H_19484,"KMCH Speciality Hospital,Palaniyappa St,Erode TN.",Erode,Pvt,Level 2,11.34755,77.71666,,2026-06-25 12:31:24,2026-06-25 12:31:24
+487,487,VIDAL,H_18313,"Lotus Hospitals Research Centre Ltd,Erode TN.",Erode,Pvt,Level 2,11.330637787871785,77.74798174427792,,2026-06-25 12:31:24,2026-06-25 12:31:24
+501,501,VIDAL,H_19481,"Sudha Hospitals Perundurai Road, Erode TN.",Erode,Pvt,Level 2,11.337300701128298, 77.71126619879264,,2026-06-25 12:31:24,2026-06-25 12:31:24
+511,511,VIDAL,H_19730,"Govt Hospital, Thirukovilur, Kallakurichi, TN.",Kallakurichi,Govt,Level 2,11.97012259,79.20628165249,,2026-06-25 12:31:24,2026-06-25 12:31:24
+512,512,VIDAL,H_18493,"Govt.Medical College and Hosp, Kallakurichi TN.",Kallakurichi,Govt,Level 2,11.73688,78.95867,,2026-06-25 12:31:24,2026-06-25 12:31:24
+522,522,VIDAL,H_25401,"SRI SANJEEVI HOSPITAL, Kallakurichi TN.",Kallakurichi,Pvt,Level 2,11.7383154,78.9661788,,2026-06-25 12:31:24,2026-06-25 12:31:24
+247,247,MA,H_18479,"Govt. Head Quarters Hospital,Kancheepuram TN.",Kancheepuram,Govt,Level 2,12.833967,79.709202,,2026-06-25 12:31:23,2026-06-25 12:31:23
+249,249,MA,H_21127,"Madha Medical College, Kancheepuram TN.",Kancheepuram,Pvt,Level 2,13.0111013,80.1142265,,2026-06-25 12:31:23,2026-06-25 12:31:23
+250,250,MA,H_22437,"Mahalakshmi Multi Spec Hospital, Kanchipuram TN.",Kancheepuram,Pvt,Level 2,13.028814,80.0044607,,2026-06-25 12:31:23,2026-06-25 12:31:23
+251,251,MA,H_18392,"Meenakshi Medical College, Kancheepuram TN.",Kancheepuram,Pvt,Level 2,12.8725096,79.7230338,,2026-06-25 12:31:23,2026-06-25 12:31:23
+741,741,MA,H_26185,"Raphael Life Care Hospital, Kancheepuram, TN.",Kancheepuram,Pvt,Level 2,12.612188,79.784839,,2026-06-25 12:31:24,2026-06-25 12:31:24
+253,253,MA,H_18781,"Sankara Multispecialty Hospital,Kancheepuram TN.",Kancheepuram,Pvt,Level 2,12.85528133,79.72656723,,2026-06-25 12:31:23,2026-06-25 12:31:23
+254,254,MA,H_18767,"Saveetha Medical Coll and Hosp, Kancheepuram TN.",Kancheepuram,Pvt,Level 2,13.0245,80.0175,,2026-06-25 12:31:23,2026-06-25 12:31:23
+255,255,MA,H_22800,"Sayee Hospitals,Padappai,Kancheepuram TN.",Kancheepuram,Pvt,Level 2,12.8879787,80.025967,,2026-06-25 12:31:23,2026-06-25 12:31:23
+256,256,MA,H_18251,"Sri Muthukumaran Med col and hos, Kancheepuram TN.",Kancheepuram,Pvt,Level 2,13.01503,80.10892,,2026-06-25 12:31:23,2026-06-25 12:31:23
+257,257,MA,H_22270,"Sri Ne medical foundation, Kanchipuram TN.",Kancheepuram,Pvt,Level 2,12.8247068,79.7072029,,2026-06-25 12:31:23,2026-06-25 12:31:23
+258,258,MA,H_18264,"Sri Ramachandra Medical Center,Kancheepuram TN.",Kancheepuram,Pvt,Level 2,13.037814,80.0144607,,2026-06-25 12:31:23,2026-06-25 12:31:23
+523,523,VIDAL,H_18398,"Dr.Jeyasekharan Medical Trust,Kanyakumari TN.",Kanyakumari ,PVT,Level 2,8.1847294,77.4079019,,2026-06-25 12:31:24,2026-06-25 12:31:24
+525,525,VIDAL,H_18713,"Kanyakumari Medical College Hosp, Kanyakumari TN.",Kanyakumari ,Govt,Level 2,8.173942,77.3940146,,2026-06-25 12:31:24,2026-06-25 12:31:24
+539,539,VIDAL,H_25514,"Siva Hospital, Kanyakumari TN.",Kanyakumari ,PVT,Level 2,8.1438013,77.3962325,,2026-06-25 12:31:24,2026-06-25 12:31:24
+632,632,VIDAL,H_18442,"Abishek Ortho Clinic, Karur TN.",Karur,Pvt,Level 2,10.937871,78.422049,,2026-06-25 12:31:24,2026-06-25 12:31:24
+633,633,VIDAL,H_18275,"Amaravathi Hospital,Karur TN.",Karur,Pvt,Level 2,10.960235,78.068486,,2026-06-25 12:31:24,2026-06-25 12:31:24
+634,634,VIDAL,H_18415,"Apollo Logo Hospital,Karur TN.",Karur,Pvt,Level 2,10.960439,78.2442738642573,,2026-06-25 12:31:24,2026-06-25 12:31:24
+630,630,VIDAL,H_20067,"Govt Hospital, kulithalai, karur TN.",Karur,Govt,Level 2,10.942783,78.414899,,2026-06-25 12:31:24,2026-06-25 12:31:24
+631,631,VIDAL,H_22313,"Govt Medical College and Hospital, Karur TN.",Karur,Govt,Level 2,10.9596966,78.0812581,,2026-06-25 12:31:24,2026-06-25 12:31:24
+611,611,VIDAL,H_18482,"Govt Krishnagiri Med Coll and Hosp,Krishnagiri TN.",Krishnagiri,Govt,Level 2,11.0120306,76.9672348,,2026-06-25 12:31:24,2026-06-25 12:31:24
+612,612,VIDAL,H_18526,"Govt. Hospital Hosur, Krishnagiri TN.",Krishnagiri,Govt,Level 2,11.0120306,76.9672348,,2026-06-25 12:31:24,2026-06-25 12:31:24
+698,698,VIDAL,H_26310,"Kauvery Hospital, Hosur, Krishnagiri TN.",Krishnagiri,Pvt,Level 2,12.7287001910054,77.8246111119975,,2026-06-25 12:31:24,2026-06-25 12:31:24
+626,626,VIDAL,H_25632,"Oxford Med Col and Research ctr, Bangalore TN.",Krishnagiri,Pvt,Level 2,12.788807,77.756348,,2026-06-25 12:31:24,2026-06-25 12:31:24
+619,619,VIDAL,H_25467,"P.E.S.I.M.S.R Hospital, Chittoor, Krishnagiri TN.",Krishnagiri,Pvt,Level 2,12.789077,78.364413,,2026-06-25 12:31:24,2026-06-25 12:31:24
+547,547,VIDAL,H_22011,"Aristo speciality Hospital,Madurai,TN.",Madurai ,PVT,Level 2,9.919571,78.0909711,,2026-06-25 12:31:24,2026-06-25 12:31:24
+550,550,VIDAL,H_20937,"Devadoss Multispeciality Hospital,Madurai TN.",Madurai ,PVT,Level 2,9.9579509,78.1519483,,2026-06-25 12:31:24,2026-06-25 12:31:24
+551,551,VIDAL,H_25415,"Devaki Speciality Hospital, Madurai TN.",Madurai ,PVT,Level 2,9.9281686,78.096454,,2026-06-25 12:31:24,2026-06-25 12:31:24
+559,559,VIDAL,H_25472,"Ohm Muruga Multispeciality Hospital,Madurai TN.",Madurai ,PVT,Level 2,9.9274651,78.1074249,,2026-06-25 12:31:24,2026-06-25 12:31:24
+555,555,VIDAL,H_22759,"Preethi Hospital PVT Ltd, Madurai TN.",Madurai ,PVT,Level 2,9.9456214,78.1481951,,2026-06-25 12:31:24,2026-06-25 12:31:24
+556,556,VIDAL,H_18414,"Saravana Hospital,Madurai TN.",Madurai ,PVT,Level 2,9.9414681,78.1229567,,2026-06-25 12:31:24,2026-06-25 12:31:24
+558,558,VIDAL,H_18417,"Vadamalayan Hospital, Madurai TN.",Madurai ,PVT,Level 2,9.9273814,78.1074249,,2026-06-25 12:31:24,2026-06-25 12:31:24
+690,690,VIDAL,H_18867,"Govt. Mayiladuthurai Hospital, Nagapattinam TN.",Mayiladuthurai,Govt,Level 2,11.1017517855409,79.647424138956,,2026-06-25 12:31:24,2026-06-25 12:31:24
+697,697,VIDAL,H_25536,"Krishna Hospital, Mayiladuthurai TN.",Mayiladuthurai,Pvt,Level 2,11.0974406688802,79.6535488849901,,2026-06-25 12:31:24,2026-06-25 12:31:24
+407,407,MA,H_18485,"Govt.Medical College and Hosp, Nagapattinam TN.",Nagapattinam,Govt,Level 2,10.7758567151751,79.8422423283348,,2026-06-25 12:31:24,2026-06-25 12:31:24
+266,266,MA,H_19485,"Aravinth Hospital,Rangar Sannadhi Str,Namakkal TN.",Namakkal,Pvt,Level 2,8.171307,77.429838,,2026-06-25 12:31:23,2026-06-25 12:31:23
+267,267,MA,H_18551,"CM Best Hospitals,Namakkal TN.",Namakkal,Pvt,Level 2,28.608537,80.603999,,2026-06-25 12:31:23,2026-06-25 12:31:23
+265,265,MA,H_18486,"Govt Medical College and Hospital,Namakkal NK. ",Namakkal,Govt,Level 2,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+268,268,MA,H_18899,"Maharaja Speciality Hosp Mohanur Road,Namakkal TN.",Namakkal,Pvt,Level 2,28.38,77.12,,2026-06-25 12:31:23,2026-06-25 12:31:23
+269,269,MA,H_19486,"Manickam Hospital, Rasipuram, Namakkal TN.",Namakkal,Pvt,Level 2,11.456397,78.192579,,2026-06-25 12:31:23,2026-06-25 12:31:23
+270,270,MA,H_18905,"Maruthi Hopsital Salem Rd,Namakkal TN.",Namakkal,Pvt,Level 2,11.2423,78.1664,,2026-06-25 12:31:23,2026-06-25 12:31:23
+271,271,MA,H_22003,"Shree Akhshaya Hospital Namakkal, TN.",Namakkal,Pvt,Level 2,11.355647,78.1653341,,2026-06-25 12:31:23,2026-06-25 12:31:23
+272,272,MA,H_20919,"Sugam Hospital, Rasipuram, Namakkal TN.",Namakkal,Pvt,Level 2,11.4553,78.1936,,2026-06-25 12:31:23,2026-06-25 12:31:23
+273,273,MA,H_18331,"Thangam Hospital, Namakkal TN.",Namakkal,Pvt,Level 2,11.2194,78.1677,,2026-06-25 12:31:23,2026-06-25 12:31:23
+274,274,MA,H_22718,"Velavan Hospital, Namakkal, TN.",Namakkal,Pvt,Level 2,11.385607,77.903537,,2026-06-25 12:31:23,2026-06-25 12:31:23
+275,275,MA,H_18394,"Vivekanandha Medical Care Hospital, Namakkal TN.",Namakkal,Pvt,Level 2,11.36480059,77.94674411,,2026-06-25 12:31:23,2026-06-25 12:31:23
+411,411,MA,H_18490,"Govt.Head Quarters Hospital,Perambalur TN.",Perambalur,Govt,Level 2,11.236376,78.860555,,2026-06-25 12:31:24,2026-06-25 12:31:24
+368,368,MA,H_25085,"Govt Pudukottai MCH, Pudukottai TN. ",Pudukottai,Govt,Level 2,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+372,372,MA,H_22337,"Muthu Meenakshi Hospitals, Pudukottai TN.",Pudukottai,Pvt,Level 2,10.3794048,78.8193163,,2026-06-25 12:31:23,2026-06-25 12:31:23
+373,373,MA,H_23482,"PUDUGAI STAR HOSPITAL,PUDUKOTTAI,TN.",Pudukottai,Pvt,Level 2,10.383784,78.822181,,2026-06-25 12:31:23,2026-06-25 12:31:23
+567,567,VIDAL,H_25418,"Aashiq Hospital Paramakudi,Ramanathapuram TN.",Ramanathapuram,Pvt,Level 2,9.55831,78.570919,,2026-06-25 12:31:24,2026-06-25 12:31:24
+563,563,VIDAL,H_18495,"Govt.Ramanathapuram Medical college,Ramanad NK.",Ramanathapuram,Govt,Level 2,9.36368735367072,78.8320085340535,,2026-06-25 12:31:24,2026-06-25 12:31:24
+573,573,VIDAL,H_23526,"Apollo KH Hospital, Melvisharam,Ranipet TN.",Ranipet,Pvt,Level 2,12.9223532,79.2728343,,2026-06-25 12:31:24,2026-06-25 12:31:24
+117,117,HITPA,H_25534,"Deepam Hospital,Salem TN.",Salem,Pvt,Level 2,11.657642,78.404046,,2026-06-25 12:31:23,2026-06-25 12:31:23
+76,76,HITPA,H_18697,"Dharan Hospital,Salem TN.",Salem,Pvt,Level 2,11.625264,78.142973,,2026-06-25 12:31:23,2026-06-25 12:31:23
+121,121,HITPA,H_25618,"Dr. Thiru Neuro Multi Speclty,Ahragaram,Salem TN.",Salem,Pvt,Level 2,11.662564,78.201387,,2026-06-25 12:31:23,2026-06-25 12:31:23
+74,74,HITPA,H_18499,"Govt.Head Quarters Hospital Mettur Dam,Salem TN.",Salem,Govt,Level 2,11.774966,77.749625,,2026-06-25 12:31:23,2026-06-25 12:31:23
+79,79,HITPA,H_18579,"Kurinji Hospital,Salem TN.",Salem,Pvt,Level 2,11.675574,78.137851,,2026-06-25 12:31:23,2026-06-25 12:31:23
+80,80,HITPA,H_18928,"Manipal Hospital Dalmia Brd,Salem TN.",Salem,Pvt,Level 2,11.702891,78.102407,,2026-06-25 12:31:23,2026-06-25 12:31:23
+758,758,HITPA,H_26366,"SALEM POLYCLINIC, SALEM, TN.",Salem,Pvt,Level 2,-,-,,2026-06-25 12:31:25,2026-06-25 12:31:25
+119,119,HITPA,H_25615,"SKS Hospital,Salem TN.",Salem,Pvt,Level 2,11.670042,78.143444,,2026-06-25 12:31:23,2026-06-25 12:31:23
+83,83,HITPA,H_19636,"SPMM Hospital Ammapet, Salem TN.",Salem,Pvt,Level 2,11.662632,78.193566,,2026-06-25 12:31:23,2026-06-25 12:31:23
+87,87,HITPA,H_18399,"Vinayaga Mission Kirubananda Med Colg Hp,Salem TN.",Salem,Pvt,Level 2,11.587881,78.0580607,,2026-06-25 12:31:23,2026-06-25 12:31:23
+88,88,HITPA,H_18409,"Vinayaka Mission SuperSpecialty Hospital,Salem TN.",Salem,Pvt,Level 2,11.585545,78.063079,,2026-06-25 12:31:23,2026-06-25 12:31:23
+638,638,VIDAL,H_22055,"Adithiya Multi Specialty Hospital,Sivagangai,TN.",Sivagangai,Pvt,Level 2,9.8803972,78.0587782,,2026-06-25 12:31:24,2026-06-25 12:31:24
+639,639,VIDAL,H_22035,"Anbhu Ramachandran Hospital,Sivagangai,TN.",Sivagangai,Pvt,Level 2,9.9483785,78.8163209,,2026-06-25 12:31:24,2026-06-25 12:31:24
+640,640,VIDAL,H_18407,"Apollo Hospitals,Sivagangai TN.",Sivagangai,Pvt,Level 2,10.071523,78.706452,,2026-06-25 12:31:24,2026-06-25 12:31:24
+641,641,VIDAL,H_18311,"Devaki Surgical Clinic,Sivagangai TN.",Sivagangai,Pvt,Level 2,10.073926,78.773292,,2026-06-25 12:31:24,2026-06-25 12:31:24
+637,637,VIDAL,H_19091,"Government Medical College, Sivagangai TN. ",Sivagangai,Govt,Level 2,9.838966,78.478756,,2026-06-25 12:31:24,2026-06-25 12:31:24
+636,636,VIDAL,H_19089,"Govt hospital,Devakottai,Sivagangai,TN",Sivagangai,Govt,Level 2,9.950251,78.813664,,2026-06-25 12:31:24,2026-06-25 12:31:24
+649,649,VIDAL,H_25502,"Govt. Hospital Karaikudi,Sivagangai NK.",Sivagangai,Govt,Level 2,10.0641453040955,78.7770232950226,,2026-06-25 12:31:24,2026-06-25 12:31:24
+642,642,VIDAL,H_21377,"Karaikudi Medical Centre,Sivagangai TN.",Sivagangai,Pvt,Level 2,10.069252,78.779684,,2026-06-25 12:31:24,2026-06-25 12:31:24
+643,643,VIDAL,H_22368,"Karthik Multi Speciality Hospital, Sivagangai TN.",Sivagangai,Pvt,Level 2,9.8483611,78.4825153,,2026-06-25 12:31:24,2026-06-25 12:31:24
+644,644,VIDAL,H_23488,"Matha Mission Hospital, Manamadurai,Sivagangai TN.",Sivagangai,Pvt,Level 2,9.69985287651698,78.4628775275665,,2026-06-25 12:31:24,2026-06-25 12:31:24
+645,645,VIDAL,H_22100,"RMS Pusali Ammal Nursing Home,Sivagangai,TN.",Sivagangai,Pvt,Level 2,10.1840431,78.417709,,2026-06-25 12:31:24,2026-06-25 12:31:24
+646,646,VIDAL,H_18222,"SM Hospital, Sivagangai TN.",Sivagangai,Pvt,Level 2,9.954917,78.821426,,2026-06-25 12:31:24,2026-06-25 12:31:24
+648,648,VIDAL,H_24420,"Thambiran M and C Hospital, Sivagangai TN.",Sivagangai,Pvt,Level 2,10.0751866,78.7775634,,2026-06-25 12:31:24,2026-06-25 12:31:24
+662,662,VIDAL,H_18280,"Anbu Hospital,Thanjavur TN.",Thanjavur,PVT,Level 2,10.9712798109478,79.3825559384687,,2026-06-25 12:31:24,2026-06-25 12:31:24
+711,711,VIDAL,H_25516,"Kannan Hospital, Thanjavur TN. ",Thanjavur,PVT,Level 2,10.7536400170584,79.1206288659342,,2026-06-25 12:31:24,2026-06-25 12:31:24
+673,673,VIDAL,H_22122,"KG Multi Speciality Hospital,Thanjavur TN.",Thanjavur,PVT,Level 2,10.7753263827269,79.136789079426,,2026-06-25 12:31:24,2026-06-25 12:31:24
+164,164,MDI,H_18459,"Ashwini Gudalur Tribal Hospital,Nilgiris TN.",The Nilgiris,Pvt,Level 2,19.877171,75.320297,,2026-06-25 12:31:23,2026-06-25 12:31:23
+163,163,MDI,H_18488,"Govt. Nilgiris Med Coll and Hosp, Nilgiris TN.",The Nilgiris,Govt,Level 2,11.43929,76.690085,,2026-06-25 12:31:23,2026-06-25 12:31:23
+167,167,MDI,H_25398,"Vinayaka Hospital, Wayanad, Kerala TN.",The Nilgiris,Pvt,Level 2,11.663665,76.253808,,2026-06-25 12:31:23,2026-06-25 12:31:23
+434,434,MA,H_18270,"Deepam Hospital, Bodinayakanur, Theni TN.",Theni,Pvt,Level 2,10.0072640742039,77.3495315377153,,2026-06-25 12:31:24,2026-06-25 12:31:24
+431,431,MA,H_18523,"Govt. Head Qrtrs Hosp Periyakullam,Theni TN.",Theni,Govt,Level 2,10.1234774115075,77.5329426088816,,2026-06-25 12:31:24,2026-06-25 12:31:24
+435,435,MA,H_18279,"Krishnammal Memorial Hospital,Theni TN.",Theni,Pvt,Level 2,10.0232349965671,77.4799755953859,,2026-06-25 12:31:24,2026-06-25 12:31:24
+437,437,MA,H_23604,"Shanmugam Hospital, Theni TN.",Theni,Pvt,Level 2,10.0061790655527,77.3489095953857,,2026-06-25 12:31:24,2026-06-25 12:31:24
+438,438,MA,H_18343,"Vidhya Hospital, Theni TN.",Theni,Pvt,Level 2,10.0009418063754,77.4676877665504,,2026-06-25 12:31:24,2026-06-25 12:31:24
+307,307,MA,H_18224,"A. J. Hospital, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.607,78.421,,2026-06-25 12:31:23,2026-06-25 12:31:23
+309,309,MA,H_22269,"Atlas Hospital, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.8333,78.6907,,2026-06-25 12:31:23,2026-06-25 12:31:23
+310,310,MA,H_18990,"Dayal Nursing Home,Manaparai,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.61,10.61,,2026-06-25 12:31:23,2026-06-25 12:31:23
+311,311,MA,H_22803,"Dr.Malas Hospital,Manaparai, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.61,78.43,,2026-06-25 12:31:23,2026-06-25 12:31:23
+312,312,MA,H_18941,"Frontline Hospital,Anna Statue,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.8339,78.6946,,2026-06-25 12:31:23,2026-06-25 12:31:23
+313,313,MA,H_18970,"G V N Hospital PVT LTD, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.82437,78.71241,,2026-06-25 12:31:23,2026-06-25 12:31:23
+314,314,MA,H_18984,"Gitanjali Medical Centre,Pudhur,Trichy TN.",Tiruchirapalli,Pvt,Level 2,11.95179,79.49148,,2026-06-25 12:31:23,2026-06-25 12:31:23
+315,315,MA,H_18988,"GKM Hospital,Manaparai,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.61,78.43,,2026-06-25 12:31:23,2026-06-25 12:31:23
+300,300,MA,H_22141,"Govt Hospital Thuraiyur,Trichy TN.",Tiruchirapalli,Govt,Level 2,11.152589 C',78.612819 C',,2026-06-25 12:31:23,2026-06-25 12:31:23
+303,303,MA,H_18953,"Govt Hospital,Musiri,Trichy TN.",Tiruchirapalli,Govt,Level 2,10.9498,78.4449,,2026-06-25 12:31:23,2026-06-25 12:31:23
+304,304,MA,H_18506,"Govt. Head Qrtrs Hosp Manaparai,Trichy TN.",Tiruchirapalli,Govt,Level 2,10.47,78.46,,2026-06-25 12:31:23,2026-06-25 12:31:23
+305,305,MA,H_18733,"Govt. Hospital Srirangam,Trichy TN.",Tiruchirapalli,Govt,Level 2,10.857012,78.691162,,2026-06-25 12:31:23,2026-06-25 12:31:23
+316,316,MA,H_20027,"Jeyam Multispeciality Hospital, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.8235176,78.6810014999999,,2026-06-25 12:31:23,2026-06-25 12:31:23
+317,317,MA,H_18586,"Kavery Medical Centre and Hospital, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.8169,78.6834,,2026-06-25 12:31:23,2026-06-25 12:31:23
+319,319,MA,H_18985,"Maruti Hospital,Thennur,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.81004,78.680487,,2026-06-25 12:31:23,2026-06-25 12:31:23
+320,320,MA,H_18457,"Retna Global Hospital, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.8099,78.680249,,2026-06-25 12:31:23,2026-06-25 12:31:23
+321,321,MA,H_18950,"Sinduja Hospital,Manaparai,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.6,78.42,,2026-06-25 12:31:23,2026-06-25 12:31:23
+322,322,MA,H_22647,"SRI KUMARAN HOSPITAL,TRICHY,TN",Tiruchirapalli,Pvt,Level 2,11.129,11.129,,2026-06-25 12:31:23,2026-06-25 12:31:23
+323,323,MA,H_23934,"Srinivasan Medical College and Hospital,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.9296, 78.7468,,2026-06-25 12:31:23,2026-06-25 12:31:23
+324,324,MA,H_24860,"Srinivasan Super Speciality hospital,Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.9296, 78.7468,,2026-06-25 12:31:23,2026-06-25 12:31:23
+325,325,MA,H_22017,"Sugam Hospital,Trichy,TN.",Tiruchirapalli,Pvt,Level 2,10.6046,78.4183,,2026-06-25 12:31:23,2026-06-25 12:31:23
+326,326,MA,H_18956,"Sundaram Hospital,Puthur,Trichy TN.",Tiruchirapalli,Pvt,Level 2,11.95179,79.491478,,2026-06-25 12:31:23,2026-06-25 12:31:23
+328,328,MA,H_22725,"VELAN SPEICALITY HOSPITALS PRIVATE LTD, Trichy TN.",Tiruchirapalli,Pvt,Level 2,10.7998959,78.66999,,2026-06-25 12:31:23,2026-06-25 12:31:23
+382,382,MA,H_18427,"Shifa Hospital, Tirunelveli TN.",Tirunelveli ,Pvt,Level 2,8.7281632,77.7101425,,2026-06-25 12:31:24,2026-06-25 12:31:24
+90,90,HITPA,H_25526,"Aresta Medical Centre,Palladam Road,Tirupur TN.",Tiruppur,Pvt,Level 2,31.25831,34.8018,,2026-06-25 12:31:23,2026-06-25 12:31:23
+93,93,HITPA,H_25529,"Deepa Hospital,Tirupur TN.",Tiruppur,Pvt,Level 2,11.1123928950077,77.3368352390318,,2026-06-25 12:31:23,2026-06-25 12:31:23
+101,101,HITPA,H_18496,"Govt. Medical College and Hosp, Tiruppur TN.",Tiruppur,Govt,Level 2,11.0829643483199,77.3632727425184,,2026-06-25 12:31:23,2026-06-25 12:31:23
+107,107,HITPA,H_18910,"Ponni Hospital,Palladum,Tirupur TN.",Tiruppur,Pvt,Level 2,10.9957416615134,77.288733539031,,2026-06-25 12:31:23,2026-06-25 12:31:23
+91,91,HITPA,H_25527,"Sri Kumaran Hospital, Tirupur TN.",Tiruppur,Pvt,Level 2,11.130995,77.340604,,2026-06-25 12:31:23,2026-06-25 12:31:23
+111,111,HITPA,H_18271,"Sri Saran Hospital, Tirupur TN.",Tiruppur,Pvt,Level 2,11.1488401,77.34456545,,2026-06-25 12:31:23,2026-06-25 12:31:23
+112,112,HITPA,H_22087,"Sugan Sugaa Medical Centre, Tirupur TN.",Tiruppur,Pvt,Level 2,11.167702,77.309737,,2026-06-25 12:31:23,2026-06-25 12:31:23
+94,94,HITPA,H_25530,"Tirupur Aadhar Medical Center, Tiruppur TN.",Tiruppur,Pvt,Level 2,11.1116833017297,77.3384007116537,,2026-06-25 12:31:23,2026-06-25 12:31:23
+285,285,MA,H_18840,"ACS MEDICAL COLLEGE, THIRUVALLUR TN.",Tiruvallur,Pvt,Level 2,13.056511,80.1275572,,2026-06-25 12:31:23,2026-06-25 12:31:23
+287,287,MA,H_22801,"Aravind Eye Hospital,Noombal, Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.0532876,80.1223533,,2026-06-25 12:31:23,2026-06-25 12:31:23
+288,288,MA,H_23581,"Dr. Rela Institute and MS Hospital,Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.2018777,80.1739922,,2026-06-25 12:31:23,2026-06-25 12:31:23
+289,289,MA,H_23463,Dr.Mehta Multi Speciality Hospital Tiruvallur TN.,Tiruvallur,Pvt,Level 2,13.0623131,80.1331536,,2026-06-25 12:31:23,2026-06-25 12:31:23
+290,290,MA,H_22029,"DRR Eye Care Oculoplasty Hospital,Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.0623593,80.1151288,,2026-06-25 12:31:23,2026-06-25 12:31:23
+235,235,MA,H_18620,"Frontier Life Line Pvt. Ltd, Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.0875243,80.1857322,,2026-06-25 12:31:23,2026-06-25 12:31:23
+291,291,MA,H_23432,"Indira Medical College and Hospital,Tiruvallur TN.",Tiruvallur,Pvt,Level 2,13.1516925,79.8453893,,2026-06-25 12:31:23,2026-06-25 12:31:23
+236,236,MA,H_22702,"K.M Multi speciality Hospital, Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.1451896,80.2370834,,2026-06-25 12:31:23,2026-06-25 12:31:23
+292,292,MA,H_23592,"MMRV Hospital, Tiruvallur TN.",Tiruvallur,Pvt,Level 2,13.1753325,80.0777913,,2026-06-25 12:31:23,2026-06-25 12:31:23
+293,293,MA,H_23601,"Panimalar MC and Research Institute,Tiruvallur TN.",Tiruvallur,Pvt,Level 2,13.0525833,80.0706424,,2026-06-25 12:31:23,2026-06-25 12:31:23
+294,294,MA,H_23464 ,"Peacock Hospital Pvt Ltd ,Tiruvallur TN.",Tiruvallur,Pvt,Level 2,13.1673163,79.6127889,,2026-06-25 12:31:23,2026-06-25 12:31:23
+295,295,MA,H_23461,"Ravina Health Care Pvt Ltd, Tiruvallur TN.",Tiruvallur,Pvt,Level 2,12.9785522,80.1239798,,2026-06-25 12:31:23,2026-06-25 12:31:23
+296,296,MA,H_22867,"RPS Hospital, Korattur North, Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.1207046,80.1953653,,2026-06-25 12:31:23,2026-06-25 12:31:23
+714,714,MA, H_25943,"Sri Venkateshwaraa Medcity Med Col,Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.2028774,80.1587453,,2026-06-25 12:31:24,2026-06-25 12:31:24
+297,297,MA,H_18619,"The Madras Medical Mission, Thiruvallur TN.",Tiruvallur,Pvt,Level 2,13.0859749,80.1845661,,2026-06-25 12:31:23,2026-06-25 12:31:23
+745,745,MA,H_26303,"Amudham Hospital, Tiruvannamalai, TN.",Tiruvannamalai ,Pvt,Level 2,12.217217,79.059882,,2026-06-25 12:31:24,2026-06-25 12:31:24
+362,362,MA,H_18504,"Govt. Medical Coll and Hosp, Tiruvannamalai TN.",Tiruvannamalai ,Govt,Level 2,12.27293,79.07856,,2026-06-25 12:31:23,2026-06-25 12:31:23
+182,182,MDI,H_18505,"Govt.Head Qrtrs Hosp Mannargudi,Tiruvarur TN.",Tiruvarur,Govt,Level 2,10.664869,79.450715,,2026-06-25 12:31:23,2026-06-25 12:31:23
+191,191,MDI,H_19083,"Raaj Hospital, Tiruvarur TN.",Tiruvarur,Pvt,Level 2,10.598322,79.414089,,2026-06-25 12:31:23,2026-06-25 12:31:23
+193,193,MDI,H_18333,"Thiruvarur Medical Centre, Thiruvarur TN.",Tiruvarur,Pvt,Level 2,10.774885,79.628091,,2026-06-25 12:31:23,2026-06-25 12:31:23
+183,183,MDI,H_18711,"Tiruvarur Medical College,Tiruvarur TN.",Tiruvarur,Govt,Level 2,10.775757,79.603672,,2026-06-25 12:31:23,2026-06-25 12:31:23
+594,594,VIDAL,H_25512 ,"Rajesh Tilak Hospital,Tuticorin TN.",Tuticorin,PVT,Level 2,8.798995,78.126134,,2026-06-25 12:31:24,2026-06-25 12:31:24
+582,582,VIDAL,H_18708,"Toothukudi Medical College,Tuticorin TN.",Tuticorin,GOVT,Level 2,8.78746926189444,78.1176316793876,,2026-06-25 12:31:24,2026-06-25 12:31:24
+389,389,MA,H_18640,"E.S.HOSPITAL,VILLUPURAM TN.",Villupuram,Pvt,Level 2,11.936612,79.484898,,2026-06-25 12:31:24,2026-06-25 12:31:24
+336,336,MA,H_25067,"Aaraa Hospital,Rajapalayam,Virudhunagar TN.",Virudhunagar,Pvt,Level 2,9.43,77.55,,2026-06-25 12:31:23,2026-06-25 12:31:23
+335,335,MA,H_18491,"Government Medical College, Virudhunagar TN.",Virudhunagar,Govt,Level 2,9.5627,77.9484,,2026-06-25 12:31:23,2026-06-25 12:31:23
+329,329,MA,H_19097,"Govt hospital,Arupukottai,Virdhunagar TN",Virudhunagar,Govt,Level 2,9.50273,78.0973,,2026-06-25 12:31:23,2026-06-25 12:31:23
+340,340,MA,H_18464,"Senthil Hospital, Virudhunagar TN.",Virudhunagar,Pvt,Level 2,9.3519,77.9206,,2026-06-25 12:31:23,2026-06-25 12:31:23
+341,341,MA,H_22005,"Sruthi Hospital, Virudhunagar TN.",Virudhunagar,Pvt,Level 2,9.4465855,77.8008084,,2026-06-25 12:31:23,2026-06-25 12:31:23
+401,401,MA,H_18230,"A.S IMAGING CENTRE PVT LTD, ARIYALUR TN.",Ariyalur,Pvt,Level 3,11.141138,79.07225,,2026-06-25 12:31:24,2026-06-25 12:31:24
+710,710,MA,H_25609,"ARIYALUR GOLDEN HOSPITAL PVT.LTD, ARIYALUR TN.",Ariyalur,Pvt,Level 3,11.141032,79.075447,,2026-06-25 12:31:24,2026-06-25 12:31:24
+400,400,MA,H_18861,"Govt. Jayakondam Hospital, Ariyalur TN.",Ariyalur,Govt,Level 3,11.20975,79.366753,,2026-06-25 12:31:24,2026-06-25 12:31:24
+402,402,MA,H_21359,"MM Hospital, Ariyalur, TN.",Ariyalur,Pvt,Level 3,11.14656,79.07161,,2026-06-25 12:31:24,2026-06-25 12:31:24
+713,713,MA,H_25886,"Bharath Medical Col and Hosp, Chengalpet TN.",Chengalpattu,Pvt,Level 3,12.908,80.1397,,2026-06-25 12:31:24,2026-06-25 12:31:24
+202,202,MA,H_20057,"Govt Hospital, Cheyyur, Chengalpet TN.",Chengalpattu,Govt,Level 3,12.352037,80.002505,,2026-06-25 12:31:23,2026-06-25 12:31:23
+203,203,MA,H_18864,"Govt Hospital, Madhurandaham Chengalpet TN.",Chengalpattu,Govt,Level 3,12.509036,79.890056,,2026-06-25 12:31:23,2026-06-25 12:31:23
+199,199,MA,H_24443,"Govt Hospital,Mahabalipuram, Chengalpet TN.",Chengalpattu,Govt,Level 3,12.6177,80.1810,,2026-06-25 12:31:23,2026-06-25 12:31:23
+200,200,MA,H_24439,"Govt Hospital,Thirukalukundram,Chengalpet TN.",Chengalpattu,Govt,Level 3,12.6779,79.9799,,2026-06-25 12:31:23,2026-06-25 12:31:23
+351,351,MA,H_25607,"K L Hospital,Neelangarai,Chengalpattu NK.",Chengalpattu,Pvt,Level 3,12.949282,80.255013,,2026-06-25 12:31:23,2026-06-25 12:31:23
+704,704,MA,H_25738 ,"Government Peripheral Hosp,Periyar Ngr,Chennai TN.",Chennai,Govt,Level 3,13.115273', 80.223935',,2026-06-25 12:31:24,2026-06-25 12:31:24
+219,219,MA,H_18727,"Government Peripheral Hosp,Tondiarpet,Chennai TN.",Chennai,Govt,Level 3,13.1260276,80.2866925,,2026-06-25 12:31:23,2026-06-25 12:31:23
+751,751,MA,H_26334,"Pride Super Specialty Hospital, Chennai, TN.",Chennai,Pvt,Level 3,13.10339,80.26765,,2026-06-25 12:31:24,2026-06-25 12:31:24
+17,17,HITPA,H_19736,"A R Ortho Hospital Pollachi, Coimbatore, TN.",Coimbatore,Pvt,Level 3,10.662734,77.012541,,2026-06-25 12:31:22,2026-06-25 12:31:22
+18,18,HITPA,H_25405,"Abinand Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.954641,76.973491,,2026-06-25 12:31:22,2026-06-25 12:31:22
+19,19,HITPA,H_25406,"Alwa Hospital,Coimbatore,TN.",Coimbatore,Pvt,Level 3,11.0170798,76.9523214,,2026-06-25 12:31:22,2026-06-25 12:31:22
+20,20,HITPA,H_18878,"Arathana Ortho Centre Pollachi,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.6682089,10.6682036,,2026-06-25 12:31:22,2026-06-25 12:31:22
+21,21,HITPA,H_25410,"Arun Hospital Pollachi,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.664044,77.012802,,2026-06-25 12:31:22,2026-06-25 12:31:22
+22,22,HITPA,H_25414,"Ashwin Polyclinic,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0242,76.9731,,2026-06-25 12:31:22,2026-06-25 12:31:22
+23,23,HITPA,H_25416,"Bragathi Hospital,Siddhapudur,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0214,76.9773,,2026-06-25 12:31:22,2026-06-25 12:31:22
+24,24,HITPA,H_25419,"Deepam Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.9967,77.0038,,2026-06-25 12:31:22,2026-06-25 12:31:22
+25,25,HITPA,H_25421,"Dr. Dasarathan Memorial Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0883,76.9383,,2026-06-25 12:31:22,2026-06-25 12:31:22
+124,124,HITPA,H_25846,"FIMS Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.9581521889867,76.9724438981592,,2026-06-25 12:31:23,2026-06-25 12:31:23
+2,2,HITPA,H_20926,"Govt hospital Annur,Coimbatore TN.",Coimbatore,Govt,Level 3,11.232017,77.106804,,2026-06-25 12:31:22,2026-06-25 12:31:22
+3,3,HITPA,H_18885,"Govt hospital Mettupalayam,Coimbatore TN.",Coimbatore,Govt,Level 3,11.2890873,76.9409686,,2026-06-25 12:31:22,2026-06-25 12:31:22
+4,4,HITPA,H_24444,"Govt Hospital, Anaikatti, Coimbatore TN.",Coimbatore,Govt,Level 3,11.1136627738011,76.7770350946342,,2026-06-25 12:31:22,2026-06-25 12:31:22
+5,5,HITPA,H_24441,"Govt Hospital, Valparai, Coimbatore TN.",Coimbatore,Govt,Level 3,10.330153126483,76.9578390810617,,2026-06-25 12:31:22,2026-06-25 12:31:22
+7,7,HITPA,H_22644,"Govt. Hospital, Kinathukadavu, Coimbatore TN.",Coimbatore,Govt,Level 3,10.8211,77.0174,,2026-06-25 12:31:22,2026-06-25 12:31:22
+8,8,HITPA,H_22643,"Govt. Hospital, Kolarpatti,Pollachi,Coimbatore TN.",Coimbatore,Govt,Level 3,10.628997,77.111602,,2026-06-25 12:31:22,2026-06-25 12:31:22
+9,9,HITPA,H_22707,"Govt. Hospital, Kottur, Coimbatore TN.",Coimbatore,Govt,Level 3,10.540045682661,76.9824358574283,,2026-06-25 12:31:22,2026-06-25 12:31:22
+10,10,HITPA,H_22566,"Govt. Hospital, Madukkarai, Coimbatore TN.",Coimbatore,Govt,Level 3,10.90344,76.96373,,2026-06-25 12:31:22,2026-06-25 12:31:22
+11,11,HITPA,H_22567,"Govt. Hospital, Sundakkamuthur,Coimbatore TN.",Coimbatore,Govt,Level 3,10.9596,76.9269,,2026-06-25 12:31:22,2026-06-25 12:31:22
+12,12,HITPA,H_22569,"Govt. Hospital, Thondamuthur, Coimbatore TN.",Coimbatore,Govt,Level 3,10.9918,76.8420,,2026-06-25 12:31:22,2026-06-25 12:31:22
+13,13,HITPA,H_22713,"Govt. Hospital, Vettaikaranpudur,Coimbatore TN.",Coimbatore,Govt,Level 3,10.5643322700104,76.919582938697,,2026-06-25 12:31:22,2026-06-25 12:31:22
+14,14,HITPA,H_22570,"Govt. Hospital,Periyanaickenpalayam,Coimbatore TN.",Coimbatore,Govt,Level 3,11.1559,76.9510,,2026-06-25 12:31:22,2026-06-25 12:31:22
+15,15,HITPA,H_22390,"Govt. Hospital,sulur,Coimbatore TN.",Coimbatore,Govt,Level 3,11.0251243127342,77.1228445448544,,2026-06-25 12:31:22,2026-06-25 12:31:22
+28,28,HITPA,H_25423,"Gowtham Hospital, Kuniamuthur, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.9621,76.9556,,2026-06-25 12:31:22,2026-06-25 12:31:22
+29,29,HITPA,H_25424,"Hindusthan Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0197, 76.9951,,2026-06-25 12:31:22,2026-06-25 12:31:22
+30,30,HITPA,H_25425,"JM Polyclinic, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.662344074412,77.0125623964274,,2026-06-25 12:31:22,2026-06-25 12:31:22
+31,31,HITPA,H_25426,"K.G.M Hopital Pollachi,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.6725376,77.0080768,,2026-06-25 12:31:22,2026-06-25 12:31:22
+32,32,HITPA,H_25399,"K.R.Health Care,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.1565249,769421569,,2026-06-25 12:31:22,2026-06-25 12:31:22
+33,33,HITPA,H_18894,"Kalpana Medical Ctr Kavundampalayam,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0230289,76.9520264,,2026-06-25 12:31:22,2026-06-25 12:31:22
+35,35,HITPA,H_25428,"Kiruba Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.033507,76.929457,,2026-06-25 12:31:22,2026-06-25 12:31:22
+40,40,HITPA,H_23563,"Kumaran MedicalCentre,Kurumbapalyam,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.10758,77.02424,,2026-06-25 12:31:22,2026-06-25 12:31:22
+126,126,HITPA,H_25889,"LG Multispeciality Medical Centre, Coimbatore, TN.",Coimbatore,Pvt,Level 3,11.0285,77.01928,,2026-06-25 12:31:23,2026-06-25 12:31:23
+41,41,HITPA,H_25430,"Mowthi Nursing Home Pvt Ltd, Coimbatore TN. ",Coimbatore,Pvt,Level 3,11.300549325361,76.94030188321,,2026-06-25 12:31:23,2026-06-25 12:31:23
+42,42,HITPA,H_19001,"N.G Hospital Singanallur,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.000474,77.029306,,2026-06-25 12:31:23,2026-06-25 12:31:23
+43,43,HITPA,H_25431,"N.M.Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.9982708,76.9994617,,2026-06-25 12:31:23,2026-06-25 12:31:23
+44,44,HITPA,H_25432,"Nataraj Medical Care Ctr Madukkarai,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.90344,76.96373,,2026-06-25 12:31:23,2026-06-25 12:31:23
+45,45,HITPA,H_25433,"NRP hospital, sundrapuram, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.9582640250226,76.9710071964309,,2026-06-25 12:31:23,2026-06-25 12:31:23
+46,46,HITPA,H_20020,"Pills Hospital Pollachi, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.6641,77.0104,,2026-06-25 12:31:23,2026-06-25 12:31:23
+47,47,HITPA,H_25434,"Preethi Medical Centre, Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0208,76.9650,,2026-06-25 12:31:23,2026-06-25 12:31:23
+49,49,HITPA,H_25436,"R S Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 3,11.00915,76.95471,,2026-06-25 12:31:23,2026-06-25 12:31:23
+50,50,HITPA,H_25437,"Rajam Medi Centre and Hosp P Ltd, Coimbatore TN.",Coimbatore,Pvt,Level 3,10.9487344592942,76.9775875252671,,2026-06-25 12:31:23,2026-06-25 12:31:23
+51,51,HITPA,H_25438,"Ram Polyclinic,Coimbatore TN.",Coimbatore,Pvt,Level 3,10.6627261,77.0087163,,2026-06-25 12:31:23,2026-06-25 12:31:23
+52,52,HITPA,H_18996,"Rex Ortho Hospital Poomarket,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0087160345027,76.9563568813604,,2026-06-25 12:31:23,2026-06-25 12:31:23
+53,53,HITPA,H_21520,"Royal Care Super Specialty Hospital,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0591,77.0897,,2026-06-25 12:31:23,2026-06-25 12:31:23
+54,54,HITPA,H_25439,"S.P.T Hospital Ramnagar,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0143, 76.9614,,2026-06-25 12:31:23,2026-06-25 12:31:23
+55,55,HITPA,H_25440,"Sathya Medical Center, Coimbatore TN.",Coimbatore,Pvt,Level 3,11.0239,76.9582,,2026-06-25 12:31:23,2026-06-25 12:31:23
+59,59,HITPA,H_25451,"SMF Hospital,Annur,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.2014671,77.2349899,,2026-06-25 12:31:23,2026-06-25 12:31:23
+60,60,HITPA,H_25452,"Sowmiya Hospital Karamadai,Coimbatore TN.",Coimbatore,Pvt,Level 3,11.2694121,76.9142183,,2026-06-25 12:31:23,2026-06-25 12:31:23
+62,62,HITPA,H_18326,"Sri Lakshmi Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 3,12.9826,76.9387244,,2026-06-25 12:31:23,2026-06-25 12:31:23
+65,65,HITPA,H_25453,"Vela Hospital Pvt Ltd Singanallur, Coimbatore TN.",Coimbatore,Pvt,Level 3,11.001669,77.030099,,2026-06-25 12:31:23,2026-06-25 12:31:23
+66,66,HITPA,H_25457,"VG Hospital, Coimbatore TN.",Coimbatore,Pvt,Level 3,11.07101,76.94215,,2026-06-25 12:31:23,2026-06-25 12:31:23
+445,445,VIDAL,H_25556,"Cluny Hospital,Cuddalore TN.",Cuddalore,Pvt,Level 3,11.8432473,79.7267903,,2026-06-25 12:31:24,2026-06-25 12:31:24
+605,605,VIDAL,H_26073,"Cuddalore speciality hospital,Cuddalore NK.",Cuddalore,Pvt,Level 3,11.744699,79.768021,,2026-06-25 12:31:24,2026-06-25 12:31:24
+442,442,VIDAL,H_25400,"French Medical Mission, Karaikal",Cuddalore,Pvt,Level 3,10.9135187,79.7659095,,2026-06-25 12:31:24,2026-06-25 12:31:24
+451,451,VIDAL,H_21148,"Govt Hospital kattumannarkudi,Cuddalore TN.",Cuddalore,Govt,Level 3,11.8121719,79.7080599,,2026-06-25 12:31:24,2026-06-25 12:31:24
+452,452,VIDAL,H_21146,"Govt Hospital Kurinjipadi, Cuddalore TN.",Cuddalore,Govt,Level 3,11.8124909,79.7080597,,2026-06-25 12:31:24,2026-06-25 12:31:24
+453,453,VIDAL,H_21147,"Govt Hospital Panruti, Cuddalore TN.",Cuddalore,Govt,Level 3,11.8131852,79.4978967,,2026-06-25 12:31:24,2026-06-25 12:31:24
+454,454,VIDAL,H_21147,"Govt Hospital Tittakudi, Cuddalore TN.",Cuddalore,Govt,Level 3,11.447108,78.9918086,,2026-06-25 12:31:24,2026-06-25 12:31:24
+455,455,VIDAL,H_18863,"Govt. Virudhachalam Hospital, Cuddalore TN.",Cuddalore,Govt,Level 3,11.5248211,79.3358189,,2026-06-25 12:31:24,2026-06-25 12:31:24
+443,443,VIDAL,H_25402 ,"Karaikal Medical Centre,Karaikal,Cuddalore,TN. ",Cuddalore,PVT,Level 3,10.9277416,79.8229313,,2026-06-25 12:31:24,2026-06-25 12:31:24
+457,457,VIDAL,H_18771,"KRISHNA HOSPITAL, Cuddalore TN.",Cuddalore,PVT,Level 3,11.7575194,79.7592671,,2026-06-25 12:31:24,2026-06-25 12:31:24
+447,447,VIDAL,H_25473,"KS Ortho Hospital,Karaikal,Cuddalore,TN.",Cuddalore,Pvt,Level 3,10.9267817,79.8250407,,2026-06-25 12:31:24,2026-06-25 12:31:24
+446,446,VIDAL,H_25557,"Shanmuga Hospital,Cuddalore TN.",Cuddalore,Pvt,Level 3,11.8435661,79.7267901,,2026-06-25 12:31:24,2026-06-25 12:31:24
+743,743,MA,H_26274,"Bharathi Speciality Hospital, Dharmapuri, TN.",Dharmapuri ,Pvt,Level 3,12.12,78.12,,2026-06-25 12:31:24,2026-06-25 12:31:24
+397,397,MA,H_26271,"Global Critical Care Hospital, Dharmapuri TN.",Dharmapuri ,Pvt,Level 3,12.1025968 N,78.1443076 E,,2026-06-25 12:31:24,2026-06-25 12:31:24
+355,355,MA,H_18896,"Govt Hospital Harur,Dharmapuri TN.",Dharmapuri ,Govt,Level 3,12.065,78.475,,2026-06-25 12:31:23,2026-06-25 12:31:23
+702,702,MA,H_25656 ,"Govt Hospital, Palacode, Dharmapuri TN.",Dharmapuri ,Govt,Level 3,12.2965,78.0762,,2026-06-25 12:31:24,2026-06-25 12:31:24
+703,703,MA,H_25657,"Govt Hospital, Pappireddipatti, Dharmapuri TN.",Dharmapuri ,Govt,Level 3,12.09,78.2,,2026-06-25 12:31:24,2026-06-25 12:31:24
+356,356,MA,H_18476,"Govt. Head Quarters Hospital,Dharmapuri TN.",Dharmapuri ,Govt,Level 3,12.13,78.17,,2026-06-25 12:31:23,2026-06-25 12:31:23
+720,720,MA,H_26057,"Kavan Hospital, Dharmapuri, TN.",Dharmapuri ,Pvt,Level 3,12.0658,78.4724,,2026-06-25 12:31:24,2026-06-25 12:31:24
+750,750,MA,H_26320,"Meenakshi Hosp and fertility Centre,Dharmapuri TN. ",Dharmapuri ,Pvt,Level 3,12.1326,78.1613,,2026-06-25 12:31:24,2026-06-25 12:31:24
+752,752,MA,H_26335,"Niranjan Hospital, Dharmapuri, TN.",Dharmapuri ,Pvt,Level 3,12.1242729390748,78.1585826161894,,2026-06-25 12:31:24,2026-06-25 12:31:24
+363,363,MA,H_18546,"Om Sakthi Hospital,Dharmapuri TN.",Dharmapuri ,Pvt,Level 3,12.13,78.16,,2026-06-25 12:31:23,2026-06-25 12:31:23
+760,760,MA,H_26356,"Ranga Spr Spl Hosp And Neurocare, Dharmapuri, TN.",Dharmapuri ,Pvt,Level 3,12.13972,18.15296,,2026-06-25 12:31:25,2026-06-25 12:31:25
+364,364,MA,H_18709,"Thangam Hospital,Dharmapuri TN.",Dharmapuri ,Pvt,Level 3,12.12,78.16,,2026-06-25 12:31:23,2026-06-25 12:31:23
+742,742,MA,H_26270,"Venkatesh Hospital, Dharmapuri, TN.",Dharmapuri ,Pvt,Level 3,12.106527,78.136139.,,2026-06-25 12:31:24,2026-06-25 12:31:24
+365,365,MA,H_23259,"Vijaya multi specialty hospital,Dharmapuri TN.",Dharmapuri ,Pvt,Level 3,12.1398,78.1531,,2026-06-25 12:31:23,2026-06-25 12:31:23
+133,133,MDI,H_24389,"Govt Hospital, Athoor, Dindigul TN.",Dindigul,Govt,Level 3,10.3213246,77.8734193,,2026-06-25 12:31:23,2026-06-25 12:31:23
+134,134,MDI,H_20217,"Govt Hospital, Kodaikkanal,Dindigul, TN.",Dindigul,Govt,Level 3,10.237852,77.492244,,2026-06-25 12:31:23,2026-06-25 12:31:23
+135,135,MDI,H_24392,"Govt Hospital, Natham, Dindigul TN.",Dindigul,Govt,Level 3,10.3832112,77.5847591,,2026-06-25 12:31:23,2026-06-25 12:31:23
+136,136,MDI,H_20218,"Govt Hospital, Nilakottai,Dindigul, TN.",Dindigul,Govt,Level 3,10.173558,77.858171,,2026-06-25 12:31:23,2026-06-25 12:31:23
+137,137,MDI,H_19084,"Govt Hospital, Palani, Dindigul TN.",Dindigul,Govt,Level 3,10.448658,77.516975,,2026-06-25 12:31:23,2026-06-25 12:31:23
+138,138,MDI,H_20216,"Govt Hospital, Vedachandur, Dindigul, TN.",Dindigul,Govt,Level 3,10.527841,77.95468,,2026-06-25 12:31:23,2026-06-25 12:31:23
+139,139,MDI,H_23577,"Govt Hospital,Oddanchatteran,Dindigul TN.",Dindigul,Govt,Level 3,10.5000177,77.7435559,,2026-06-25 12:31:23,2026-06-25 12:31:23
+158,158,MDI,H_25505,"KT Super Specialty Hospital,Dindigul NK.",Dindigul,Pvt,Level 3,10.3715000321852,77.9534539546165,,2026-06-25 12:31:23,2026-06-25 12:31:23
+717,717,MDI,H_26077,"Nidharshana Hospital, Dindigul, TN.",Dindigul,Pvt,Level 3,10.4465,77.5306,,2026-06-25 12:31:24,2026-06-25 12:31:24
+716,716,MDI,H_26058,"Shree Sathya Subha Hospital,Dindigul TN.",Dindigul,Pvt,Level 3,10.365581,77.970657,,2026-06-25 12:31:24,2026-06-25 12:31:24
+156,156,MDI,H_22442,"Van Allen Hospital,Dindigul TN.",Dindigul,Pvt,Level 3,10.2300673,77.4914646,,2026-06-25 12:31:23,2026-06-25 12:31:23
+470,470,VIDAL,H_24248,"Akila Hospial, Kodumudi, Erode TN.",Erode,Pvt,Level 3,11.0075998,77.8479628,,2026-06-25 12:31:24,2026-06-25 12:31:24
+504,504,VIDAL,H_25610 ,"Ashok Krishna Hospital,Erode TN.",Erode,Pvt,Level 3,11.4482754,77.6834868,,2026-06-25 12:31:24,2026-06-25 12:31:24
+471,471,VIDAL,H_22809,"Ashwin Hospital, Erode TN.",Erode,Pvt,Level 3,11.34755,77.71666,,2026-06-25 12:31:24,2026-06-25 12:31:24
+473,473,VIDAL,H_18553,"Bharani Paventhan Multispeciality Hosp,Erode TN.",Erode,Pvt,Level 3,11.336063421622292,77.70834444482115,,2026-06-25 12:31:24,2026-06-25 12:31:24
+474,474,VIDAL,H_20708,"Bharathi Heart and Maternity Hospital,Erode TN.",Erode,Pvt,Level 3,11.45717,77.42939,,2026-06-25 12:31:24,2026-06-25 12:31:24
+507,507,VIDAL,H_25613 ,"CK Hospital,Erode TN.",Erode,Pvt,Level 3,11.3327535,77.7258937,,2026-06-25 12:31:24,2026-06-25 12:31:24
+475,475,VIDAL,H_18254,"Dakshin Trauma Center,Erode TN.",Erode,Pvt,Level 3,11.454490303919654, 77.44654870804366,,2026-06-25 12:31:24,2026-06-25 12:31:24
+476,476,VIDAL,H_18385,"Dr Loganathan Orthopaedic Hospital,Erode TN.",Erode,Pvt,Level 3,11.455334369834985, 77.69103204427921,,2026-06-25 12:31:24,2026-06-25 12:31:24
+477,477,VIDAL,H_25459,"Dr.K.M.Nallaswamy Hospital,Erode TN.",Erode,Pvt,Level 3,11.336772,77.718389,,2026-06-25 12:31:24,2026-06-25 12:31:24
+505,505,VIDAL,H_25611 ,"Erode Emergency Care Center,Thindal, Erode TN.",Erode,Pvt,Level 3,11.3322453,77.6804613,,2026-06-25 12:31:24,2026-06-25 12:31:24
+478,478,VIDAL,H_18416,"Erode Kidneys Center, Erode TN.",Erode,Pvt,Level 3,11.338577377919552,77.71680134852109,,2026-06-25 12:31:24,2026-06-25 12:31:24
+479,479,VIDAL,H_18418,"Erode Ortho Center,Erode TN.",Erode,Pvt,Level 3,11.3296822,77.7230202,,2026-06-25 12:31:24,2026-06-25 12:31:24
+462,462,VIDAL,H_19712,"Govt Hospital Bhavani, Erode TN.",Erode,Govt,Level 3,11.451727506095468,77.68235487550797,,2026-06-25 12:31:24,2026-06-25 12:31:24
+464,464,VIDAL,H_18525,"Govt. Hospital Gobichettipalayam, Erode TN.",Erode,Govt,Level 3,11.456668301740182, 77.42942203927254,,2026-06-25 12:31:24,2026-06-25 12:31:24
+465,465,VIDAL,H_22083,"Govt. Hospital,Anthiyur, Erode TN.",Erode,Govt,Level 3,11.581405,77.58652,,2026-06-25 12:31:24,2026-06-25 12:31:24
+466,466,VIDAL,H_22084,"Govt. Hospital,Sathyamangalam, Erode TN.",Erode,Govt,Level 3,11.504209964179108,77.24524139455137,,2026-06-25 12:31:24,2026-06-25 12:31:24
+480,480,VIDAL,H_23253,"K G Nursing Home, Erode TN.",Erode,Pvt,Level 3,11.34755,77.71666,,2026-06-25 12:31:24,2026-06-25 12:31:24
+481,481,VIDAL,H_19482,"K.B.N Nursing Home,Krishna Theatre Road,Erode TN.",Erode,Pvt,Level 3,11.345082703080365,77.73185448660666,,2026-06-25 12:31:24,2026-06-25 12:31:24
+482,482,VIDAL,H_18252,"Kalyani Kidney Care Centre,Erode TN.",Erode,Pvt,Level 3,11.338532583508243, 77.70836431598546,,2026-06-25 12:31:24,2026-06-25 12:31:24
+484,484,VIDAL,H_22808,"Kongu Hospital, Perundurai ,Erode TN.",Erode,Pvt,Level 3,11.2803,77.5880,,2026-06-25 12:31:24,2026-06-25 12:31:24
+485,485,VIDAL,H_25486,"Krishana Medical centre KMC Perundurai,Erode TN.",Erode,Pvt,Level 3,11.285377,77.6017138,,2026-06-25 12:31:24,2026-06-25 12:31:24
+486,486,VIDAL,H_18533,"Kumarasamy,Erode TN.",Erode,Pvt,Level 3,11.334355027028087,77.72642612338521,,2026-06-25 12:31:24,2026-06-25 12:31:24
+488,488,VIDAL,H_25460,"M.J Hospital,Anthiyur Erode TN.",Erode,Pvt,Level 3,11.5751094,77.5880027,,2026-06-25 12:31:24,2026-06-25 12:31:24
+489,489,VIDAL,H_18378,"Maaruthi Mediccal Center And Hospitals, Erode TN.",Erode,Pvt,Level 3,11.338681725114085, 77.71373641359236,,2026-06-25 12:31:24,2026-06-25 12:31:24
+490,490,VIDAL,H_24509 ,"Manian Medical Centre, ErodeTN.",Erode,Pvt,Level 3,11.3369865309322,77.718873325272,,2026-06-25 12:31:24,2026-06-25 12:31:24
+767,767,VIDAL,H_26378,"Medway Hospital, Erode, TN.",Erode,Pvt,Level 3,11.337129507745,77.6366954505975,,2026-06-25 12:31:25,2026-06-25 12:31:25
+491,491,VIDAL,H_22724,"Naarayani Hospital, Bhavani, Erode TN.",Erode,Pvt,Level 3,11.421076170494278,77.57649834427886,,2026-06-25 12:31:24,2026-06-25 12:31:24
+492,492,VIDAL,H_21976,"Ortho Life Hospital, Erode TN.",Erode,Pvt,Level 3,11.339738405248939,77.71723155037104,,2026-06-25 12:31:24,2026-06-25 12:31:24
+493,493,VIDAL,H_22821,"P K Hospital, Erode TN.",Erode,Pvt,Level 3,11.417699389144492,77.56436794482198,,2026-06-25 12:31:24,2026-06-25 12:31:24
+494,494,VIDAL,H_25448,"Ritheesh Hospital,Sathyamangalam Erode TN.",Erode,Pvt,Level 3,11.500658,77.2458106,,2026-06-25 12:31:24,2026-06-25 12:31:24
+495,495,VIDAL,H_22066,"S.K Hospital, E.V.N Road, Erode TN.",Erode,Pvt,Level 3,11.334584683638694,77.71715792577832,,2026-06-25 12:31:24,2026-06-25 12:31:24
+496,496,VIDAL,H_18585,"Senthil Multi Speciality Hospital,ErodeTN.",Erode,Pvt,Level 3,11.339050866683243, 77.71468654057809,,2026-06-25 12:31:24,2026-06-25 12:31:24
+497,497,VIDAL,H_22064,"Shri Vijaiah Trauma care Hospital, Erode TN.",Erode,Pvt,Level 3,11.342016823638211, 77.71971689269965,,2026-06-25 12:31:24,2026-06-25 12:31:24
+498,498,VIDAL,H_22305,"Sri Balaji Hospital, Anthiyur, Erode TN.",Erode,Pvt,Level 3,11.588231,77.587245,,2026-06-25 12:31:24,2026-06-25 12:31:24
+499,499,VIDAL,H_24431,"Sri Balamurugan Ortho Center, Erode TN.",Erode,Pvt,Level 3,11.7383197,78.9762437,,2026-06-25 12:31:24,2026-06-25 12:31:24
+500,500,VIDAL,H_22820,"Sri Chakra Hospital, Erode TN.",Erode,Pvt,Level 3,11.454915594524847, 77.42290736995814,,2026-06-25 12:31:24,2026-06-25 12:31:24
+502,502,VIDAL,H_24219,"Suham Diabetic Center Hospital, Bhavani, Erode TN.",Erode,Pvt,Level 3,11.4572157,77.6879042,,2026-06-25 12:31:24,2026-06-25 12:31:24
+503,503,VIDAL,H_21977,"TPN Hospital,Perundurai Main Road, Erode TN.",Erode,Pvt,Level 3,11.33734,77.70966,,2026-06-25 12:31:24,2026-06-25 12:31:24
+513,513,VIDAL,H_22806,"Annai Medical Centre, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.7383021,78.9748253,,2026-06-25 12:31:24,2026-06-25 12:31:24
+514,514,VIDAL,H_22685,"Balamurugan Ortho Hospital, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.7383197,78.9762437,,2026-06-25 12:31:24,2026-06-25 12:31:24
+508,508,VIDAL,H_23019,"Govt Hospital Sankarapuram, Kallakurichi TN.",Kallakurichi,Govt,Level 3,11.887289,78.916718,,2026-06-25 12:31:24,2026-06-25 12:31:24
+509,509,VIDAL,H_20719,"Govt Hospital Ulundurpet, Kallakurichi TN.",Kallakurichi,Govt,Level 3,11.69295082,79.2859375255036,,2026-06-25 12:31:24,2026-06-25 12:31:24
+510,510,VIDAL,H_24453,"Govt Hospital, Chinnasalem, Kallakurichi TN.",Kallakurichi,Govt,Level 3,11.6310926966249,78.8681714165861,,2026-06-25 12:31:24,2026-06-25 12:31:24
+515,515,VIDAL,H_24854,"Krishna Multi Speciality Hospital, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.9319421855992,79.4882740252797,,2026-06-25 12:31:24,2026-06-25 12:31:24
+516,516,VIDAL,H_21996,"KS emergency and medical centre, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.7312649,78.9606338,,2026-06-25 12:31:24,2026-06-25 12:31:24
+517,517,VIDAL,H_22645,"Lotus Paediatric Emergency Centre, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.7208222,78.9554013,,2026-06-25 12:31:24,2026-06-25 12:31:24
+518,518,VIDAL,H_18854,"Mahalakshmi Multi Speciality Hosp,Kallakurichi NK.",Kallakurichi,Pvt,Level 3,11.69273474,79.2855180831756,,2026-06-25 12:31:24,2026-06-25 12:31:24
+519,519,VIDAL,H_22760,"S A Hospital, Sankarapuram, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.8247622,78.9466952,,2026-06-25 12:31:24,2026-06-25 12:31:24
+520,520,VIDAL,H_21997,"Sai Speciality Hospital, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.7391738,78.9597619,,2026-06-25 12:31:24,2026-06-25 12:31:24
+521,521,VIDAL,H_22686,"Soorya Multispeciality Hospital, Kallakurichi TN.",Kallakurichi,Pvt,Level 3,11.6329466,78.8716307,,2026-06-25 12:31:24,2026-06-25 12:31:24
+244,244,MA,H_19729,"Govt Hospital, Sriperambudur, Kanchipuram. TN.",Kancheepuram,Govt,Level 3,12.973780,79.941330,,2026-06-25 12:31:23,2026-06-25 12:31:23
+245,245,MA,H_24435,"Govt Hospital,Uthiramerur,Kancheepuram TN. ",Kancheepuram,Govt,Level 3,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+246,246,MA,H_24437,"Govt Hospital,Walajabad,Kancheepuram TN.",Kancheepuram,Govt,Level 3,12.794534,79.817224,,2026-06-25 12:31:23,2026-06-25 12:31:23
+528,528,VIDAL,H_18205,"C.S.I Mission Hospital,kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.2476966,77.2534707,,2026-06-25 12:31:24,2026-06-25 12:31:24
+529,529,VIDAL,H_19027,"Dr Issac Bone Speciality Hospital, Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.3086403,77.2152053,,2026-06-25 12:31:24,2026-06-25 12:31:24
+537,537,VIDAL,H_25510,"Dr Kumarasamy Health Centre,Kanyakumari TN. ",Kanyakumari ,PVT,Level 3,8.112686,77.5311439,,2026-06-25 12:31:24,2026-06-25 12:31:24
+530,530,VIDAL,H_19024,"Dr Morris Mathia Hospital, Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.1803952,77.4169552,,2026-06-25 12:31:24,2026-06-25 12:31:24
+526,526,VIDAL,H_19085,"Govt hospital,kulithurai,Kanyakumari,TN.",Kanyakumari ,Govt,Level 3,8.1739894,77.3786936,,2026-06-25 12:31:24,2026-06-25 12:31:24
+527,527,VIDAL,H_18712,"Govt. Head Quarters Hospital,Kanyakumari TN.",Kanyakumari ,Govt,Level 3,8.1741954,77.3261622,,2026-06-25 12:31:24,2026-06-25 12:31:24
+531,531,VIDAL,H_19018,"Grace Hospital, Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.2506323,77.2301059,,2026-06-25 12:31:24,2026-06-25 12:31:24
+532,532,VIDAL,H_19014,"Holy Cross Hospital, Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.1883845,77.4153314,,2026-06-25 12:31:24,2026-06-25 12:31:24
+533,533,VIDAL,H_19015,"MANUEL ORTHO HOSPITAL, Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.2034582,77.4528333,,2026-06-25 12:31:24,2026-06-25 12:31:24
+534,534,VIDAL,H_22097,"Saraswathi Hospital,Kanyakumari,TN.",Kanyakumari ,PVT,Level 3,8.3487693,77.1464883,,2026-06-25 12:31:24,2026-06-25 12:31:24
+538,538,VIDAL,H_25511,"Shalom orthopaedic hospital, kanyakumari TN. ",Kanyakumari ,PVT,Level 3,8.2954309,77.244917,,2026-06-25 12:31:24,2026-06-25 12:31:24
+535,535,VIDAL,H_23412,"Sivanthi hospital,Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.0908799,77.5471127,,2026-06-25 12:31:24,2026-06-25 12:31:24
+536,536,VIDAL,H_19019,"Thiraviam Orthopaedic Hospital, Kanyakumari TN.",Kanyakumari ,PVT,Level 3,8.1977985,77.4429246,,2026-06-25 12:31:24,2026-06-25 12:31:24
+652,652,VIDAL,H_25662,"APJ Hospital, Thogaimalai, Karur NK.",Karur,Pvt,Level 3,10.7271624847616,78.410029638634,,2026-06-25 12:31:24,2026-06-25 12:31:24
+655,655,VIDAL,H_25691,"G.C.Hospital,Karur NK.",Karur,Pvt,Level 3,10.954085,78.059835,,2026-06-25 12:31:24,2026-06-25 12:31:24
+628,628,VIDAL,H_22299,"Govt Hospital Manmangalam,Karur TN.",Karur,Govt,Level 3,11.0681674,77.977758,,2026-06-25 12:31:24,2026-06-25 12:31:24
+629,629,VIDAL,H_22300,"Govt Hospital Velayuthampalayam,Karur TN.",Karur,Govt,Level 3,11.0996138469329,77.9998253086684,,2026-06-25 12:31:24,2026-06-25 12:31:24
+650,650,VIDAL,H_25603,"Nachimuthu Hospital,Covai Road,Karur NK.",Karur,Pvt,Level 3,10.962579,78.0568317,,2026-06-25 12:31:24,2026-06-25 12:31:24
+651,651,VIDAL,H_25647,"Raj Ortho Hospital, Karur NK. ",Karur,Pvt,Level 3,10.9584299,78.0697757,,2026-06-25 12:31:24,2026-06-25 12:31:24
+627,627,VIDAL,H_25688,"ARK Nursing Home, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.520591,78.2164742,,2026-06-25 12:31:24,2026-06-25 12:31:24
+614,614,VIDAL,H_25455,"Chandrasekara Hospital, Hosur, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.737852,77.835299,,2026-06-25 12:31:24,2026-06-25 12:31:24
+608,608,VIDAL,H_19713,"Govt Hospital Denkani Kottai, Krishnagiri TN.",Krishnagiri,Govt,Level 3,12.51925,77.79404,,2026-06-25 12:31:24,2026-06-25 12:31:24
+609,609,VIDAL,H_25454,"Govt Hospital Pochampalli, Krishnagiri TN.",Krishnagiri,Govt,Level 3,12.3283419233149,78.3626532541073,,2026-06-25 12:31:24,2026-06-25 12:31:24
+625,625,VIDAL,H_25600,"Govt Hospital, Barugur, Kirishnagiri TN.",Krishnagiri,Govt,Level 3,12.5444027285666,78.3572288485848,,2026-06-25 12:31:24,2026-06-25 12:31:24
+610,610,VIDAL,H_25461,"Govt Hospital, Mathur, Kirishnagiri TN.",Krishnagiri,Govt,Level 3,12.3837166979581,78.4137360610567,,2026-06-25 12:31:24,2026-06-25 12:31:24
+613,613,VIDAL,H_25462,"Govt. Hospital, Uthangarai, Krishnagiri TN.",Krishnagiri,Govt,Level 3,12.2664071741037,78.5360335237215,,2026-06-25 12:31:24,2026-06-25 12:31:24
+615,615,VIDAL,H_25463,"JanarakshaMultispecialtyHosp,Hosur,Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.731774,77.8232229,,2026-06-25 12:31:24,2026-06-25 12:31:24
+616,616,VIDAL,H_25464,"Lakshmi Hospital, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.732578,77.825526,,2026-06-25 12:31:24,2026-06-25 12:31:24
+765,765,VIDAL,H_26357,"MK Multispecialty Hospital, Krishnagiri, TN.",Krishnagiri,Pvt,Level 3,12.3374254282713,78.3642174447933,,2026-06-25 12:31:25,2026-06-25 12:31:25
+618,618,VIDAL,H_25466,"Nathans Speciality Hospital, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.515108,78.223346,,2026-06-25 12:31:24,2026-06-25 12:31:24
+660,660,VIDAL,H_26192,"Om Sakthi Hospital Pvt Ltd, Krishnagiri, TN.",Krishnagiri,Pvt,Level 3,12.5190864521202,78.2179902784338,,2026-06-25 12:31:24,2026-06-25 12:31:24
+659,659,VIDAL,H_26000,"PSV Hospital, Krishnagiri TN. ",Krishnagiri,Pvt,Level 3,12.5393498245458,78.2943516075769,,2026-06-25 12:31:24,2026-06-25 12:31:24
+620,620,VIDAL,H_25468,"SBS Hospital,Tank Street, Hosur, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.733452,77.82548,,2026-06-25 12:31:24,2026-06-25 12:31:24
+621,621,VIDAL,H_25469,"Shree Arunachala Hospital, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.5223265261348,78.2179074386575,,2026-06-25 12:31:24,2026-06-25 12:31:24
+622,622,VIDAL,H_22700,"Sri Saraswathi Hospital, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.513403,78.221621,,2026-06-25 12:31:24,2026-06-25 12:31:24
+657,657,VIDAL,H_25772,"St.Peters MedCol Hosp and ResInst, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.720873,77.865873,,2026-06-25 12:31:24,2026-06-25 12:31:24
+623,623,VIDAL,H_22387,"Umarani Hospital,Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.50919,78.221627,,2026-06-25 12:31:24,2026-06-25 12:31:24
+624,624,VIDAL,H_18344,"Vijay Hospital,Hosur, Krishnagiri TN.",Krishnagiri,Pvt,Level 3,12.735313,77.82602,,2026-06-25 12:31:24,2026-06-25 12:31:24
+548,548,VIDAL,H_25412,"Bala Hospitals, Usilampatti, Madurai TN.",Madurai ,PVT,Level 3,9.9648071,77.7933264,,2026-06-25 12:31:24,2026-06-25 12:31:24
+699,699,VIDAL,H_26311,"Balaji Multispecialty Hospital, Madurai, TN.",Madurai ,Pvt,Level 3,9.93101176453839,78.1252126101049,,2026-06-25 12:31:24,2026-06-25 12:31:24
+549,549,VIDAL,H_25413,"BGM Hospital,Madurai TN.",Madurai ,PVT,Level 3,9.9659302,78.1340448,,2026-06-25 12:31:24,2026-06-25 12:31:24
+604,604,VIDAL,H_26072,"Dr.Raos service Hospital,Madurai NK.",Madurai ,Pvt,Level 3,10.030711383055,78.3345290837136,,2026-06-25 12:31:24,2026-06-25 12:31:24
+541,541,VIDAL,H_25408,"Govt Hospital Thirumangalam, Madurai TN.",Madurai ,Govt,Level 3,9.7893035,77.8201291,,2026-06-25 12:31:24,2026-06-25 12:31:24
+700,700,VIDAL,H_26312,"Govt Hospital Tiruparankundram,Madurai TN.",Madurai ,Govt,Level 3,9.87901510387588,78.0663287273022,,2026-06-25 12:31:24,2026-06-25 12:31:24
+542,542,VIDAL,H_25409,"Govt Hospital Vadipatti,Madurai TN.",Madurai ,Govt,Level 3,10.0818196,77.9633162,,2026-06-25 12:31:24,2026-06-25 12:31:24
+543,543,VIDAL,H_25395,"Govt hospital,Melur,Madurai,TN",Madurai ,Govt,Level 3,10.0507875,78.3278016,,2026-06-25 12:31:24,2026-06-25 12:31:24
+544,544,VIDAL,H_25411,"Govt. Head Quarters Hospital,Madurai TN.",Madurai ,Govt,Level 3,10.0517962,78.2227317,,2026-06-25 12:31:24,2026-06-25 12:31:24
+552,552,VIDAL,H_25396,"Lakshmana Multispeciality Hospital,Madurai,TN.",Madurai ,PVT,Level 3,9.8982992,78.0881441,,2026-06-25 12:31:24,2026-06-25 12:31:24
+554,554,VIDAL,H_22024,"NTC Hospitals and Inst of Medi Science,Madurai,TN.",Madurai ,PVT,Level 3,9.9404189,78.1029915,,2026-06-25 12:31:24,2026-06-25 12:31:24
+603,603,VIDAL,H_25794,"SCP Medical Foundation Glanis Hospital,Madurai NK.",Madurai ,Pvt,Level 3,9.915390,78.126540,,2026-06-25 12:31:24,2026-06-25 12:31:24
+557,557,VIDAL,H_18218,"SKG Hospital, Madurai TN.",Madurai ,PVT,Level 3,9.9007471,77.9944249,,2026-06-25 12:31:24,2026-06-25 12:31:24
+687,687,VIDAL,H_22655,"Govt Hospital Kuthalam, Nagapattinam TN.",Mayiladuthurai,Govt,Level 3,11.0724734436076,79.5592734969988,,2026-06-25 12:31:24,2026-06-25 12:31:24
+696,696,VIDAL,H_25522,"Govt Hospital Poraiyar, Nagapattinam TN.",Mayiladuthurai,Govt,Level 3,11.024334051891,79.8381346812825,,2026-06-25 12:31:24,2026-06-25 12:31:24
+688,688,VIDAL,H_22653,"Govt Hospital Tharangambadi, Nagapattinam TN.",Mayiladuthurai,Govt,Level 3,11.0313268011407,79.852002356153,,2026-06-25 12:31:24,2026-06-25 12:31:24
+689,689,VIDAL,H_25456,"GOVT. HOSPITAL,VAITHEESWARANKOVIL,NAGAPATTINAM TN.",Mayiladuthurai,Govt,Level 3,11.1947374324445,79.704993427319,,2026-06-25 12:31:24,2026-06-25 12:31:24
+691,691,VIDAL,H_18868,"Govt. Srikazhi Hospital, Nagapattinam TN.",Mayiladuthurai,Govt,Level 3,11.2425310098667,79.8371424368936,,2026-06-25 12:31:24,2026-06-25 12:31:24
+692,692,VIDAL,H_18654,"Ram Bone And Joint Hospial,Nagapattinam TN.",Mayiladuthurai,Pvt,Level 3,11.099547867587,79.6543262082665,,2026-06-25 12:31:24,2026-06-25 12:31:24
+693,693,VIDAL,H_26118,"RVR Hospital, Mayiladuthurai TN.",Mayiladuthurai,Pvt,Level 3,11.2404647884033,79.7330309966303,,2026-06-25 12:31:24,2026-06-25 12:31:24
+694,694,VIDAL,H_25484,"Vairam Hospital, Mayiladuthurai TN.",Mayiladuthurai,Pvt,Level 3,11.0985254400271,79.6529387505941,,2026-06-25 12:31:24,2026-06-25 12:31:24
+695,695,VIDAL,H_18795,"VISHNU HOSPITAL , NAGAPPATTINAM TN.",Mayiladuthurai,Pvt,Level 3,11.3483918407216,79.7156857002058,,2026-06-25 12:31:24,2026-06-25 12:31:24
+408,408,MA,H_22715,"COHAJ HOSPITAL - SAT UNIT, Nagapattinam TN.",Nagapattinam,Pvt,Level 3,10.623390513276,79.8434786797262,,2026-06-25 12:31:24,2026-06-25 12:31:24
+409,409,MA,H_24361,"Dr. A. Ansari Hospital, Nagapattinam TN.",Nagapattinam,Pvt,Level 3,10.7662932890566,79.8408513950703,,2026-06-25 12:31:24,2026-06-25 12:31:24
+709,709,MA,H_25523,"Government Hopital Kilvelur, Nagapattinam TN.",Nagapattinam,Govt,Level 3,10.7685558076685,79.7425249108065,,2026-06-25 12:31:24,2026-06-25 12:31:24
+403,403,MA,H_22125,"Govt Hospital Karuppampulam,Nagapattinam TN.",Nagapattinam,Govt,Level 3,10.3990137789666,79.7911095898967,,2026-06-25 12:31:24,2026-06-25 12:31:24
+404,404,MA,H_22656,"Govt Hospital Nagore Andavar, Nagapattinam TN.",Nagapattinam,Govt,Level 3,10.8209219141325,79.8374286445106,,2026-06-25 12:31:24,2026-06-25 12:31:24
+405,405,MA,H_24847,"Govt Hospital Thirukuvalai, Nagapattinam TN.",Nagapattinam,Govt,Level 3,10.6347422604378,79.7224435424923,,2026-06-25 12:31:24,2026-06-25 12:31:24
+406,406,MA,H_20058,"GOVT. HOSPITAL,VEDARANYAM NAGAPATTINAM TN.",Nagapattinam,Govt,Level 3,10.3787210009668,79.8518181884361,,2026-06-25 12:31:24,2026-06-25 12:31:24
+410,410,MA,H_25470,"Nagai Hospitals, Puthur Nagapattinam TN.",Nagapattinam,Pvt,Level 3,10.757135609049,79.8259083909087,,2026-06-25 12:31:24,2026-06-25 12:31:24
+259,259,MA,H_19715,"Govt Hospital Kumarapalayam, Namakkal TN.",Namakkal,Govt,Level 3,11.443092,77.694872,,2026-06-25 12:31:23,2026-06-25 12:31:23
+260,260,MA,H_20925,"Govt hospital Paramathyvelur,Namakkal TN.",Namakkal,Govt,Level 3,11.108975,78.008462,,2026-06-25 12:31:23,2026-06-25 12:31:23
+261,261,MA,H_19714,"Govt Hospital Rasipuram, Namakkal TN.",Namakkal,Govt,Level 3,11.4609931,78.1842235,,2026-06-25 12:31:23,2026-06-25 12:31:23
+262,262,MA,H_18895,"Govt Hospital Thiruchengodu,Namakkal TN.",Namakkal,Govt,Level 3,11.37654,77.89474,,2026-06-25 12:31:23,2026-06-25 12:31:23
+263,263,MA,H_20207,"Govt Hospital, Sendamangalam, Namakkal TN.",Namakkal,Govt,Level 3,11.2796049,78.2348679,,2026-06-25 12:31:23,2026-06-25 12:31:23
+264,264,MA,H_24398,"Govt Hospital, Valavanthinadu, Namakkal TN.",Namakkal,Govt,Level 3,11.279862,78.3342606,,2026-06-25 12:31:23,2026-06-25 12:31:23
+349,349,MA,H_25605,"M.M.Hospital,Namakkal NK.",Namakkal,Pvt,Level 3,11.2102,78.1777,,2026-06-25 12:31:23,2026-06-25 12:31:23
+348,348,MA,H_25604,"Sri Ragavendra Hospital,Namakal NK.",Namakkal,Pvt,Level 3,11.2153222,78.1704045,,2026-06-25 12:31:23,2026-06-25 12:31:23
+412,412,MA,H_18258,"Arputhaa Medical Care Hospital, Perambalur TN.",Perambalur,Pvt,Level 3,11.233693,78.87761,,2026-06-25 12:31:24,2026-06-25 12:31:24
+724,724,MA,H_25959,"Dhanalakshmi Srinivasan Ins of MedSc,Perambalur TN",Perambalur,Pvt,Level 3,11.236441,78.841063,,2026-06-25 12:31:24,2026-06-25 12:31:24
+441,441,MA,H_26076,"Kavy Hosp and Neuro Foundation, Perambalur, TN.",Perambalur,Pvt,Level 3,10.7977,78.7078,,2026-06-25 12:31:24,2026-06-25 12:31:24
+414,414,MA,H_18610,"Lakshmi Nursing Home,Perambalur TN.",Perambalur,Pvt,Level 3,11.236817,78.871703,,2026-06-25 12:31:24,2026-06-25 12:31:24
+415,415,MA,H_22851,"MG Hospital,Perambalur TN.",Perambalur,Pvt,Level 3,11.240617,78.889479,,2026-06-25 12:31:24,2026-06-25 12:31:24
+416,416,MA,H_18800,"SKS HOSPITAL, PERAMBULUR TN.",Perambalur,Pvt,Level 3,11.234806,78.875961,,2026-06-25 12:31:24,2026-06-25 12:31:24
+367,367,MA,H_23416,"DR Muthuraja Multi speciality Hospt,Pudukottai TN.",Pudukottai,Pvt,Level 3,10.38147,78.814983,,2026-06-25 12:31:23,2026-06-25 12:31:23
+395,395,MA,H_26272,"Govt Hospital Gandarvakottai,Pudukottai TN.",Pudukottai,Govt,Level 3,10.52,78.96,,2026-06-25 12:31:24,2026-06-25 12:31:24
+396,396,MA,H_26275,"Govt Hospital Keeranur ,Pudhukottai TN.",Pudukottai,Govt,Level 3,10.574334,78.784184,,2026-06-25 12:31:24,2026-06-25 12:31:24
+369,369,MA,H_22600,"Govt Hospital Viralimalai, Pudukkotai TN.",Pudukottai,Govt,Level 3,10.605476,78.539982,,2026-06-25 12:31:23,2026-06-25 12:31:23
+370,370,MA,H_19087,"Govt hospital,Arranthangi,Pudukottai,TN",Pudukottai,Govt,Level 3,10.1801291994953,79.0001266711638,,2026-06-25 12:31:23,2026-06-25 12:31:23
+763,763,MA,H_26368,"Govt Hospital,Thirumayam,Pudukottai,TN.",Pudukottai,Govt,Level 3,10.2450401,78.7461395,,2026-06-25 12:31:25,2026-06-25 12:31:25
+374,374,MA,H_22034,"Sree Vijay Hosptials,Pudukottai,TN.",Pudukottai,Pvt,Level 3,10.02814,79.21336,,2026-06-25 12:31:24,2026-06-25 12:31:24
+371,371,MA,H_25476,"Sri Durga Surgi Clinic,Pudukottai,TN. ",Pudukottai,Pvt,Level 3,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+564,564,VIDAL,H_22854,"Aasi Multispeciality Hosp, Ramanathapuram, TN.",Ramanathapuram,PVT,Level 3,9.36127171161113,78.8535333848209,,2026-06-25 12:31:24,2026-06-25 12:31:24
+565,565,VIDAL,H_22726,"Arogya hospital, Ramanathapuram TN.",Ramanathapuram,PVT,Level 3,9.37154088848854,78.838870001269,,2026-06-25 12:31:24,2026-06-25 12:31:24
+560,560,VIDAL,H_20036,"Govt Hospital,Rameshwaram,Ramanathapuram TN.",Ramanathapuram,Govt,Level 3,17.698290,83.297980,,2026-06-25 12:31:24,2026-06-25 12:31:24
+561,561,VIDAL,H_20035,"Govt Hospital,Thiruvadanai,Ramanthapuram TN.",Ramanathapuram,Govt,Level 3,17.698290,83.297980,,2026-06-25 12:31:24,2026-06-25 12:31:24
+562,562,VIDAL,H_18498,"Govt.Head Qrtrs Hosp Paramakudi,Ramanathpuram TN.",Ramanathapuram,Govt,Level 3,9.546760,78.589620,,2026-06-25 12:31:24,2026-06-25 12:31:24
+566,566,VIDAL,H_24017,"Jeevan Hospital,Ramanathapuram TN.",Ramanathapuram,PVT,Level 3,9.57053576405455,78.5843497799298,,2026-06-25 12:31:24,2026-06-25 12:31:24
+568,568,VIDAL,H_25420,"ROJA CLINIC,SAYALKUDI",Ramanathapuram,PVT,Level 3,9.1685,78.444796,,2026-06-25 12:31:24,2026-06-25 12:31:24
+602,602,VIDAL,H_25937,"CMC Kannigapuram,Ranipet TN.",Ranipet,Pvt,Level 3,12.9380611,79.2342415,,2026-06-25 12:31:24,2026-06-25 12:31:24
+569,569,VIDAL,H_20718,"Govt Hospital Sholingur, Ranipet TN.",Ranipet,Govt,Level 3,13.11248,79.420906,,2026-06-25 12:31:24,2026-06-25 12:31:24
+701,701,VIDAL,H_26313,"Govt Kalavai Taluk Hospital , Ranipet TN.",Ranipet,Govt,Level 3,12.7732519303359,79.407704270113,,2026-06-25 12:31:24,2026-06-25 12:31:24
+570,570,VIDAL,H_19494,"Govt. Hospital Arakonam Ranipet,TN.",Ranipet,Govt,Level 3,13.08583,79.66447,,2026-06-25 12:31:24,2026-06-25 12:31:24
+571,571,VIDAL,H_22747,"Govt. Hospital, Arcot, Ranipet TN.",Ranipet,Govt,Level 3,12.90476,79.3333,,2026-06-25 12:31:24,2026-06-25 12:31:24
+572,572,VIDAL,H_18704,"Govt.Head Quarters Hospital,wallajah.Ranipet TN.",Ranipet,Govt,Level 3,12.92788,79.36381,,2026-06-25 12:31:24,2026-06-25 12:31:24
+574,574,VIDAL,H_18642,"Scudder Hospital,Ranipet TN.",Ranipet,Pvt,Level 3,12.9336187,79.3261505,,2026-06-25 12:31:24,2026-06-25 12:31:24
+575,575,VIDAL,H_22431,"Sundaram Health centre,Sholinghur, Ranipet TN.",Ranipet,Pvt,Level 3,11.600601,78.592575,,2026-06-25 12:31:24,2026-06-25 12:31:24
+75,75,HITPA,H_21521,"Appu Venkatachalam Medical Research Ctr,Salem TN.",Salem,Pvt,Level 3,11.626502,78.139431,,2026-06-25 12:31:23,2026-06-25 12:31:23
+77,77,HITPA,H_18962,"Global Medial Centre Jagirammapalayam,Salem TN.",Salem,Pvt,Level 3,11.686667,78.118908,,2026-06-25 12:31:23,2026-06-25 12:31:23
+68,68,HITPA,H_18924,"Govt Hospital Authur,Salem TN.",Salem,Govt,Level 3,11.596702,78.598938,,2026-06-25 12:31:23,2026-06-25 12:31:23
+69,69,HITPA,H_20048,"Govt Hospital, Sankagiri, Salem TN.",Salem,Govt,Level 3,11.476711,77.875562,,2026-06-25 12:31:23,2026-06-25 12:31:23
+70,70,HITPA,H_24450,"Govt Hospital, Vazhapadi, Salem TN.",Salem,Govt,Level 3,11.6568883069672,78.4035634243229,,2026-06-25 12:31:23,2026-06-25 12:31:23
+132,132,HITPA,H_26278,"Govt hospital, Yercaud, Salem TN.",Salem,Govt,Level 3,11.7801119858425,78.2148781981209,,2026-06-25 12:31:23,2026-06-25 12:31:23
+71,71,HITPA,H_19488,"Govt Hospital,Omalur, Salem TN.",Salem,Govt,Level 3,11.747824,78.050061,,2026-06-25 12:31:23,2026-06-25 12:31:23
+73,73,HITPA,H_22321,"Govt. Hospital, Idappadi, Salem TN.",Salem,Govt,Level 3,11.586537,77.837068,,2026-06-25 12:31:23,2026-06-25 12:31:23
+78,78,HITPA,H_22344,"Jaaidev Hospital Pvt Ltd, Minnampalli,Salem TN.",Salem,Pvt,Level 3,11.666162,78.262573,,2026-06-25 12:31:23,2026-06-25 12:31:23
+735,735,HITPA,H_26280 ,"Kamala Hospital Agraharam, Salem TN.",Salem,Pvt,Level 3,11.656628,78.162121,,2026-06-25 12:31:24,2026-06-25 12:31:24
+122,122,HITPA,H_25620,"Karthic Medical Centre Edappadi,Salem TN.",Salem,Pvt,Level 3,28.63141,77.21676,,2026-06-25 12:31:23,2026-06-25 12:31:23
+131,131,HITPA,H_26070,"Manima Hospitals, Salem, TN.",Salem,Pvt,Level 3,11.6753,78.1451,,2026-06-25 12:31:23,2026-06-25 12:31:23
+81,81,HITPA,H_18949,"Neuro Foundation Three Roads,Salem TN.",Salem,Pvt,Level 3,11.664364,78.132192,,2026-06-25 12:31:23,2026-06-25 12:31:23
+129,129,HITPA,H_26056,"Preetham Advancd Criticl Care Hosp P.Ltd,Salem,TN.",Salem,Pvt,Level 3,28.63141,77.21676,,2026-06-25 12:31:23,2026-06-25 12:31:23
+82,82,HITPA,H_21135,"Priyam Speciality Hospital, Salem TN.",Salem,Pvt,Level 3,11.637709,78.123519,,2026-06-25 12:31:23,2026-06-25 12:31:23
+123,123,HITPA,H_25660,"Saravana Hospital,Ammapet,Salem TN.",Salem,Pvt,Level 3,11.6547207,78.167832,,2026-06-25 12:31:23,2026-06-25 12:31:23
+128,128,HITPA,H_26022,"Shri Suraksha Splty Medical Centr Pvt Ld,Salem TN.",Salem,Pvt,Level 3,11.659971,78.152994,,2026-06-25 12:31:23,2026-06-25 12:31:23
+84,84,HITPA,H_21981,"Sree Jayam Ortho and Multispecialty Hosp,Salem TN.",Salem,Pvt,Level 3,11.544103,78.146073,,2026-06-25 12:31:23,2026-06-25 12:31:23
+118,118,HITPA,H_25535,"Sri Shellappa Hospital Rajaram Nagar,Salem TN.",Salem,Pvt,Level 3,11.669386,78.132417,,2026-06-25 12:31:23,2026-06-25 12:31:23
+734,734,HITPA,H_26279,"Sun Srishti Speciality Hospital, Salem TN.",Salem,Pvt,Level 3,28.63141,77.21676,,2026-06-25 12:31:24,2026-06-25 12:31:24
+120,120,HITPA,H_25616,"Sundaram Multispeciality Hospital, Salem TN.",Salem,Pvt,Level 3,11.600601,78.592575,,2026-06-25 12:31:23,2026-06-25 12:31:23
+736,736,HITPA,H_26281,"Thangavelu Hospital, Salem TN.",Salem,Pvt,Level 3,28.63141,77.21676,,2026-06-25 12:31:24,2026-06-25 12:31:24
+86,86,HITPA,H_21982,"Universal Cancer Hospital Limited, Salem TN.",Salem,Pvt,Level 3,11.633207,78.126885,,2026-06-25 12:31:23,2026-06-25 12:31:23
+130,130,HITPA,H_26069,"Valli Orthopedic and Sports Hospital, Salem, TN.",Salem,Pvt,Level 3,11.6753,78.1451,,2026-06-25 12:31:23,2026-06-25 12:31:23
+653,653,VIDAL,H_25689,"Govt Hospital Manamadurai,Sivagangai NK.",Sivagangai,Govt,Level 3,9.5743308,77.6779832,,2026-06-25 12:31:24,2026-06-25 12:31:24
+635,635,VIDAL,H_22602,"Govt Hospital Singampunari, Sivagangai TN.",Sivagangai,Govt,Level 3,10.1830297,78.4211396,,2026-06-25 12:31:24,2026-06-25 12:31:24
+654,654,VIDAL,H_25690,"Govt Hospital Thirupathur, Sivagangai NK.",Sivagangai,Govt,Level 3,10.1117223139633,78.5934537171688,,2026-06-25 12:31:24,2026-06-25 12:31:24
+661,661,VIDAL,H_26286,"Govt Hospital Thiruppuvanam, Sivagangai TN.",Sivagangai,Govt,Level 3,9.8757019,78.1362025,,2026-06-25 12:31:24,2026-06-25 12:31:24
+658,658,VIDAL,H_25887,"Sahayarani Hospital, Kalayarkovil, Sivagangai TN.",Sivagangai,Pvt,Level 3,9.84626507509614,78.6410513521164,,2026-06-25 12:31:24,2026-06-25 12:31:24
+656,656,VIDAL,H_25743,"Senthil Hospital,Sivagangai TN.",Sivagangai,Pvt,Level 3,9.947897,78.826921,,2026-06-25 12:31:24,2026-06-25 12:31:24
+768,768,VIDAL,H_26379,"Sri Suba Kowsik Hospital,Sivagangai TN.",Sivagangai,Pvt,Level 3,9.95097320628998,78.8169755101051,,2026-06-25 12:31:25,2026-06-25 12:31:25
+647,647,VIDAL,H_22971,"Srilakshmi Surgical Clinic,Sivagangai TN.",Sivagangai,Pvt,Level 3,10.0856814,78.7735883,,2026-06-25 12:31:24,2026-06-25 12:31:24
+576,576,VIDAL,H_18502,"Dist. Govt. Head Qrtrs Hospital,Tenkasi TN.",Tenkasi,Govt,Level 3,8.97079807357436,77.3039096908112,,2026-06-25 12:31:24,2026-06-25 12:31:24
+755,755,VIDAL,H_26343,"Govt Hospital Alangulam,Tenkasi TN.",Tenkasi,Govt,Level 3,8.86072592477332,77.4677003063865,,2026-06-25 12:31:25,2026-06-25 12:31:25
+757,757,VIDAL,H_26345,"Govt Hospital Auikudi,Tenkasi TN.",Tenkasi,Govt,Level 3,9.00482278647379,77.3428278150595,,2026-06-25 12:31:25,2026-06-25 12:31:25
+578,578,VIDAL,H_22139,"Govt Hospital Kadayanallur,Tenkasi TN.",Tenkasi,Govt,Level 3,9.08447997921854,77.3471504238164,,2026-06-25 12:31:24,2026-06-25 12:31:24
+599,599,VIDAL,H_25754,"Govt Hospital Puliangudi, Tenkasi NK. ",Tenkasi,Govt,Level 3,9.17082180313815,77.3959285731648,,2026-06-25 12:31:24,2026-06-25 12:31:24
+600,600,VIDAL,H_25755,"Govt Hospital Sankarankoil, Tenkasi NK.",Tenkasi,Govt,Level 3,9.16836900273805,77.5356681450448,,2026-06-25 12:31:24,2026-06-25 12:31:24
+754,754,VIDAL,H_26342,"Govt Hospital Sengkottai,Tenkasi TN.",Tenkasi,Govt,Level 3,8.97196356677436,77.2474318456762,,2026-06-25 12:31:25,2026-06-25 12:31:25
+601,601,VIDAL,H_25756,"Govt Hospital Sivagiri, Tenkasi NK.",Tenkasi,Govt,Level 3,9.34884667493769,77.4324972124492,,2026-06-25 12:31:24,2026-06-25 12:31:24
+756,756,VIDAL,H_26344,"Govt Hospital Veerakeralampudur, Tenkasi TN.",Tenkasi,Govt,Level 3,8.93930546946277,77.4492794970335,,2026-06-25 12:31:25,2026-06-25 12:31:25
+598,598,VIDAL,H_25724,"Govt hospital,Ambasamudiram,Tenkasi NK.",Tenkasi,Govt,Level 3,8.70295821494937,77.4578850519008,,2026-06-25 12:31:24,2026-06-25 12:31:24
+577,577,VIDAL,H_23493,"Meeran hospital, Tenkasi TN.",Tenkasi,PVT,Level 3,8.9542016,77.3018459,,2026-06-25 12:31:24,2026-06-25 12:31:24
+669,669,VIDAL,H_18352,"Anu Multispeciality Hospital,Thanjavur TN.",Thanjavur,PVT,Level 3,10.7749948845518,79.1378394254601,,2026-06-25 12:31:24,2026-06-25 12:31:24
+685,685,VIDAL,H_25445,"Dharshana Hospital,Thanjavur TN.",Thanjavur,PVT,Level 3,10.3093655380085,79.1984807722718,,2026-06-25 12:31:24,2026-06-25 12:31:24
+670,670,VIDAL,H_22336,"Diocese of Thanjavur society OLH, Thanjavur TN.",Thanjavur,PVT,Level 3,10.771406616536,79.1369645812792,,2026-06-25 12:31:24,2026-06-25 12:31:24
+684,684,VIDAL,H_25558,"Dravidian Hospital,Thanjavur TN.",Thanjavur,PVT,Level 3,10.4260336271065,79.31758876593,,2026-06-25 12:31:24,2026-06-25 12:31:24
+725,725,VIDAL,H_26080,"Govt Hospital Adirampattinam, Thanjavur, TN.",Thanjavur,Govt,Level 3,10.3420067804993,79.3833808794204,,2026-06-25 12:31:24,2026-06-25 12:31:24
+727,727,VIDAL,H_26081,"Govt Hospital Ayyampettai, Thanjavur, TN.",Thanjavur,Govt,Level 3,10.8958950206006,79.1895649910658,,2026-06-25 12:31:24,2026-06-25 12:31:24
+729,729,VIDAL,H_26083,"Govt Hospital Nachiyarkoil, Thanjavur, TN.",Thanjavur,Govt,Level 3,10.9229380223634,79.4422873933963,,2026-06-25 12:31:24,2026-06-25 12:31:24
+664,664,VIDAL,H_22603,"Govt Hospital Papanasam, Thanjavur TN.",Thanjavur,Govt,Level 3,10.9262425640028,79.2630716966259,,2026-06-25 12:31:24,2026-06-25 12:31:24
+665,665,VIDAL,H_22041,"Govt Hospital Peravurani,Thanjavur,TN.",Thanjavur,Govt,Level 3,10.2889807177479,79.2023509409534,,2026-06-25 12:31:24,2026-06-25 12:31:24
+728,728,VIDAL,H_26082,"Govt Hospital Thiruvidaimaruthur, Thanjavur, TN.",Thanjavur,Govt,Level 3,10.9952909588488,79.4498995389545,,2026-06-25 12:31:24,2026-06-25 12:31:24
+666,666,VIDAL,H_24438,"Govt Hospital,Boothalur,Thanjavur TN.",Thanjavur,Govt,Level 3,10.869718578048,79.0441600147365,,2026-06-25 12:31:24,2026-06-25 12:31:24
+726,726,VIDAL,H_26079,"Govt Hospital,Orathanadu,Thanjavur TN.",Thanjavur,Govt,Level 3,10.6034320714048,79.3114651964357,,2026-06-25 12:31:24,2026-06-25 12:31:24
+732,732,VIDAL,H_26086,"Govt. Hospital, Aduthurai, Thanjavur TN.",Thanjavur,Govt,Level 3,11.0142966757785,79.4840725254633,,2026-06-25 12:31:24,2026-06-25 12:31:24
+731,731,VIDAL,H_26085,"Govt. Hospital, Thirupananthal, Thanjavur TN.",Thanjavur,Govt,Level 3,11.0908228021779,79.4527355221673,,2026-06-25 12:31:24,2026-06-25 12:31:24
+730,730,VIDAL,H_26084,"Govt. Hospital, Thiruvaiyaru, Thanjavur TN.",Thanjavur,Govt,Level 3,10.8838204628712,79.1086908101168,,2026-06-25 12:31:24,2026-06-25 12:31:24
+667,667,VIDAL,H_18869,"GOVT. PATTUKOTTAI HOSPITAL, THANJAVUR TN.",Thanjavur,Govt,Level 3,10.4213019231847,79.3178233794214,,2026-06-25 12:31:24,2026-06-25 12:31:24
+668,668,VIDAL,H_18501,"Govt.Head Quarters Hosp Kumbakonam,Thanjavur TN.",Thanjavur,Govt,Level 3,10.9695734673643,79.3855307416004,,2026-06-25 12:31:24,2026-06-25 12:31:24
+733,733,VIDAL,H_26087,"Govt.Hospital, Thirukattupalli,Thanjavur TN.",Thanjavur,Govt,Level 3,10.8489749825851,78.9550226659355,,2026-06-25 12:31:24,2026-06-25 12:31:24
+671,671,VIDAL,H_22060,"Kalpana Ortho and Trauma Speciality,Thanjavur,TN.",Thanjavur,PVT,Level 3,10.7755890831732,79.1379181541685,,2026-06-25 12:31:24,2026-06-25 12:31:24
+672,672,VIDAL,H_23712,"Kanakesa Thevar Memorial Hospital, Thanjavur TN.",Thanjavur,PVT,Level 3,10.4273065487525,79.3199314621897,,2026-06-25 12:31:24,2026-06-25 12:31:24
+674,674,VIDAL,H_22599,"Medway Hospital, Thanjavur TN.",Thanjavur,PVT,Level 3,10.9787596387708,79.413552337101,,2026-06-25 12:31:24,2026-06-25 12:31:24
+676,676,VIDAL,H_18419,"MR Hospital,Thanjavur TN.",Thanjavur,PVT,Level 3,10.7646925700516,79.1290628101153,,2026-06-25 12:31:24,2026-06-25 12:31:24
+677,677,VIDAL,H_18612,"MVK Nursing Home,Thanjavur TN.",Thanjavur,PVT,Level 3,10.7874811564668,79.1336423947709,,2026-06-25 12:31:24,2026-06-25 12:31:24
+678,678,VIDAL,H_18827,"ROHINI HOSPITAL, THANJAVUR TN.",Thanjavur,PVT,Level 3,10.7687564287573,79.1308066333917,,2026-06-25 12:31:24,2026-06-25 12:31:24
+686,686,VIDAL,H_25442,"RR Hospital,Thanjavur,TN.",Thanjavur,PVT,Level 3,10.8743077301626,79.1047194542977,,2026-06-25 12:31:24,2026-06-25 12:31:24
+679,679,VIDAL,H_21594,"Sacred Heart Multispeciality Hosp,Thanjavur TN.",Thanjavur,PVT,Level 3,10.774771703736,79.1425628640812,,2026-06-25 12:31:24,2026-06-25 12:31:24
+681,681,VIDAL,H_18833,"SUGAM HOSPITAL, THANJAVUR TN.",Thanjavur,PVT,Level 3,10.7699095466635,79.1327602505897,,2026-06-25 12:31:24,2026-06-25 12:31:24
+682,682,VIDAL,H_25446,"Vijay Poly clinic, Kumbakonam,Thanjavur TN.",Thanjavur,PVT,Level 3,10.9600139516002,79.3814286101179,,2026-06-25 12:31:24,2026-06-25 12:31:24
+683,683,VIDAL,H_18411,"Vinodhagan Memorial Hospital, Thanjavur TN.",Thanjavur,PVT,Level 3,10.7744956833093,79.1363336966239,,2026-06-25 12:31:24,2026-06-25 12:31:24
+160,160,MDI,H_19716,"Govt Hospital Connoor, Nilgiris TN.",The Nilgiris,Govt,Level 3,11.348191,76.793558,,2026-06-25 12:31:23,2026-06-25 12:31:23
+161,161,MDI,H_21138,"Govt Hospital, Gudalur, Nilgiris TN.",The Nilgiris,Govt,Level 3,11.50218,76.49223,,2026-06-25 12:31:23,2026-06-25 12:31:23
+162,162,MDI,H_21137,"Govt Hospital, Kothagiri, Nilgiris TN.",The Nilgiris,Govt,Level 3,11.421522,76.861441,,2026-06-25 12:31:23,2026-06-25 12:31:23
+165,165,MDI,H_18380,"Nankam Hospital,Nilgiris TN.",The Nilgiris,Pvt,Level 3,11.344847,76.794032,,2026-06-25 12:31:23,2026-06-25 12:31:23
+166,166,MDI,H_21387,"Sagayamatha Hospital, Nilgiris TN.",The Nilgiris,Pvt,Level 3,11.344847,76.794031,,2026-06-25 12:31:23,2026-06-25 12:31:23
+195,195,MDI,H_25716,"Wellington Hospital, Ooty, Nilgiris, TN.",The Nilgiris,Pvt,Level 3,11.3592012876448,76.7835009376236,,2026-06-25 12:31:23,2026-06-25 12:31:23
+428,428,MA,H_22150,"Govt Hospital Bodinayakkanur, Theni TN.",Theni,Govt,Level 3,10.0237058040995,77.3529181334439,,2026-06-25 12:31:24,2026-06-25 12:31:24
+429,429,MA,H_23693,"Govt Hospital, Chinnamanur, Theni TN.",Theni,Govt,Level 3,9.844914,77.386066,,2026-06-25 12:31:24,2026-06-25 12:31:24
+430,430,MA,H_24402,"Govt Hospital, Uthamapalayam, Theni TN.",Theni,Govt,Level 3,9.80662460372325,77.3284308416721,,2026-06-25 12:31:24,2026-06-25 12:31:24
+715,715,MA,H_25820,"Govt Hospital,Andipatti,Theni TN.",Theni,Govt,Level 3,9.99988707047027,77.618199253056,,2026-06-25 12:31:24,2026-06-25 12:31:24
+432,432,MA,H_19092,"Govt. kambam Hospital, Theni TN.",Theni,Govt,Level 3,9.73142955190348,77.2805709818877,,2026-06-25 12:31:24,2026-06-25 12:31:24
+440,440,MA,H_25506,"NRT Hospital,Theni NK.",Theni,Pvt,Level 3,10.0065399996344,77.4866295242209,,2026-06-25 12:31:24,2026-06-25 12:31:24
+436,436,MA,H_19057,"Rohan Sekar Hospital, Theni TN.",Theni,Pvt,Level 3,9.72981815705549,77.2856787818877,,2026-06-25 12:31:24,2026-06-25 12:31:24
+439,439,MA,H_25482,"Woodbriars Garden Hospital, Megamalai,Theni TN.",Theni,Pvt,Level 3,10.3257829710703,76.9367539512141,,2026-06-25 12:31:24,2026-06-25 12:31:24
+345,345,MA,H_25504,"Dr.G.Viswanathan Speciality Hospitals,Trichy NK.",Tiruchirapalli,Pvt,Level 3,10.824096,78.6999379,,2026-06-25 12:31:23,2026-06-25 12:31:23
+344,344,MA,H_25503,"Govt Hospital Lalgudi, Trichy NK.",Tiruchirapalli,Govt,Level 3,10.8789381,78.8183311,,2026-06-25 12:31:23,2026-06-25 12:31:23
+298,298,MA,H_22332,"Govt Hospital Omanthur, Trichy TN.",Tiruchirapalli,Govt,Level 3,10.99176,78.66136,,2026-06-25 12:31:23,2026-06-25 12:31:23
+299,299,MA,H_22140,"Govt Hospital Thottiyam,Trichy TN.",Tiruchirapalli,Govt,Level 3,10.9838,78.3387,,2026-06-25 12:31:23,2026-06-25 12:31:23
+301,301,MA,H_22331,"Govt Hospital Thuvakudi, Trichy TN. ",Tiruchirapalli,Govt,Level 3,,,,2026-06-25 12:31:23,2026-06-25 12:31:23
+302,302,MA,H_22334,"Govt Hospital Thuvarankurichi, Trichy TN.",Tiruchirapalli,Govt,Level 3,10.606775,78.423073,,2026-06-25 12:31:23,2026-06-25 12:31:23
+721,721,MA,H_26078,"Suham Hospital Pvt Ltd, Tiruchirapalli, TN.",Tiruchirapalli,Pvt,Level 3,10.8625,78.7046,,2026-06-25 12:31:24,2026-06-25 12:31:24
+376,376,MA,H_19615,"Balaji Hospital, Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,22.307159,73.181219,,2026-06-25 12:31:24,2026-06-25 12:31:24
+377,377,MA,H_23605,"Dr Velan Multispeciality Hospital, Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.262083,77.68517,,2026-06-25 12:31:24,2026-06-25 12:31:24
+393,393,MA,H_25725,"Govt Hospital Cheranmahadevi,Tirunelveli NK.",Tirunelveli ,Govt,Level 3,8.68252,77.56361,,2026-06-25 12:31:24,2026-06-25 12:31:24
+394,394,MA,H_25726,"Govt Hospital Melapalayam,Tirunelveli NK.",Tirunelveli ,Govt,Level 3,8.7059,77.7101,,2026-06-25 12:31:24,2026-06-25 12:31:24
+706,706,MA,H_25508,"Govt Hospital Nanguneri, Tirunelveli TN.",Tirunelveli ,Govt,Level 3,8.4911,77.6595,,2026-06-25 12:31:24,2026-06-25 12:31:24
+705,705,MA,H_25507,"Govt Hospital Valliyur,Tirunelveli TN.",Tirunelveli ,Govt,Level 3,8.4014,77.6174,,2026-06-25 12:31:24,2026-06-25 12:31:24
+378,378,MA,H_19065,"Krishna Maternity Paed Centre, Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.7312693,77.7219067,,2026-06-25 12:31:24,2026-06-25 12:31:24
+379,379,MA,H_22123,"Parvathy Nursing Home,Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.7641661,78.1348361,,2026-06-25 12:31:24,2026-06-25 12:31:24
+380,380,MA,H_18243,"Peace Health Centre,Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.6994687,77.7242482,,2026-06-25 12:31:24,2026-06-25 12:31:24
+381,381,MA,H_24415,"Santhosh Hospital, Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.7623632,77.707256,,2026-06-25 12:31:24,2026-06-25 12:31:24
+707,707,MA,H_25598,"Sri Sakthi Hospital,Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.6993612,77.724973,,2026-06-25 12:31:24,2026-06-25 12:31:24
+383,383,MA,H_19063,"Sudharson Platinum Hospital,Tirunelveli TN.",Tirunelveli ,Pvt,Level 3,8.7288413,77.718223,,2026-06-25 12:31:24,2026-06-25 12:31:24
+197,197,MDI,H_25890,"David Multispeciality Hospital, Thirupathur TN.",Tirupattur,Pvt,Level 3,12.6775908386203,78.6158046492956,,2026-06-25 12:31:23,2026-06-25 12:31:23
+173,173,MDI,H_25471,"DrThangammal Nurs and ParaMed Col Hos, Vellore TN.",Tirupattur,Pvt,Level 3,12.4789818,78.5129116,,2026-06-25 12:31:23,2026-06-25 12:31:23
+168,168,MDI,H_20073,"Govt Hospital Ambur,Vellore TN.",Tirupattur,Govt,Level 3,12.790361,78.716606,,2026-06-25 12:31:23,2026-06-25 12:31:23
+170,170,MDI,H_22748,"Govt. Hospital, Natrampalli, Vellore TN.",Tirupattur,Govt,Level 3,12.5878899,78.4683915,,2026-06-25 12:31:23,2026-06-25 12:31:23
+171,171,MDI,H_18872,"Govt. Thirupathur Hospital, Vellore TN.",Tirupattur,Govt,Level 3,12.49765,78.56592,,2026-06-25 12:31:23,2026-06-25 12:31:23
+172,172,MDI,H_18873,"Govt. Vaniyambadi Hospital, Vellore TN.",Tirupattur,Govt,Level 3,12.677641,78.613847,,2026-06-25 12:31:23,2026-06-25 12:31:23
+174,174,MDI,H_20721,"Kafeel Emergency Care, Vellore TN.",Tirupattur,Pvt,Level 3,12.681384,78.615955,,2026-06-25 12:31:23,2026-06-25 12:31:23
+196,196,MDI,H_25845,"KM NU Hospital, Thirupattur, TN.",Tirupattur,Pvt,Level 3,12.7603437622417,78.7013932646369,,2026-06-25 12:31:23,2026-06-25 12:31:23
+89,89,HITPA,H_25525,"ARS Hospital,Tirupur TN.",Tiruppur,Pvt,Level 3,11.0881368,77.3469844,,2026-06-25 12:31:23,2026-06-25 12:31:23
+127,127,HITPA,H_25960,"B.M Orthopaedic Centre, Tiruppur TN. ",Tiruppur,Pvt,Level 3,11.1382516678876,77.3204774251465,,2026-06-25 12:31:23,2026-06-25 12:31:23
+92,92,HITPA,H_25528,"Bala Ortho Hospital, Tirupur TN.",Tiruppur,Pvt,Level 3,11.082127,77.367218,,2026-06-25 12:31:23,2026-06-25 12:31:23
+125,125,HITPA,H_25847,"Care Ortho Hospital, Odakkadu, Tiruppur TN.",Tiruppur,Pvt,Level 3,11.1109761855145,77.3362523116536,,2026-06-25 12:31:23,2026-06-25 12:31:23
+95,95,HITPA,H_24651,"Govt Hospital Avinashi, Tiruppur TN.",Tiruppur,Govt,Level 3,11.202698458756,77.2679649571607,,2026-06-25 12:31:23,2026-06-25 12:31:23
+96,96,HITPA,H_24445,"Govt Hospital, Kangeyam, Tiruppur TN.",Tiruppur,Govt,Level 3,11.17166,77.35015,,2026-06-25 12:31:23,2026-06-25 12:31:23
+97,97,HITPA,H_24447,"Govt Hospital, Madathukulam, Tiruppur TN.",Tiruppur,Govt,Level 3,10.5950570351673,77.373632660604,,2026-06-25 12:31:23,2026-06-25 12:31:23
+98,98,HITPA,H_20047,"Govt Hospital, Palladam, Tirupur TN.",Tiruppur,Govt,Level 3,10.9966372155855,77.2804037085486,,2026-06-25 12:31:23,2026-06-25 12:31:23
+761,761,HITPA,H_24446,"Govt Hospital, Uthukuli, Tiruppur TN.",Tiruppur,Govt,Level 3,11.0974,77.3498,,2026-06-25 12:31:25,2026-06-25 12:31:25
+99,99,HITPA,H_18897,"Govt Hospital,Dharapuram,Tirupur TN.",Tiruppur,Govt,Level 3,10.732540309271,77.5304995785133,,2026-06-25 12:31:23,2026-06-25 12:31:23
+100,100,HITPA,H_18917,"Govt Hospital,Udumalapet,Tirupur TN.",Tiruppur,Govt,Level 3,10.58907139,77.25791931,,2026-06-25 12:31:23,2026-06-25 12:31:23
+738,738,HITPA,H_26328,"KC HOSPITAL, TIRUPPUR TN.",Tiruppur,Pvt,Level 3,11.64517,78.12039,,2026-06-25 12:31:24,2026-06-25 12:31:24
+102,102,HITPA,H_22268,"Kongu Heart Centre,Dharapuram Mainroad,Tirupur TN.",Tiruppur,Pvt,Level 3,11.091817,77.360876,,2026-06-25 12:31:23,2026-06-25 12:31:23
+103,103,HITPA,H_18932,"L.G Medical Centre,Kangeyam Road,Tirupur TN.",Tiruppur,Pvt,Level 3,11.100002,77.390268,,2026-06-25 12:31:23,2026-06-25 12:31:23
+104,104,HITPA,H_18921,"Lavanya Hospital,Udumalpet,Tirupur TN.",Tiruppur,Pvt,Level 3,10.5820311,77.2469769,,2026-06-25 12:31:23,2026-06-25 12:31:23
+105,105,HITPA,H_19489,"Malar Priya Medical Center, PN Nagar,Tirupur TN.",Tiruppur,Pvt,Level 3,11.165892,77.3492749,,2026-06-25 12:31:23,2026-06-25 12:31:23
+772,772,HITPA,H_26418,"Matheswari Medical Center Hospital, Tiruppur, TN",Tiruppur,Pvt,Level 3,11.2059,77.2657,,2026-06-25 12:31:25,2026-06-25 12:31:25
+106,106,HITPA,H_18904,"Nivetha Hospital,Dharapuram,Tirupur TN.",Tiruppur,Pvt,Level 3,10.7309839403483,77.5238455390291,,2026-06-25 12:31:23,2026-06-25 12:31:23
+771,771,HITPA,H_26420,"OMS Hospital, Tiruppur, TN.",Tiruppur,Pvt,Level 3,11.0673,77.3394,,2026-06-25 12:31:25,2026-06-25 12:31:25
+108,108,HITPA,H_18915,"Priya Orthopaedic Center,Tirupur,Tirupur TN.",Tiruppur,Pvt,Level 3,10.5805025281352,77.2534372966988,,2026-06-25 12:31:23,2026-06-25 12:31:23
+110,110,HITPA,H_22306,"SK Hospital, Samalapuram, Somanur, Tirupur TN.",Tiruppur,Pvt,Level 3,11.072882,77.192496,,2026-06-25 12:31:23,2026-06-25 12:31:23
+113,113,HITPA,H_22698,"Velan Hospital,Gandhi Road,Avinashi, Tirupur TN.",Tiruppur,Pvt,Level 3,11.06818,77.3632,,2026-06-25 12:31:23,2026-06-25 12:31:23
+747,747,MA,H_26301,"Anand Hospital, Tiruvallur TN.",Tiruvallur,Pvt,Level 3,13.1371337,79.9173454,,2026-06-25 12:31:24,2026-06-25 12:31:24
+746,746,MA,H_26304,"Be Well Hospital, Anna Nagar, Thiruvallur TN.",Tiruvallur,Pvt,Level 3,13.0793983,80.1956751,,2026-06-25 12:31:24,2026-06-25 12:31:24
+276,276,MA,H_22151,"Govt Hospital Thiruvotriyur, Thiruvallur TN.",Tiruvallur,Govt,Level 3,10.7759883,79.6011089,,2026-06-25 12:31:23,2026-06-25 12:31:23
+277,277,MA,H_24421,"Govt Hospital, Gummudipundi, Tiruvallur TN.",Tiruvallur,Govt,Level 3,13.4161286,80.1270243,,2026-06-25 12:31:23,2026-06-25 12:31:23
+278,278,MA,H_19734,"Govt Hospital, Ponneri, Thiruvallur, TN.",Tiruvallur,Govt,Level 3,13.332741,80.194791,,2026-06-25 12:31:23,2026-06-25 12:31:23
+740,740,MA,H_26169,"Govt Hospital, Pulicat, Tiruvallur TN.",Tiruvallur,Govt,Level 3,13.42071,80.32611,,2026-06-25 12:31:24,2026-06-25 12:31:24
+279,279,MA,H_19733,"Govt Hospital, Tiruthani, Thiruvallur, TN.",Tiruvallur,Govt,Level 3,13.1768745,79.6131524,,2026-06-25 12:31:23,2026-06-25 12:31:23
+280,280,MA,H_22581,"Govt Hospital, Uthukottai, Tiruvallur TN.",Tiruvallur,Govt,Level 3,13.3326631,79.8957825,,2026-06-25 12:31:23,2026-06-25 12:31:23
+346,346,MA,H_25601,"Govt Hospital,Pallipattu,Tiruvallur NK.",Tiruvallur,Govt,Level 3,13.1681752,79.8792267,,2026-06-25 12:31:23,2026-06-25 12:31:23
+347,347,MA,H_25602,"Govt Hospital,Podadurpet,Tiruvallur NK.",Tiruvallur,Govt,Level 3,13.28,79.48,,2026-06-25 12:31:23,2026-06-25 12:31:23
+282,282,MA,H_22093,"Govt. Hospital, Avadi, Tiruvallur TN.",Tiruvallur,Govt,Level 3,13.1103456,80.0904855,,2026-06-25 12:31:23,2026-06-25 12:31:23
+283,283,MA,H_22094,"Govt. Hospital, Madhavaram, Tiruvallur TN.",Tiruvallur,Govt,Level 3,13.1103456,80.0904855,,2026-06-25 12:31:23,2026-06-25 12:31:23
+284,284,MA,H_22045,"Govt. Hospital, Poonamallee, Tiruvallur TN.",Tiruvallur,Govt,Level 3,13.0505004,80.0968234,,2026-06-25 12:31:23,2026-06-25 12:31:23
+352,352,MA,H_25608,"Sri Lalithambigai Medical College,Tiruvallur NK.",Tiruvallur,Pvt,Level 3,13.1223843,80.0805405,,2026-06-25 12:31:23,2026-06-25 12:31:23
+357,357,MA,H_22582,"Govt Hospital, Chengam, Tiruvannamalai TN.",Tiruvannamalai ,Govt,Level 3,12.30539,78.796161,,2026-06-25 12:31:23,2026-06-25 12:31:23
+712,712,MA,H_25833,"Govt Hospital, Chetpet, Tiruvannamalai TN.",Tiruvannamalai ,Govt,Level 3,12.46634,79.34938,,2026-06-25 12:31:24,2026-06-25 12:31:24
+358,358,MA,H_24423,"Govt Hospital,Polur,Tiruvannamalai TN.",Tiruvannamalai ,Govt,Level 3,12.51456,79.10895,,2026-06-25 12:31:23,2026-06-25 12:31:23
+366,366,MA,H_25447,"Govt Hospital,Thandarampet,Thiruvannamalai,TN.",Tiruvannamalai ,Govt,Level 3,12.16225,78.94205,,2026-06-25 12:31:23,2026-06-25 12:31:23
+359,359,MA,H_18870,"Govt. Arani Hospital, Tiruvannmalai TN.",Tiruvannamalai ,Govt,Level 3,12.66962,79.28042,,2026-06-25 12:31:23,2026-06-25 12:31:23
+360,360,MA,H_18871,"Govt. Cheyyar Hospital, Tiruvannmalai TN.",Tiruvannamalai ,Govt,Level 3,12.66431,79.5407,,2026-06-25 12:31:23,2026-06-25 12:31:23
+361,361,MA,H_19493,"Govt. Hospital Vandavasi Thiruvannamalai,TN.",Tiruvannamalai ,Govt,Level 3,12.50486,79.61336,,2026-06-25 12:31:23,2026-06-25 12:31:23
+398,398,MA,H_26276,"Govt. Hospital, Thanipadi, Thiruvannamalai TN.",Tiruvannamalai ,Govt,Level 3,12.108256,78.837139,,2026-06-25 12:31:24,2026-06-25 12:31:24
+722,722,MA,H_26106,"Govt. Hospital, Vembakkam, Thiruvannamalai TN.",Tiruvannamalai ,Govt,Level 3,12.787313,79.586474,,2026-06-25 12:31:24,2026-06-25 12:31:24
+749,749,MA,H_26319,StThomas Hosp and Leprosy Centre ThiruvanamalaiTN.,Tiruvannamalai ,Pvt,Level 3,12.6233,79.25665,,2026-06-25 12:31:24,2026-06-25 12:31:24
+184,184,MDI,H_25073,"Allaman Hospital, Tiruvarur TN.",Tiruvarur,Pvt,Level 3,10.7117171419121,79.5163727408067,,2026-06-25 12:31:23,2026-06-25 12:31:23
+185,185,MDI,H_18367,"Arun Medical Centre,Thiruvarur TN.",Tiruvarur,Pvt,Level 3,10.777011,79.636734,,2026-06-25 12:31:23,2026-06-25 12:31:23
+186,186,MDI,H_23895,"Aswa hospital,Valangaiman, Tiruvarur TN.",Tiruvarur,Pvt,Level 3,10.8918275361269,79.3952876817913,,2026-06-25 12:31:23,2026-06-25 12:31:23
+159,159,MDI,H_25483,"Best Medical Centre, Tiruvarur TN.",Tiruvarur,Pvt,Level 3,10.5335684424583,79.6397632259609,,2026-06-25 12:31:23,2026-06-25 12:31:23
+176,176,MDI,H_23005,"Govt hospital Kodavasal,Tiruvarur TN.",Tiruvarur,Govt,Level 3,10.8631718,79.4787287,,2026-06-25 12:31:23,2026-06-25 12:31:23
+177,177,MDI,H_23008,"Govt hospital Koothannallur,Tiruvarur TN.",Tiruvarur,Govt,Level 3,10.71766796,79.517997928,,2026-06-25 12:31:23,2026-06-25 12:31:23
+178,178,MDI,H_23006,"Govt hospital Needamangalam,Tiruvarur TN.",Tiruvarur,Govt,Level 3,10.769364758596815,79.4158480242017,,2026-06-25 12:31:23,2026-06-25 12:31:23
+179,179,MDI,H_23007,"Govt hospital Valangiman,Tiruvarur TN.",Tiruvarur,Govt,Level 3,10.89012,79.3932,,2026-06-25 12:31:23,2026-06-25 12:31:23
+180,180,MDI,H_19096,"Govt hospital,Nanillam,Tiruvarur TN",Tiruvarur,Govt,Level 3,10.879131,79.611289,,2026-06-25 12:31:23,2026-06-25 12:31:23
+181,181,MDI,H_19095,"Govt hospital,Thiruthuraipoondi,Tiruvarur TN",Tiruvarur,Govt,Level 3,10.52893,79.643532,,2026-06-25 12:31:23,2026-06-25 12:31:23
+187,187,MDI,H_24305,"Kamakshi Hospital, Mannargudi, Tiruvarur TN.",Tiruvarur,Pvt,Level 3,10.6642906084412,79.448474366448,,2026-06-25 12:31:23,2026-06-25 12:31:23
+188,188,MDI,H_18299,"Lakshana Hospital,Thiruvarur TN.",Tiruvarur,Pvt,Level 3,10.775515,79.628732,,2026-06-25 12:31:23,2026-06-25 12:31:23
+189,189,MDI,H_22297,"Navajeevan MedicalFoundation PVT LTD,Tiruvarur TN.",Tiruvarur,Pvt,Level 3,10.779974,79.609893,,2026-06-25 12:31:23,2026-06-25 12:31:23
+190,190,MDI,H_23702,"PKT Nursing Home,Thiruthuraipoondi TN.",Tiruvarur,Pvt,Level 3,10.5371965436391,79.6379146492615,,2026-06-25 12:31:23,2026-06-25 12:31:23
+192,192,MDI,H_26119,"Santhosh Hospital, Tiruvarur TN.",Tiruvarur,Pvt,Level 3,10.77269,79.6368,,2026-06-25 12:31:23,2026-06-25 12:31:23
+583,583,VIDAL,H_23496,"AVM Hospital,Tuticorin TN.",Tuticorin,PVT,Level 3,8.764166,78.134834,,2026-06-25 12:31:24,2026-06-25 12:31:24
+588,588,VIDAL,H_19074,"B G Hospital, Tuticorin TN.",Tuticorin,PVT,Level 3,8.49485814999437,78.1218638254821,,2026-06-25 12:31:24,2026-06-25 12:31:24
+589,589,VIDAL,H_25444,"Dr.Kirubai Hospital,Nazareth,Tuticorin TN.",Tuticorin,PVT,Level 3,12.52.32.0,80.12.11.5,,2026-06-25 12:31:24,2026-06-25 12:31:24
+590,590,VIDAL,H_24202,"Edison Hospital,Tuticorin TN.",Tuticorin,PVT,Level 3,8.49340416209856,78.1169826236301,,2026-06-25 12:31:24,2026-06-25 12:31:24
+606,606,VIDAL,H_26075,"Govt Hospital Ettayapuram, Tuticorin NK.",Tuticorin,Govt,Level 3,9.14833038611155,77.991542915235,,2026-06-25 12:31:24,2026-06-25 12:31:24
+579,579,VIDAL,H_22143,"Govt Hospital Kalankudiyirrupu,Tuticorin TN.",Tuticorin,Govt,Level 3,8.80036485194756,78.1352999974629,,2026-06-25 12:31:24,2026-06-25 12:31:24
+607,607,VIDAL,H_26074,"Govt Hospital Kayalpattanam,Tuticorin NK.",Tuticorin,Govt,Level 3,8.56789816901663,78.1207608139761,,2026-06-25 12:31:24,2026-06-25 12:31:24
+580,580,VIDAL,H_22144,"Govt Hospital Sathankulam,Tuticorin TN.",Tuticorin,Govt,Level 3,8.44355995319147,77.9098785421989,,2026-06-25 12:31:24,2026-06-25 12:31:24
+593,593,VIDAL,H_25509,"Govt Hospital Tiruchendur, Tuticorin TN.",Tuticorin,Govt,Level 3,8.49987006720561,78.1186832048231,,2026-06-25 12:31:24,2026-06-25 12:31:24
+595,595,VIDAL,H_25597,"Govt Hospital Vilathikulam,Tuticorin TN.",Tuticorin,Govt,Level 3,9.132327,78.170369,,2026-06-25 12:31:24,2026-06-25 12:31:24
+581,581,VIDAL,H_18497,"Govt. Head Qrtrs Hosp Kovilpatti,Tuticorin TN.",Tuticorin,Govt,Level 3,9.176014,77.874024,,2026-06-25 12:31:24,2026-06-25 12:31:24
+597,597,VIDAL,H_25646 ,"Govt. Hospital Ottapidaram, Tuticorin TN. ",Tuticorin,Govt,Level 3,8.93714333985678,78.0456641143484,,2026-06-25 12:31:24,2026-06-25 12:31:24
+596,596,VIDAL,H_25645,"Govt. Hospital Srivaikundam, Tuticorin TN.",Tuticorin,Govt,Level 3,8.68833658495725,77.9047372170812,,2026-06-25 12:31:24,2026-06-25 12:31:24
+769,769,VIDAL,H_26401,"Kamala Spclty Hosp Pvt Ltd,Kovilpatti,Tuticorin TN",Tuticorin,Pvt,Level 3,9.17429807728199,77.8666057846552,,2026-06-25 12:31:25,2026-06-25 12:31:25
+584,584,VIDAL,H_22037,"Kovilpatti Venkateswara Hospitals,Tuticorin,TN.",Tuticorin,PVT,Level 3,9.16602317725187,77.8511404971255,,2026-06-25 12:31:24,2026-06-25 12:31:24
+591,591,VIDAL,H_25443,"Meena Hospital,Tuticorin,TN.",Tuticorin,PVT,Level 3,8.749402,78.168137,,2026-06-25 12:31:24,2026-06-25 12:31:24
+592,592,VIDAL,H_24289,"Radhu hospital, Pattukottai, Tuticorin TN.",Tuticorin,PVT,Level 3,8.74451018867572,78.0503753254834,,2026-06-25 12:31:24,2026-06-25 12:31:24
+585,585,VIDAL,H_21144,"Sacred Heart Hospital,Tuticorin TN.",Tuticorin,PVT,Level 3,8.814834,78.146761,,2026-06-25 12:31:24,2026-06-25 12:31:24
+586,586,VIDAL,H_22858,"Sankar Hospital, Authoor ,Tuticorin, TN.",Tuticorin,PVT,Level 3,9.197004,77.850494,,2026-06-25 12:31:24,2026-06-25 12:31:24
+587,587,VIDAL,H_22058,"Sri Hospital,Tuticorin,TN.",Tuticorin,PVT,Level 3,9.17299632319052,77.8739933744058,,2026-06-25 12:31:24,2026-06-25 12:31:24
+420,420,MA,H_18362,"Arun Hospital,Vellore TN.",Vellore,Pvt,Level 3,12.9031,79.1334,,2026-06-25 12:31:24,2026-06-25 12:31:24
+421,421,MA,H_18199,"Baba Hospital,Vellore TN.",Vellore,Pvt,Level 3,12.9342,79.1584,,2026-06-25 12:31:24,2026-06-25 12:31:24
+423,423,MA,H_22032,"Dhinesh Nursing Home, Bagayam,Vellore TN.",Vellore,Pvt,Level 3,12.90862,79.13311,,2026-06-25 12:31:24,2026-06-25 12:31:24
+418,418,MA,H_21371,"Government Hospital,Pernambut,Vellore TN.",Vellore,Govt,Level 3,12.93186 N,78.71582 E,,2026-06-25 12:31:24,2026-06-25 12:31:24
+744,744,MA,H_26302,"Govt Hospital, Anaikattu, Vellore TN.",Vellore,Govt,Level 3,12.877961,78.991198,,2026-06-25 12:31:24,2026-06-25 12:31:24
+419,419,MA,H_19732,"Govt Hospital, Pentland, Vellore, TN.",Vellore,Govt,Level 3,12.915465,79.134226,,2026-06-25 12:31:24,2026-06-25 12:31:24
+169,169,MA,H_18874,"Govt. Gudiyatham Hospital, Vellore TN.",Vellore,Govt,Level 3,13.0032352,78.8823568,,2026-06-25 12:31:23,2026-06-25 12:31:23
+424,424,MA,H_18846,"INDIRA NURSING HOME, VELLORE TN.",Vellore,Pvt,Level 3,Hospital Closed,Hospital Closed,,2026-06-25 12:31:24,2026-06-25 12:31:24
+425,425,MA,H_18293,"Kumaran Hospital, Vellore TN.",Vellore,Pvt,Level 3,12.9459,79.1373,,2026-06-25 12:31:24,2026-06-25 12:31:24
+426,426,MA,H_21984,"Manisundaram Medical Mission Hospital, Vellore TN.",Vellore,Pvt,Level 3,12.9367,79.1677,,2026-06-25 12:31:24,2026-06-25 12:31:24
+388,388,MA,H_18852,"E S NURSING COLLEGE HOSPITAL, VILLUPURAM TN.",Villupuram,Pvt,Level 3,12.0372219,79.545763,,2026-06-25 12:31:24,2026-06-25 12:31:24
+384,384,MA,H_23020,"Govt Hospital Marakanam, Villupuram TN.",Villupuram,Govt,Level 3,12.186952,79.927895,,2026-06-25 12:31:24,2026-06-25 12:31:24
+385,385,MA,H_19731,"Govt Hospital, Gingee, Villupuram, TN.",Villupuram,Govt,Level 3,12.25198669,79.41929833,,2026-06-25 12:31:24,2026-06-25 12:31:24
+708,708,MA,H_25524,GOVT. HOSPITAL. VILLUPURAM TN.,Villupuram,Govt,Level 3,11.9417,79.4863,,2026-06-25 12:31:24,2026-06-25 12:31:24
+386,386,MA,H_18875,"Govt. Tindivanam Hospital, Villupuram TN.",Villupuram,Govt,Level 3,12.241667,79.651798,,2026-06-25 12:31:24,2026-06-25 12:31:24
+390,390,MA,H_22807,"I Med Super Speciality Hospital, Villupuram TN.",Villupuram,Pvt,Level 3,12.2187753,79.657619,,2026-06-25 12:31:24,2026-06-25 12:31:24
+391,391,MA,H_22271,"MARAGADAM HOSPITAL, NEHRUJI ROAD, VILLUPURAM TN.",Villupuram,Pvt,Level 3,11.942228,79.486693,,2026-06-25 12:31:24,2026-06-25 12:31:24
+392,392,MA,H_18616,"SUMATHI HOSPITAL,VILLUPURAM TN.",Villupuram,Pvt,Level 3,11.93875,79.47921,,2026-06-25 12:31:24,2026-06-25 12:31:24
+337,337,MA,H_25478,"Amar Hospital, Aruppukottai, Virudhunagar TN.",Virudhunagar,Pvt,Level 3,9.5174,78.0943,,2026-06-25 12:31:23,2026-06-25 12:31:23
+748,748,MA,H_26318,"Govt Hospital Kallamanayakanpati, Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.3798648,77.712603,,2026-06-25 12:31:24,2026-06-25 12:31:24
+330,330,MA,H_21241,"Govt hospital,Kariapatti,Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.674291,78.096449,,2026-06-25 12:31:23,2026-06-25 12:31:23
+331,331,MA,H_21271,"Govt hospital,Sattur,Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.365488,77.912846,,2026-06-25 12:31:23,2026-06-25 12:31:23
+343,343,MA,H_25501,"Govt hospital,Sivakasi,Virudhunagar NK",Virudhunagar,Govt,Level 3,9.460346,77.785712,,2026-06-25 12:31:23,2026-06-25 12:31:23
+759,759,MA,H_26359,"Govt hospital,Watrap,Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.64015,77.63015,,2026-06-25 12:31:25,2026-06-25 12:31:25
+332,332,MA,H_20072,"Govt. Hospital, Srivilliputhur, Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.51400272198923,77.6353773991316,,2026-06-25 12:31:23,2026-06-25 12:31:23
+333,333,MA,H_22046,"Govt. Hospital, Thiruthangal, Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.488208,77.813966,,2026-06-25 12:31:23,2026-06-25 12:31:23
+334,334,MA,H_18489,"Govt.Hd.Quarters Hosp,Rajapalayam,Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.437788,77.537354,,2026-06-25 12:31:23,2026-06-25 12:31:23
+342,342,MA,H_25500,"Govt.Hospital Thiruchuli,Virudhunagar NK.",Virudhunagar,Govt,Level 3,9.533471,78.0469291,,2026-06-25 12:31:23,2026-06-25 12:31:23
+718,718,MA,H_26021,"Kalasalingam Medical College, Virudhunagar TN.",Virudhunagar,Pvt,Level 3,9.6309,77.8306,,2026-06-25 12:31:24,2026-06-25 12:31:24
+338,338,MA,H_24072,"Kumaran Hospital,Sedam Kinathu ST,Virudhunagar TN.",Virudhunagar,Pvt,Level 3,9.47849,77.8102,,2026-06-25 12:31:23,2026-06-25 12:31:23
+339,339,MA,H_19076,"Lysandar Hospital, Virudhunagar TN.",Virudhunagar,Pvt,Level 3,9.5869,77.952,,2026-06-25 12:31:23,2026-06-25 12:31:23
+723,723,MA,H_26107,"Meenakshi Memorial Hospital, Virudhunagar TN.",Virudhunagar,Govt,Level 3,9.459523,81.554625,,2026-06-25 12:31:24,2026-06-25 12:31:24
+350,350,MA,H_25606,"Sudha Nursing home,Virudhunagar NK.",Virudhunagar,Pvt,Level 3,9.4466106,77.8015233,,2026-06-25 12:31:23,2026-06-25 12:31:23
