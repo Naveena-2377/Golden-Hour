@@ -4,6 +4,8 @@ dist/
 __pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
 data/out/golden.db
 data/raw/osm/
 *.pbf
