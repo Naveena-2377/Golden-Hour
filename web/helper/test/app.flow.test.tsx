@@ -170,6 +170,7 @@ describe('live navigation report action (jsdom)', () => {
     await screen.findByTestId('choose-way2'); click('choose-way2');
     click('advice-ems_control'); click('advice-record'); click('dest-H001'); click('destination-confirm'); click('way2-start');
     await screen.findByTestId('nav-sheet');
+    fireEvent.click(screen.getByTestId('sheet-grab'));                     // actions show in the expanded snap point
     fireEvent.click(screen.getByRole('button', { name: 'Report' }));
     await screen.findByTestId('ho-title');
     has108();

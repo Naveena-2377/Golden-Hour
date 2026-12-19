@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { NavigationMap } from '../nav/NavigationMap';
 import { NavigationControls } from '../nav/NavigationControls';
 import { DestinationPanel, type PanelAction } from '../nav/DestinationPanel';
+import { BottomSheet } from '../nav/BottomSheet';
+import { navT } from '../nav/strings';
 import { useLiveGps } from '../nav/useLiveGps';
 import { useNavigation } from '../nav/useNavigation';
 import type { HospitalMarkerProps } from '../nav/HospitalMarkers';
@@ -62,29 +64,36 @@ export function LiveNavigationScreen({ destination, origin, backups, advice, onS
           />
           <button type="button" className="gh-icon-button" aria-label={t('common.back')} data-testid="nav-back" onClick={onStop}
             style={{ position: 'absolute', top: 12, left: 16, zIndex: 1001 }}><IconBack /></button>
-        </div>
-        <section className="gh-sheet" aria-label={destination.name} data-testid="nav-sheet">
-          <div style={{ padding: '6px 0 0' }}>
+          {/* Status strip stays on the map so warnings show when the sheet is collapsed (workflow step 24). */}
+          <div className="gh-nav-status" data-testid="nav-status">
             <NavigationControls lang={nl} gpsStatus={gps.status} permission={gps.permission} stale={gps.stale} accuracyM={gps.accuracyM}
               accuracyWarning={gps.accuracyWarning} lastFixAgeS={lastFixAgeS} offlineFallback={nav.offlineFallback}
               routeIsMock={nav.route?.result.engine === 'mock'} rerouting={nav.rerouting} />
-            <DestinationPanel lang={nl} destinationName={destination.name} eta={etaValue} distanceM={nav.distanceM}
-              distanceIsRoad={nav.distanceIsRoad} activeAction={panel} onAction={onAction} />
-            {panel === 'hospital' && (
-              <section className="gh-card" data-testid="nav-hospital-info" style={{ padding: 14 }}>
-                <span style={{ fontWeight: 600 }}>{destination.name}</span>
-                <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <EvidenceChip kind={evidenceForVerification(destination.verification)} />
-                  <Chip tone="demo">{t('evidence.demo')}</Chip>
-                </span>
-                {advice && <span className="gh-small">{t('nav.hospitalAdvice', { who: t(ADVISOR_KEYS[advice.advisor]), time: formatTime(advice.at, lang) })}</span>}
-              </section>
-            )}
           </div>
-          <div style={{ padding: '0 20px 20px', background: '#FDFCFD' }}>
-            <PillButton variant="red" data-testid="nav-call-108" onClick={() => call({ kind: '108' })}>{t('nav.call108')}</PillButton>
-          </div>
-        </section>
+        </div>
+        <BottomSheet label={destination.name} testId="nav-sheet" labels={{ expand: navT(nl, 'sheetExpand'), collapse: navT(nl, 'sheetCollapse') }}>
+          {({ expanded }) => (
+            <div className="gh-sheet__body" style={{ paddingTop: 0 }}>
+              <DestinationPanel lang={nl} destinationName={destination.name} eta={etaValue} distanceM={nav.distanceM}
+                distanceIsRoad={nav.distanceIsRoad} activeAction={panel} onAction={onAction} showActions={expanded} />
+              {expanded && panel === 'hospital' && (
+                <section className="gh-card" data-testid="nav-hospital-info" style={{ padding: 14 }}>
+                  <span style={{ fontWeight: 600 }}>{destination.name}</span>
+                  <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <EvidenceChip kind={evidenceForVerification(destination.verification)} />
+                    <Chip tone="demo">{t('evidence.demo')}</Chip>
+                  </span>
+                  {advice && <span className="gh-small">{t('nav.hospitalAdvice', { who: t(ADVISOR_KEYS[advice.advisor]), time: formatTime(advice.at, lang) })}</span>}
+                </section>
+              )}
+              {expanded && (
+                <div style={{ paddingTop: 4 }}>
+                  <PillButton variant="red" data-testid="nav-call-108" onClick={() => call({ kind: '108' })}>{t('nav.call108')}</PillButton>
+                </div>
+              )}
+            </div>
+          )}
+        </BottomSheet>
       </div>
     </Shell>
   );

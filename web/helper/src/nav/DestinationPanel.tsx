@@ -1,4 +1,5 @@
-// Bottom sheet content for live navigation (DESIGN_SPEC 4.5). Presentational only.
+// Bottom sheet content for live navigation (DESIGN_SPEC 4.5). Presentational only. The sheet (nav/BottomSheet.tsx) owns the
+// handle and the surface; this panel shows the ETA line, and the action row only when the sheet is expanded.
 // The ETA is red only when it is a road estimate. Otherwise it reads "ETA unavailable".
 // The emergency call button is not here: it belongs to the shell.
 import { kmFromMetres, minutesFromSeconds } from '../lib/time';
@@ -20,6 +21,8 @@ export interface DestinationPanelProps {
   distanceIsRoad: boolean;
   activeAction?: PanelAction;
   onAction?(action: PanelAction): void;
+  /** False in the collapsed snap point: only the ETA line shows. */
+  showActions?: boolean;
 }
 
 const RED_TEXT = '#DD0000';
@@ -40,8 +43,7 @@ export function DestinationPanel(p: DestinationPanelProps) {
   const roadEta = p.eta !== null && p.eta.road;
   const actions: PanelAction[] = ['route', 'hospital', 'report'];
   return (
-    <section aria-label={p.destinationName ?? undefined} style={{ background: '#FDFCFD', padding: '12px 20px 20px', borderRadius: '28px 28px 0 0', boxShadow: '0 -8px 24px rgba(0,0,0,.08)' }}>
-      <div style={{ width: 36, height: 5, borderRadius: 3, background: '#E6E6E6', margin: '0 auto 14px' }} aria-hidden="true" />
+    <section aria-label={p.destinationName ?? undefined} style={{ padding: '0 20px' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
         {roadEta && p.eta ? (
           <span data-testid="nav-eta" data-road="true" style={{ fontSize: 36, fontWeight: 700, color: RED_TEXT, lineHeight: 1.05 }}>
@@ -62,7 +64,7 @@ export function DestinationPanel(p: DestinationPanelProps) {
       {p.destinationName && (
         <div style={{ fontSize: 15, color: '#6B6B6B', marginTop: 4 }}>{navT(p.lang, 'to', { name: p.destinationName })}</div>
       )}
-      <div role="group" aria-label={navT(p.lang, 'route')} style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+      {p.showActions !== false && <div role="group" aria-label={navT(p.lang, 'route')} style={{ display: 'flex', gap: 10, marginTop: 16 }}>
         {actions.map((a) => {
           const active = p.activeAction === a;
           return (
@@ -81,7 +83,7 @@ export function DestinationPanel(p: DestinationPanelProps) {
             </button>
           );
         })}
-      </div>
+      </div>}
     </section>
   );
 }

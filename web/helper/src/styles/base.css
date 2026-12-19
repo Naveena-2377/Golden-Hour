@@ -136,11 +136,20 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
 @keyframes gh-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* Map page and live navigation */
-.gh-nav-screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gh-nav-screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .gh-nav-map { position: relative; flex: 1; min-height: 240px; }
 .gh-sheet { position: relative; z-index: 1000; flex: none; border-radius: var(--gh-radius-sheet) var(--gh-radius-sheet) 0 0; background: #FDFCFD; box-shadow: 0 -8px 24px rgba(0, 0, 0, .08); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .gh-sheet__body { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px; }
 .gh-sheet__handle { width: 36px; height: 5px; border-radius: 3px; background: var(--gh-line); margin: 12px auto 0; }
+/* Floating sheet (nav/BottomSheet.tsx). Its height is fixed at the expanded point; collapse is a translateY, so the
+   sheet never animates its height. It settles with the enter curve and does not transition while the finger is on it. */
+.gh-sheet--floating { position: absolute; left: 0; right: 0; bottom: 0; top: auto; z-index: 1000; will-change: transform; transition: transform var(--gh-dur-enter) var(--gh-ease-enter); }
+.gh-sheet--dragging { transition: none; }
+.gh-sheet__grab { display: flex; justify-content: center; width: 100%; min-height: var(--gh-target); padding: 0; background: none; border: 0; cursor: grab; touch-action: none; }
+.gh-sheet__grab .gh-sheet__handle { margin: 12px auto 0; }
+.gh-sheet__content { height: calc(100% - 48px); overflow: auto; }
+.gh-nav-status { position: absolute; top: 64px; left: 0; right: 0; z-index: 1001; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+.gh-nav-status > * { pointer-events: auto; }
 
 /* Dense hospital lists */
 .gh-hosp-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
