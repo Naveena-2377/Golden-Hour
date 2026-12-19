@@ -12,7 +12,7 @@ export function Shell({ screen, children, footer, nav, fullBleed, hideLang }: { 
     <div className={fullBleed ? 'gh-app gh-app--nav' : 'gh-app'} data-screen={screen}>
       <EmergencyBar />
       {fullBleed ? children : (
-        <main className={navVisible || nav ? 'gh-main gh-main--tabbed' : 'gh-main'}>
+        <main className={`${navVisible || nav ? 'gh-main gh-main--tabbed' : 'gh-main'} gh-screen-enter`}>
           {hasLang && <div style={{ display: 'flex', justifyContent: 'flex-end' }}><LangSelect /></div>}
           {children}
         </main>

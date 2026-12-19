@@ -31,6 +31,11 @@ export function Waveform({ side, level, live }: { side: 'left' | 'right'; level:
   );
 }
 
+/** Halo class. The pulse class is added only while the mic is live (MOTION.md section 4). */
+export function haloClass(n: 1 | 2, live: boolean): string {
+  return `gh-halo gh-halo--${n}${live ? ' gh-halo--pulse' : ''}`;
+}
+
 const CAPTION: Record<MicStatus, string> = {
   off: 'voice.capOff',
   requesting: 'voice.capRequesting',
@@ -45,8 +50,8 @@ export function VoiceMicStage({ on, status, level, onToggle }: { on: boolean; st
   return (
     <div className="gh-voice">
       <div className="gh-mic-stage" data-listening={live ? 'true' : 'false'}>
-        <span className="gh-halo gh-halo--2" aria-hidden="true" />
-        <span className="gh-halo gh-halo--1" aria-hidden="true" />
+        <span className={haloClass(2, live)} aria-hidden="true" data-testid="halo-2" />
+        <span className={haloClass(1, live)} aria-hidden="true" data-testid="halo-1" />
         <Waveform side="left" level={level} live={live} />
         <button
           type="button"

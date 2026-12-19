@@ -97,6 +97,10 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
 .gh-halo { position: absolute; border-radius: 50%; background: rgba(227, 44, 53, .08); top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .gh-halo--1 { width: 176px; height: 176px; }
 .gh-halo--2 { width: 230px; height: 230px; background: rgba(227, 44, 53, .05); }
+/* Pulse: only while listening (the class is set by VoiceMicStage when the mic is live). Transform and opacity only. */
+.gh-halo--pulse { animation: gh-halo var(--gh-dur-halo) var(--gh-ease-fade) infinite; }
+.gh-halo--pulse.gh-halo--2 { animation-delay: 400ms; }
+@keyframes gh-halo { from { transform: translate(-50%, -50%) scale(1); opacity: .9; } to { transform: translate(-50%, -50%) scale(1.12); opacity: 0; } }
 .gh-voice { display: flex; flex-direction: column; gap: var(--gh-s-3); }
 .gh-wave { display: flex; align-items: center; gap: 6px; height: 40px; }
 .gh-wave span { display: block; width: 4px; height: 28px; border-radius: 2px; background: #C9CACA; transform: scaleY(0.15); }
@@ -141,8 +145,28 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
 /* Dense hospital lists */
 .gh-hosp-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
-/* Reduced motion: state changes are opacity-only, no sliding or halos */
+/* Motion (MOTION.md sections 2, 5). Screen content fades in with a 12 px rise on mount; the app frame
+   (emergency bar, nav) is outside the animated element so fixed positioning is not affected. */
+.gh-screen-enter { animation: gh-screen-in var(--gh-dur-screen) var(--gh-ease-fade) both; }
+@keyframes gh-screen-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Press feedback: scale 0.97 on press (instant), back over 120 ms on release. Disabled controls do not scale. */
+.gh-pill, .gh-icon-button, .gh-mic, .gh-stop, .gh-radio, .gh-tile, .gh-tile-card, .gh-list-row, .gh-quick button, .gh-nav__item, .gh-link-button {
+  transition: transform var(--gh-dur-press) var(--gh-ease-press), opacity var(--gh-dur-fade) var(--gh-ease-fade);
+}
+.gh-pill:active:not(:disabled), .gh-icon-button:active:not(:disabled), .gh-mic:active:not(:disabled), .gh-stop:active:not(:disabled),
+.gh-radio:active, .gh-tile:active, .gh-tile-card:active, .gh-list-row:active, .gh-quick button:active:not(:disabled), .gh-nav__item:active {
+  transform: scale(var(--gh-press-scale));
+}
+
+/* Reduced motion (DESIGN_SPEC section 5): no halos, no sliding, no rise. State changes are opacity-only.
+   The waveform bars still follow the real level; they are information, not decoration. Press scale is kept. */
 @media (prefers-reduced-motion: reduce) {
-  .gh-nav__capsule, .gh-scrim, .gh-dialog { transition: none; animation: none; }
-  .gh-halo { display: none; }
+  .gh-screen-enter { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade) both; }
+  .gh-halo--pulse { animation: none; }
+  .gh-nav__capsule { transition: none; }
+  .gh-nav__capsule--fade { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+  .gh-scrim { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+  .gh-dialog { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+  .gh-sheet { transition: none; }
 }

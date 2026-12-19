@@ -31,6 +31,12 @@ export function BottomNav({ active, onSelect }: { active: Tab; onSelect: (t: Tab
       const w = el.offsetWidth * CAPSULE_SCALE;
       cap.style.width = `${w}px`;
       cap.style.transform = `translateX(${el.offsetLeft + el.offsetWidth / 2 - w / 2}px)`;
+      // Reduced motion: no slide. The capsule fades in at the new item instead (MOTION.md section 3).
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        cap.classList.remove('gh-nav__capsule--fade');
+        void cap.offsetWidth;
+        cap.classList.add('gh-nav__capsule--fade');
+      }
     };
     place();
     const onResize = () => { place(); bump((n) => n + 1); };

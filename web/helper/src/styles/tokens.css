@@ -51,4 +51,9 @@
   --gh-dur-enter: 360ms;
   --gh-dur-fade: 200ms;
   --gh-dur-capsule: 400ms;
+  --gh-dur-screen: 220ms;       /* screen transition: fade plus 12 px translate (MOTION.md section 2) */
+  --gh-dur-press: 120ms;        /* press feedback: scale 0.97 on press, back over 120 ms */
+  --gh-dur-halo: 1600ms;        /* mic halo pulse, only while listening */
+  --gh-ease-press: cubic-bezier(0, 0, .2, 1);
+  --gh-press-scale: 0.97;
 }
