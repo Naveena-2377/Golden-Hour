@@ -4,8 +4,8 @@ import { EmergencyBar } from './EmergencyBar';
 import { LangSelect, LangSetContext } from './LangSelect';
 import { useContext } from 'react';
 
-export function Shell({ screen, children, footer, nav, fullBleed }: { screen: string; children?: ReactNode; footer?: ReactNode; nav?: ReactNode; fullBleed?: boolean }) {
-  const hasLang = useContext(LangSetContext) !== null;
+export function Shell({ screen, children, footer, nav, fullBleed, hideLang }: { screen: string; children?: ReactNode; footer?: ReactNode; nav?: ReactNode; fullBleed?: boolean; hideLang?: boolean }) {
+  const hasLang = !hideLang && useContext(LangSetContext) !== null;
   return (
     <div className={fullBleed ? 'gh-app gh-app--nav' : 'gh-app'} data-screen={screen}>
       <EmergencyBar />

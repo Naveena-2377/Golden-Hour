@@ -12,6 +12,7 @@ import { LangSetContext } from '../components/LangSelect';
 import { QuestionScreen } from '../screens/Question';
 import { track } from '../lib/track';
 import { HomeScreen } from '../screens/Home';
+import { HospitalsScreen } from '../screens/Hospitals';
 import { LangContext, initialLang, rememberLang, type Lang } from '../i18n';
 import { daysSince } from '../lib/time';
 import { useData, type Data } from '../store/useData';
@@ -54,6 +55,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const stateRef = useRef(state); stateRef.current = state;
   const gps = useRef<GpsHandle | null>(null);
   const chosenDir = useRef<'F' | 'R' | null>(null);
+  const [tab, setTab] = useState<'home' | 'map'>('home');
 
   const handleFix = useCallback((f: Fix) => {
     const cur = stateRef.current.loc;
@@ -108,7 +110,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
 
   let body;
   switch (state.screen) {
-    case 'HOME': body = <HomeScreen staleDays={staleDays} onStart={onStart} />; break;
+    case 'HOME': body = tab === 'map' ? <HospitalsScreen pack={pack} onBack={() => setTab('home')} /> : <HomeScreen staleDays={staleDays} onStart={onStart} onFindHospitals={() => setTab('map')} />; break;
     case 'ASKING': {
       const next = triage(state.answers).next ?? 'Q1';
       body = <QuestionScreen key={next} q={next} n={answered + 1} onAnswer={onAnswer}
