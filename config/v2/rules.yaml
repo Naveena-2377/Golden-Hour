@@ -1,0 +1,47 @@
+# Golden Hour 2.0 - rule and version metadata (prototype).
+#
+# NOT CLINICAL. These rules are MOCK placeholders for integration testing only.
+# They are not approved content and must not be used for any real patient decision.
+# Clinical thresholds are NOT defined in this build.
+
+version:
+  rules_version: "2.0-draft-001"      # must equal MOCK_RULES_VERSION in core_v2/mocks/services.py
+  dataset_version: "demo-001"         # MOCK_DATASET_VERSION in core_v2/mocks/services.py
+  status: demo_only
+  clinical_review: "not assigned for this build (project owner decision 2026-12-19)"
+  approval: "approved by lead engineer 2026-12-19 for prototype; no clinical approval"
+  statement: "NOT CLINICAL"
+  source_of_rule: "core_v2/mocks/services.py, class MockAssessmentService.evaluate"
+
+rules:
+  - rule_id: MOCK-R1
+    status: demo_only
+    label: "MOCK RULE, NOT CLINICAL: breathing difficulty decides urgency"
+    inputs:
+      - breathing_difficulty   # used only when status is reported or confirmed and value is not null
+    outcomes:
+      - when: "breathing_difficulty is true"
+        urgency: red
+        required_capabilities: [emergency_department, ct]
+        assessment_status: complete
+      - when: "breathing_difficulty is false"
+        urgency: yellow
+        required_capabilities: [emergency_department]
+        assessment_status: complete
+      - when: "breathing_difficulty is missing, unknown or not usable"
+        urgency: unknown
+        required_capabilities: []
+        assessment_status: insufficient_information
+        missing_observation_codes: [breathing_difficulty]
+        next_question_id: Q_BREATHING
+    plain_words: >
+      If the patient has breathing difficulty recorded (reported or confirmed as true), the
+      mock says red and needs an emergency department with CT. If it is recorded as false,
+      the mock says yellow and needs an emergency department. If the answer is missing or
+      unknown, the mock asks the breathing question again. Unknown is never treated as a
+      negative answer.
+    limits:
+      - "Mock only. No clinical evidence or review behind any threshold or mapping."
+      - "Uses one observation. Other observations in observations.yaml are not used by any rule."
+      - "Red and yellow requirements are placeholders for the integration path, not clinical criteria."
+    rule_status_in_profile: draft

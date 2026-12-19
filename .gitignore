@@ -4,9 +4,17 @@ dist/
 __pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
 data/out/golden.db
+data/voice_samples/
 data/raw/osm/
+data/osrm/
 *.pbf
 .DS_Store
 .pytest_cache/
 coverage/
+MY Execution Plan.md
+M2 Context Notes.md
+# demo-001 statewide release: SQLite file is ~99 MB (> 40 MB). Rebuild with scripts/v2/build_statewide_release.py
+data/statewide/releases/*/*.db

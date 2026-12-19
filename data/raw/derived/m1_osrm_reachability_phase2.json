@@ -1,0 +1,5248 @@
+{
+  "schema": "golden-hour-m1-osrm-reachability-phase2/1",
+  "generated_on": "2026-12-19",
+  "corridor_id": "corridor-x",
+  "geometry_file": "data/curated/corridor.geojson",
+  "geometry_sha256": "72a0b52de844ecb969a36a4d06eff37cf86c5d70088aa384d52dc1ce4e29bd3a",
+  "profile": "car (local OSRM v5.26.0 MLD (local OSRM), OSM Geofabrik Southern Zone snapshot 2026-12-16)",
+  "osrm_url": "http://127.0.0.1:5000",
+  "method": "For each hospital, the three straight-line nearest unique integer-km demand point positions (F/R share coordinates; F point id recorded) were routed by OSRM car from demand point to hospital with overview/steps disabled. Minimum OSRM duration is reported; 30-minute cut-off is an M1 analysis proxy, not an approved project rule.",
+  "thresholds": {
+    "analysis_proxy_min": 30.0,
+    "note": "Not clinical or project approval; OSRM modelled durations are not field travel times."
+  },
+  "summary": {
+    "hospitals": 120,
+    "routes_requested": 360,
+    "routes_succeeded": 360,
+    "route_failures": 0,
+    "hospitals_with_route": 120,
+    "within_30min_proxy": 83,
+    "min_minutes": 1.7,
+    "median_min_minutes": 20.8,
+    "max_minutes": 113.0
+  },
+  "failures": [],
+  "hospitals": [
+    {
+      "id": "H001",
+      "name_en": "Rajiv Gandhi Government General Hospital, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 1
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0806077,
+      "lon": 80.2773314,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 13.03,
+          "osrm_distance_m": 14294.6,
+          "osrm_duration_s": 834.8,
+          "osrm_min": 13.9
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.95,
+          "osrm_distance_m": 15870.4,
+          "osrm_duration_s": 906.3,
+          "osrm_min": 15.1
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 14.94,
+          "osrm_distance_m": 16316.1,
+          "osrm_duration_s": 926.3,
+          "osrm_min": 15.4
+        }
+      ],
+      "min_osrm_min": 13.9,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 14294.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H002",
+      "name_en": "Government Stanley Medical College Hospital, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 1
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.1064191,
+      "lon": 80.2838792,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 14.45,
+          "osrm_distance_m": 17511.7,
+          "osrm_duration_s": 987.9,
+          "osrm_min": 16.5
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 15.32,
+          "osrm_distance_m": 19087.4,
+          "osrm_duration_s": 1059.4,
+          "osrm_min": 17.7
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 16.29,
+          "osrm_distance_m": 19533.2,
+          "osrm_duration_s": 1079.4,
+          "osrm_min": 18.0
+        }
+      ],
+      "min_osrm_min": 16.5,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 17511.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H003",
+      "name_en": "Government Kilpauk Medical College Hospital, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 1
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0785984,
+      "lon": 80.2433369,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 9.37,
+          "osrm_distance_m": 10481.0,
+          "osrm_duration_s": 636.3,
+          "osrm_min": 10.6
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 10.28,
+          "osrm_distance_m": 12056.8,
+          "osrm_duration_s": 707.8,
+          "osrm_min": 11.8
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 11.27,
+          "osrm_distance_m": 12502.6,
+          "osrm_duration_s": 727.8,
+          "osrm_min": 12.1
+        }
+      ],
+      "min_osrm_min": 10.6,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 10481.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H004",
+      "name_en": "Government Omandurar Medical College Hospital, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 2
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0673306,
+      "lon": 80.2750872,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 12.63,
+          "osrm_distance_m": 14368.5,
+          "osrm_duration_s": 851.6,
+          "osrm_min": 14.2
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.56,
+          "osrm_distance_m": 15944.3,
+          "osrm_duration_s": 923.1,
+          "osrm_min": 15.4
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 14.56,
+          "osrm_distance_m": 16390.0,
+          "osrm_duration_s": 943.1,
+          "osrm_min": 15.7
+        }
+      ],
+      "min_osrm_min": 14.2,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 14368.5,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H005",
+      "name_en": "Government Royapettah Hospital, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 2
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0544912,
+      "lon": 80.2651496,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 11.56,
+          "osrm_distance_m": 15482.0,
+          "osrm_duration_s": 941.0,
+          "osrm_min": 15.7
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 12.5,
+          "osrm_distance_m": 17057.8,
+          "osrm_duration_s": 1012.5,
+          "osrm_min": 16.9
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 13.49,
+          "osrm_distance_m": 17503.5,
+          "osrm_duration_s": 1032.5,
+          "osrm_min": 17.2
+        }
+      ],
+      "min_osrm_min": 15.7,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 15482.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H006",
+      "name_en": "Institute of Child Health and Hospital for Children, Egmore, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 2
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0735496,
+      "lon": 80.257025,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 10.74,
+          "osrm_distance_m": 12492.2,
+          "osrm_duration_s": 735.9,
+          "osrm_min": 12.3
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 11.67,
+          "osrm_distance_m": 14068.0,
+          "osrm_duration_s": 807.4,
+          "osrm_min": 13.5
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 12.66,
+          "osrm_distance_m": 14513.7,
+          "osrm_duration_s": 827.4,
+          "osrm_min": 13.8
+        }
+      ],
+      "min_osrm_min": 12.3,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 12492.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H007",
+      "name_en": "Government Peripheral Hospital, Periyar Nagar, Chennai",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 3
+        },
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.1153048,
+      "lon": 80.2233851,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 9.21,
+          "osrm_distance_m": 14169.1,
+          "osrm_duration_s": 924.4,
+          "osrm_min": 15.4
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 9.92,
+          "osrm_distance_m": 15744.9,
+          "osrm_duration_s": 995.9,
+          "osrm_min": 16.6
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 10.77,
+          "osrm_distance_m": 16190.7,
+          "osrm_duration_s": 1015.9,
+          "osrm_min": 16.9
+        }
+      ],
+      "min_osrm_min": 15.4,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 14169.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H008",
+      "name_en": "Government Chengalpattu Medical College Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 1
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.6757833,
+      "lon": 79.9796443,
+      "routes": [
+        {
+          "point_id": "P0500F",
+          "km": 50.0,
+          "straight_km": 29.26,
+          "osrm_distance_m": 43119.9,
+          "osrm_duration_s": 2202.0,
+          "osrm_min": 36.7
+        },
+        {
+          "point_id": "P0490F",
+          "km": 49.0,
+          "straight_km": 29.53,
+          "osrm_distance_m": 37577.6,
+          "osrm_duration_s": 2121.6,
+          "osrm_min": 35.4
+        },
+        {
+          "point_id": "P0520F",
+          "km": 52.0,
+          "straight_km": 29.67,
+          "osrm_distance_m": 52670.2,
+          "osrm_duration_s": 2610.8,
+          "osrm_min": 43.5
+        }
+      ],
+      "min_osrm_min": 35.4,
+      "min_osrm_point_id": "P0490F",
+      "min_osrm_distance_m": 37577.6,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H009",
+      "name_en": "Government Sriperumbudur Taluk Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 3
+        },
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9567121,
+      "lon": 79.9449356,
+      "routes": [
+        {
+          "point_id": "P0420F",
+          "km": 42.0,
+          "straight_km": 0.18,
+          "osrm_distance_m": 1013.3,
+          "osrm_duration_s": 116.1,
+          "osrm_min": 1.9
+        },
+        {
+          "point_id": "P0410F",
+          "km": 41.0,
+          "straight_km": 0.83,
+          "osrm_distance_m": 2015.5,
+          "osrm_duration_s": 158.4,
+          "osrm_min": 2.6
+        },
+        {
+          "point_id": "P0430F",
+          "km": 43.0,
+          "straight_km": 1.16,
+          "osrm_distance_m": 2131.9,
+          "osrm_duration_s": 168.8,
+          "osrm_min": 2.8
+        }
+      ],
+      "min_osrm_min": 1.9,
+      "min_osrm_point_id": "P0420F",
+      "min_osrm_distance_m": 1013.3,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H010",
+      "name_en": "Government Kancheepuram District Headquarters Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 2
+        },
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.83311,
+      "lon": 79.710257,
+      "routes": [
+        {
+          "point_id": "P0700F",
+          "km": 70.0,
+          "straight_km": 4.22,
+          "osrm_distance_m": 8171.2,
+          "osrm_duration_s": 424.6,
+          "osrm_min": 7.1
+        },
+        {
+          "point_id": "P0690F",
+          "km": 69.0,
+          "straight_km": 4.31,
+          "osrm_distance_m": 9169.4,
+          "osrm_duration_s": 466.7,
+          "osrm_min": 7.8
+        },
+        {
+          "point_id": "P0710F",
+          "km": 71.0,
+          "straight_km": 4.55,
+          "osrm_distance_m": 7172.7,
+          "osrm_duration_s": 382.4,
+          "osrm_min": 6.4
+        }
+      ],
+      "min_osrm_min": 6.4,
+      "min_osrm_point_id": "P0710F",
+      "min_osrm_distance_m": 7172.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H011",
+      "name_en": "Government Wallajabad Taluk Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 3
+        },
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.7939715,
+      "lon": 79.8175725,
+      "routes": [
+        {
+          "point_id": "P0630F",
+          "km": 63.0,
+          "straight_km": 10.38,
+          "osrm_distance_m": 14867.9,
+          "osrm_duration_s": 1304.7,
+          "osrm_min": 21.7
+        },
+        {
+          "point_id": "P0620F",
+          "km": 62.0,
+          "straight_km": 10.43,
+          "osrm_distance_m": 15867.3,
+          "osrm_duration_s": 1347.1,
+          "osrm_min": 22.5
+        },
+        {
+          "point_id": "P0640F",
+          "km": 64.0,
+          "straight_km": 10.66,
+          "osrm_distance_m": 28004.2,
+          "osrm_duration_s": 1272.2,
+          "osrm_min": 21.2
+        }
+      ],
+      "min_osrm_min": 21.2,
+      "min_osrm_point_id": "P0640F",
+      "min_osrm_distance_m": 28004.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H012",
+      "name_en": "Government Walajapet District Headquarters Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 3
+        },
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.924747,
+      "lon": 79.3576004,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 3.03,
+          "osrm_distance_m": 7092.6,
+          "osrm_duration_s": 388.5,
+          "osrm_min": 6.5
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 3.93,
+          "osrm_distance_m": 4101.7,
+          "osrm_duration_s": 205.0,
+          "osrm_min": 3.4
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 4.91,
+          "osrm_distance_m": 5101.2,
+          "osrm_duration_s": 247.3,
+          "osrm_min": 4.1
+        }
+      ],
+      "min_osrm_min": 3.4,
+      "min_osrm_point_id": "P1060F",
+      "min_osrm_distance_m": 4101.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H013",
+      "name_en": "Government Vellore Medical College Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 1
+        },
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.8441327,
+      "lon": 79.1366903,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 27.96,
+          "osrm_distance_m": 39633.6,
+          "osrm_duration_s": 2113.6,
+          "osrm_min": 35.2
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 28.85,
+          "osrm_distance_m": 40640.3,
+          "osrm_duration_s": 2151.9,
+          "osrm_min": 35.9
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 29.56,
+          "osrm_distance_m": 41639.7,
+          "osrm_duration_s": 2194.2,
+          "osrm_min": 36.6
+        }
+      ],
+      "min_osrm_min": 35.2,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 39633.6,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H014",
+      "name_en": "Government Ambur Taluk Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 3
+        },
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.78666,
+      "lon": 78.716907,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 73.72,
+          "osrm_distance_m": 80749.1,
+          "osrm_duration_s": 4535.1,
+          "osrm_min": 75.6
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 74.64,
+          "osrm_distance_m": 81755.8,
+          "osrm_duration_s": 4573.4,
+          "osrm_min": 76.2
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 75.4,
+          "osrm_distance_m": 82755.3,
+          "osrm_duration_s": 4615.7,
+          "osrm_min": 76.9
+        }
+      ],
+      "min_osrm_min": 75.6,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 80749.1,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H015",
+      "name_en": "Government Gudiyatham Taluk Hospital",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "TAEI",
+          "level": 3
+        },
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9451141,
+      "lon": 78.8703659,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 55.76,
+          "osrm_distance_m": 65312.1,
+          "osrm_duration_s": 3258.1,
+          "osrm_min": 54.3
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 56.69,
+          "osrm_distance_m": 64426.5,
+          "osrm_duration_s": 3162.6,
+          "osrm_min": 52.7
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 57.59,
+          "osrm_distance_m": 65426.0,
+          "osrm_duration_s": 3204.9,
+          "osrm_min": 53.4
+        }
+      ],
+      "min_osrm_min": 52.7,
+      "min_osrm_point_id": "P1060F",
+      "min_osrm_distance_m": 64426.5,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H016",
+      "name_en": "Govt. Hospital, Natrampalli, Vellore TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.5878899,
+      "lon": 78.4683915,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 105.77,
+          "osrm_distance_m": 119160.6,
+          "osrm_duration_s": 6409.9,
+          "osrm_min": 106.8
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 106.64,
+          "osrm_distance_m": 120167.3,
+          "osrm_duration_s": 6448.2,
+          "osrm_min": 107.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 107.3,
+          "osrm_distance_m": 121166.7,
+          "osrm_duration_s": 6490.5,
+          "osrm_min": 108.2
+        }
+      ],
+      "min_osrm_min": 106.8,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 119160.6,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H017",
+      "name_en": "Govt. Thirupathur Hospital, Vellore TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.49765,
+      "lon": 78.56592,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 100.17,
+          "osrm_distance_m": 118504.7,
+          "osrm_duration_s": 6343.1,
+          "osrm_min": 105.7
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 100.99,
+          "osrm_distance_m": 119511.4,
+          "osrm_duration_s": 6381.4,
+          "osrm_min": 106.4
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 101.55,
+          "osrm_distance_m": 120510.9,
+          "osrm_duration_s": 6423.7,
+          "osrm_min": 107.1
+        }
+      ],
+      "min_osrm_min": 105.7,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 118504.7,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H018",
+      "name_en": "Govt. Vaniyambadi Hospital, Vellore TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.677641,
+      "lon": 78.613847,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 87.6,
+          "osrm_distance_m": 97355.0,
+          "osrm_duration_s": 5510.3,
+          "osrm_min": 91.8
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 88.48,
+          "osrm_distance_m": 98361.7,
+          "osrm_duration_s": 5548.6,
+          "osrm_min": 92.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 89.18,
+          "osrm_distance_m": 99361.2,
+          "osrm_duration_s": 5590.9,
+          "osrm_min": 93.2
+        }
+      ],
+      "min_osrm_min": 91.8,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 97355.0,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H019",
+      "name_en": "DrThangammal Nurs and ParaMed Col Hos, Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.4789818,
+      "lon": 78.5129116,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 106.23,
+          "osrm_distance_m": 125445.1,
+          "osrm_duration_s": 6780.1,
+          "osrm_min": 113.0
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 107.06,
+          "osrm_distance_m": 126451.8,
+          "osrm_duration_s": 6818.4,
+          "osrm_min": 113.6
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 107.62,
+          "osrm_distance_m": 127451.3,
+          "osrm_duration_s": 6860.7,
+          "osrm_min": 114.3
+        }
+      ],
+      "min_osrm_min": 113.0,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 125445.1,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H020",
+      "name_en": "Kafeel Emergency Care, Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.681384,
+      "lon": 78.615955,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 87.25,
+          "osrm_distance_m": 96703.7,
+          "osrm_duration_s": 5482.7,
+          "osrm_min": 91.4
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 88.14,
+          "osrm_distance_m": 97710.4,
+          "osrm_duration_s": 5521.0,
+          "osrm_min": 92.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 88.84,
+          "osrm_distance_m": 98709.8,
+          "osrm_duration_s": 5563.3,
+          "osrm_min": 92.7
+        }
+      ],
+      "min_osrm_min": 91.4,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 96703.7,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H021",
+      "name_en": "Sri Narayani Hospital and Res Ctr,Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.8706261,
+      "lon": 79.0888619,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 32.37,
+          "osrm_distance_m": 38995.8,
+          "osrm_duration_s": 2181.0,
+          "osrm_min": 36.4
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 33.3,
+          "osrm_distance_m": 40002.5,
+          "osrm_duration_s": 2219.3,
+          "osrm_min": 37.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 34.09,
+          "osrm_distance_m": 41001.9,
+          "osrm_duration_s": 2261.6,
+          "osrm_min": 37.7
+        }
+      ],
+      "min_osrm_min": 36.4,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 38995.8,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H022",
+      "name_en": "KM NU Hospital, Thirupattur, TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.7603438,
+      "lon": 78.7013933,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 75.99,
+          "osrm_distance_m": 83194.2,
+          "osrm_duration_s": 4702.4,
+          "osrm_min": 78.4
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 76.9,
+          "osrm_distance_m": 84201.0,
+          "osrm_duration_s": 4740.7,
+          "osrm_min": 79.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 77.64,
+          "osrm_distance_m": 85200.4,
+          "osrm_duration_s": 4783.0,
+          "osrm_min": 79.7
+        }
+      ],
+      "min_osrm_min": 78.4,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 83194.2,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H023",
+      "name_en": "David Multispeciality Hospital, Thirupathur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.6775908,
+      "lon": 78.6158046,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 87.4,
+          "osrm_distance_m": 97128.0,
+          "osrm_duration_s": 5485.5,
+          "osrm_min": 91.4
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 88.28,
+          "osrm_distance_m": 98134.7,
+          "osrm_duration_s": 5523.8,
+          "osrm_min": 92.1
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 88.97,
+          "osrm_distance_m": 99134.2,
+          "osrm_duration_s": 5566.1,
+          "osrm_min": 92.8
+        }
+      ],
+      "min_osrm_min": 91.4,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 97128.0,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H024",
+      "name_en": "Govt Hospital,Mahabalipuram, Chengalpet TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.6177,
+      "lon": 80.181,
+      "routes": [
+        {
+          "point_id": "P0420F",
+          "km": 42.0,
+          "straight_km": 45.66,
+          "osrm_distance_m": 61917.9,
+          "osrm_duration_s": 3418.6,
+          "osrm_min": 57.0
+        },
+        {
+          "point_id": "P0460F",
+          "km": 46.0,
+          "straight_km": 45.93,
+          "osrm_distance_m": 67968.8,
+          "osrm_duration_s": 3676.5,
+          "osrm_min": 61.3
+        },
+        {
+          "point_id": "P0450F",
+          "km": 45.0,
+          "straight_km": 45.94,
+          "osrm_distance_m": 66347.1,
+          "osrm_duration_s": 3608.9,
+          "osrm_min": 60.1
+        }
+      ],
+      "min_osrm_min": 57.0,
+      "min_osrm_point_id": "P0420F",
+      "min_osrm_distance_m": 61917.9,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H025",
+      "name_en": "Govt Hospital,Thirukalukundram,Chengalpet TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.6779,
+      "lon": 79.9799,
+      "routes": [
+        {
+          "point_id": "P0500F",
+          "km": 50.0,
+          "straight_km": 29.05,
+          "osrm_distance_m": 42829.7,
+          "osrm_duration_s": 2152.5,
+          "osrm_min": 35.9
+        },
+        {
+          "point_id": "P0490F",
+          "km": 49.0,
+          "straight_km": 29.32,
+          "osrm_distance_m": 37287.3,
+          "osrm_duration_s": 2072.1,
+          "osrm_min": 34.5
+        },
+        {
+          "point_id": "P0520F",
+          "km": 52.0,
+          "straight_km": 29.47,
+          "osrm_distance_m": 52380.0,
+          "osrm_duration_s": 2561.3,
+          "osrm_min": 42.7
+        }
+      ],
+      "min_osrm_min": 34.5,
+      "min_osrm_point_id": "P0490F",
+      "min_osrm_distance_m": 37287.3,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H026",
+      "name_en": "Govt Sanatorium, Chengalpet TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.945,
+      "lon": 80.13,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 12.22,
+          "osrm_distance_m": 18291.2,
+          "osrm_duration_s": 1328.6,
+          "osrm_min": 22.1
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 12.52,
+          "osrm_distance_m": 20055.0,
+          "osrm_duration_s": 1301.1,
+          "osrm_min": 21.7
+        },
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 12.54,
+          "osrm_distance_m": 16882.9,
+          "osrm_duration_s": 1180.9,
+          "osrm_min": 19.7
+        }
+      ],
+      "min_osrm_min": 19.7,
+      "min_osrm_point_id": "P0230F",
+      "min_osrm_distance_m": 16882.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H027",
+      "name_en": "Chettinad Super Speciality Hosp, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.7958,
+      "lon": 80.2156,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 30.18,
+          "osrm_distance_m": 42067.4,
+          "osrm_duration_s": 2371.7,
+          "osrm_min": 39.5
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 30.44,
+          "osrm_distance_m": 43643.2,
+          "osrm_duration_s": 2443.2,
+          "osrm_min": 40.7
+        },
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 30.45,
+          "osrm_distance_m": 43064.1,
+          "osrm_duration_s": 2509.9,
+          "osrm_min": 41.8
+        }
+      ],
+      "min_osrm_min": 39.5,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 42067.4,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H028",
+      "name_en": "Dr Kamakshi Memorial Hospital, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.9492371,
+      "lon": 80.2091585,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 13.63,
+          "osrm_distance_m": 21769.0,
+          "osrm_duration_s": 1726.0,
+          "osrm_min": 28.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 14.08,
+          "osrm_distance_m": 20977.7,
+          "osrm_duration_s": 1769.5,
+          "osrm_min": 29.5
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 14.5,
+          "osrm_distance_m": 24580.3,
+          "osrm_duration_s": 1726.5,
+          "osrm_min": 28.8
+        }
+      ],
+      "min_osrm_min": 28.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 21769.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H029",
+      "name_en": "Dr. Rela Inst. and Medical Centre, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.953614,
+      "lon": 80.1385857,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 11.35,
+          "osrm_distance_m": 17586.1,
+          "osrm_duration_s": 1200.0,
+          "osrm_min": 20.0
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 11.74,
+          "osrm_distance_m": 19709.1,
+          "osrm_duration_s": 1210.3,
+          "osrm_min": 20.2
+        },
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 11.77,
+          "osrm_distance_m": 17274.9,
+          "osrm_duration_s": 1178.1,
+          "osrm_min": 19.6
+        }
+      ],
+      "min_osrm_min": 19.6,
+      "min_osrm_point_id": "P0170F",
+      "min_osrm_distance_m": 17274.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H030",
+      "name_en": "Hindu Mission Hospital, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.92389,
+      "lon": 80.11389,
+      "routes": [
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 14.19,
+          "osrm_distance_m": 18899.0,
+          "osrm_duration_s": 1252.3,
+          "osrm_min": 20.9
+        },
+        {
+          "point_id": "P0240F",
+          "km": 24.0,
+          "straight_km": 14.29,
+          "osrm_distance_m": 20975.4,
+          "osrm_duration_s": 1298.0,
+          "osrm_min": 21.6
+        },
+        {
+          "point_id": "P0260F",
+          "km": 26.0,
+          "straight_km": 14.36,
+          "osrm_distance_m": 25064.3,
+          "osrm_duration_s": 1470.9,
+          "osrm_min": 24.5
+        }
+      ],
+      "min_osrm_min": 20.9,
+      "min_osrm_point_id": "P0230F",
+      "min_osrm_distance_m": 18899.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H031",
+      "name_en": "Karpaga Vinyaga Institute, Chengalpet,TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.59215,
+      "lon": 79.918908,
+      "routes": [
+        {
+          "point_id": "P0630F",
+          "km": 63.0,
+          "straight_km": 35.37,
+          "osrm_distance_m": 71558.5,
+          "osrm_duration_s": 3395.6,
+          "osrm_min": 56.6
+        },
+        {
+          "point_id": "P0620F",
+          "km": 62.0,
+          "straight_km": 35.4,
+          "osrm_distance_m": 72557.9,
+          "osrm_duration_s": 3438.0,
+          "osrm_min": 57.3
+        },
+        {
+          "point_id": "P0610F",
+          "km": 61.0,
+          "straight_km": 35.58,
+          "osrm_distance_m": 73557.9,
+          "osrm_duration_s": 3480.4,
+          "osrm_min": 58.0
+        }
+      ],
+      "min_osrm_min": 56.6,
+      "min_osrm_point_id": "P0630F",
+      "min_osrm_distance_m": 71558.5,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H032",
+      "name_en": "Parvathy Ortho Hospital, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.946075,
+      "lon": 80.1367453,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 12.16,
+          "osrm_distance_m": 18782.5,
+          "osrm_duration_s": 1198.1,
+          "osrm_min": 20.0
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 12.52,
+          "osrm_distance_m": 20367.2,
+          "osrm_duration_s": 1240.6,
+          "osrm_min": 20.7
+        },
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 12.59,
+          "osrm_distance_m": 18471.3,
+          "osrm_duration_s": 1176.2,
+          "osrm_min": 19.6
+        }
+      ],
+      "min_osrm_min": 19.6,
+      "min_osrm_point_id": "P0170F",
+      "min_osrm_distance_m": 18471.3,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H033",
+      "name_en": "Dr Kumars Health Care Pvt Ltd, Chengalpet, TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.9713,
+      "lon": 80.1428,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 9.5,
+          "osrm_distance_m": 15082.6,
+          "osrm_duration_s": 884.0,
+          "osrm_min": 14.7
+        },
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 9.85,
+          "osrm_distance_m": 14771.4,
+          "osrm_duration_s": 862.1,
+          "osrm_min": 14.4
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 9.95,
+          "osrm_distance_m": 16667.3,
+          "osrm_duration_s": 926.5,
+          "osrm_min": 15.4
+        }
+      ],
+      "min_osrm_min": 14.4,
+      "min_osrm_point_id": "P0170F",
+      "min_osrm_distance_m": 14771.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H034",
+      "name_en": "Sri Balaji Medical Coll and Hosp, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.9549137,
+      "lon": 80.1381689,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 11.2,
+          "osrm_distance_m": 16593.5,
+          "osrm_duration_s": 1125.2,
+          "osrm_min": 18.8
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 11.58,
+          "osrm_distance_m": 18178.1,
+          "osrm_duration_s": 1167.7,
+          "osrm_min": 19.5
+        },
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 11.62,
+          "osrm_distance_m": 16282.3,
+          "osrm_duration_s": 1103.3,
+          "osrm_min": 18.4
+        }
+      ],
+      "min_osrm_min": 18.4,
+      "min_osrm_point_id": "P0170F",
+      "min_osrm_distance_m": 16282.3,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H035",
+      "name_en": "SRM Medical College Hospital, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.823136,
+      "lon": 80.049244,
+      "routes": [
+        {
+          "point_id": "P0420F",
+          "km": 42.0,
+          "straight_km": 18.77,
+          "osrm_distance_m": 29220.1,
+          "osrm_duration_s": 2067.4,
+          "osrm_min": 34.5
+        },
+        {
+          "point_id": "P0410F",
+          "km": 41.0,
+          "straight_km": 19.08,
+          "osrm_distance_m": 30222.4,
+          "osrm_duration_s": 2109.7,
+          "osrm_min": 35.2
+        },
+        {
+          "point_id": "P0430F",
+          "km": 43.0,
+          "straight_km": 19.2,
+          "osrm_distance_m": 30338.8,
+          "osrm_duration_s": 2120.1,
+          "osrm_min": 35.3
+        }
+      ],
+      "min_osrm_min": 34.5,
+      "min_osrm_point_id": "P0420F",
+      "min_osrm_distance_m": 29220.1,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H036",
+      "name_en": "St. Thomas Hospital, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0121,
+      "lon": 80.1964,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 6.85,
+          "osrm_distance_m": 10602.2,
+          "osrm_duration_s": 667.6,
+          "osrm_min": 11.1
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 7.49,
+          "osrm_distance_m": 9810.9,
+          "osrm_duration_s": 711.1,
+          "osrm_min": 11.9
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 8.14,
+          "osrm_distance_m": 12623.7,
+          "osrm_duration_s": 759.1,
+          "osrm_min": 12.7
+        }
+      ],
+      "min_osrm_min": 11.1,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 10602.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H037",
+      "name_en": "Tagore Medical Coll And Hosp, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.8601332,
+      "lon": 80.1358744,
+      "routes": [
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 21.65,
+          "osrm_distance_m": 27449.6,
+          "osrm_duration_s": 1608.7,
+          "osrm_min": 26.8
+        },
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 21.68,
+          "osrm_distance_m": 31620.4,
+          "osrm_duration_s": 1771.2,
+          "osrm_min": 29.5
+        },
+        {
+          "point_id": "P0240F",
+          "km": 24.0,
+          "straight_km": 21.77,
+          "osrm_distance_m": 29526.0,
+          "osrm_duration_s": 1654.4,
+          "osrm_min": 27.6
+        }
+      ],
+      "min_osrm_min": 26.8,
+      "min_osrm_point_id": "P0230F",
+      "min_osrm_distance_m": 27449.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H038",
+      "name_en": "Unittas Multi Speciality Hospital,chenglapattu TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.922915,
+      "lon": 80.127457,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 14.66,
+          "osrm_distance_m": 22898.4,
+          "osrm_duration_s": 1244.4,
+          "osrm_min": 20.7
+        },
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 14.72,
+          "osrm_distance_m": 18727.6,
+          "osrm_duration_s": 1081.9,
+          "osrm_min": 18.0
+        },
+        {
+          "point_id": "P0240F",
+          "km": 24.0,
+          "straight_km": 14.91,
+          "osrm_distance_m": 20804.0,
+          "osrm_duration_s": 1127.6,
+          "osrm_min": 18.8
+        }
+      ],
+      "min_osrm_min": 18.0,
+      "min_osrm_point_id": "P0230F",
+      "min_osrm_distance_m": 18727.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H039",
+      "name_en": "Government Peripheral Hosp,Tondiarpet,Chennai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.1260276,
+      "lon": 80.2866925,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 15.61,
+          "osrm_distance_m": 20698.4,
+          "osrm_duration_s": 1239.0,
+          "osrm_min": 20.6
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 16.43,
+          "osrm_distance_m": 22274.2,
+          "osrm_duration_s": 1310.5,
+          "osrm_min": 21.8
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 17.36,
+          "osrm_distance_m": 22719.9,
+          "osrm_duration_s": 1330.5,
+          "osrm_min": 22.2
+        }
+      ],
+      "min_osrm_min": 20.6,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 20698.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H040",
+      "name_en": "Govt.Super Speciality Hospital,Omandur Chennai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.070748,
+      "lon": 80.274701,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 12.61,
+          "osrm_distance_m": 14660.7,
+          "osrm_duration_s": 901.2,
+          "osrm_min": 15.0
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.54,
+          "osrm_distance_m": 16236.4,
+          "osrm_duration_s": 972.7,
+          "osrm_min": 16.2
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 14.54,
+          "osrm_distance_m": 16682.2,
+          "osrm_duration_s": 992.7,
+          "osrm_min": 16.5
+        }
+      ],
+      "min_osrm_min": 15.0,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 14660.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H041",
+      "name_en": "IOG,Egmore,Chennai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.073364,
+      "lon": 80.258482,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 10.89,
+          "osrm_distance_m": 12528.6,
+          "osrm_duration_s": 747.0,
+          "osrm_min": 12.4
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 11.82,
+          "osrm_distance_m": 14104.4,
+          "osrm_duration_s": 818.5,
+          "osrm_min": 13.6
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 12.82,
+          "osrm_distance_m": 14550.2,
+          "osrm_duration_s": 838.5,
+          "osrm_min": 14.0
+        }
+      ],
+      "min_osrm_min": 12.4,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 12528.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H042",
+      "name_en": "Apollo Greams,Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.063112,
+      "lon": 80.251827,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 10.09,
+          "osrm_distance_m": 12619.9,
+          "osrm_duration_s": 822.1,
+          "osrm_min": 13.7
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 11.03,
+          "osrm_distance_m": 14195.7,
+          "osrm_duration_s": 893.6,
+          "osrm_min": 14.9
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 12.03,
+          "osrm_distance_m": 14641.4,
+          "osrm_duration_s": 913.6,
+          "osrm_min": 15.2
+        }
+      ],
+      "min_osrm_min": 13.7,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 12619.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H043",
+      "name_en": "Apollo Hospitals, Tondiarpet, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.1289367,
+      "lon": 80.2905623,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 16.13,
+          "osrm_distance_m": 20798.7,
+          "osrm_duration_s": 1204.6,
+          "osrm_min": 20.1
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 16.95,
+          "osrm_distance_m": 22374.5,
+          "osrm_duration_s": 1276.1,
+          "osrm_min": 21.3
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 17.88,
+          "osrm_distance_m": 22820.2,
+          "osrm_duration_s": 1296.1,
+          "osrm_min": 21.6
+        }
+      ],
+      "min_osrm_min": 20.1,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 20798.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H044",
+      "name_en": "Bharathirajaa Speciality Hospital, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.048163,
+      "lon": 80.245057,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 9.47,
+          "osrm_distance_m": 13183.3,
+          "osrm_duration_s": 856.3,
+          "osrm_min": 14.3
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 10.41,
+          "osrm_distance_m": 14759.1,
+          "osrm_duration_s": 927.8,
+          "osrm_min": 15.5
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 11.39,
+          "osrm_distance_m": 15204.8,
+          "osrm_duration_s": 947.8,
+          "osrm_min": 15.8
+        }
+      ],
+      "min_osrm_min": 14.3,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 13183.3,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H045",
+      "name_en": "Chennai National Hospital, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.09646,
+      "lon": 80.291664,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 14.92,
+          "osrm_distance_m": 16820.2,
+          "osrm_duration_s": 1004.3,
+          "osrm_min": 16.7
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 15.82,
+          "osrm_distance_m": 18396.0,
+          "osrm_duration_s": 1075.8,
+          "osrm_min": 17.9
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 16.8,
+          "osrm_distance_m": 18841.7,
+          "osrm_duration_s": 1095.8,
+          "osrm_min": 18.3
+        }
+      ],
+      "min_osrm_min": 16.7,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 16820.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H046",
+      "name_en": "Dr Mehtas Hospitals Chetpet,Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.07154,
+      "lon": 80.240517,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 8.93,
+          "osrm_distance_m": 10737.5,
+          "osrm_duration_s": 693.4,
+          "osrm_min": 11.6
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 9.86,
+          "osrm_distance_m": 12313.3,
+          "osrm_duration_s": 764.9,
+          "osrm_min": 12.7
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 10.86,
+          "osrm_distance_m": 12759.1,
+          "osrm_duration_s": 784.9,
+          "osrm_min": 13.1
+        }
+      ],
+      "min_osrm_min": 11.6,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 10737.5,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H047",
+      "name_en": "Fortis Malar Hospital,Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.010154,
+      "lon": 80.258632,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 12.24,
+          "osrm_distance_m": 19947.0,
+          "osrm_duration_s": 1277.5,
+          "osrm_min": 21.3
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.11,
+          "osrm_distance_m": 21522.7,
+          "osrm_duration_s": 1349.0,
+          "osrm_min": 22.5
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 13.97,
+          "osrm_distance_m": 21968.5,
+          "osrm_duration_s": 1369.0,
+          "osrm_min": 22.8
+        }
+      ],
+      "min_osrm_min": 21.3,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 19947.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H048",
+      "name_en": "Frontier Life Line Pvt. Ltd, Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0875243,
+      "lon": 80.1857322,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 4.12,
+          "osrm_distance_m": 7052.7,
+          "osrm_duration_s": 419.0,
+          "osrm_min": 7.0
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 4.8,
+          "osrm_distance_m": 8628.5,
+          "osrm_duration_s": 490.5,
+          "osrm_min": 8.2
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 5.67,
+          "osrm_distance_m": 9074.2,
+          "osrm_duration_s": 510.5,
+          "osrm_min": 8.5
+        }
+      ],
+      "min_osrm_min": 7.0,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 7052.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H049",
+      "name_en": "K.M Multi speciality Hospital, Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.1451896,
+      "lon": 80.2370834,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 12.6,
+          "osrm_distance_m": 18621.4,
+          "osrm_duration_s": 984.6,
+          "osrm_min": 16.4
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.21,
+          "osrm_distance_m": 20197.2,
+          "osrm_duration_s": 1056.1,
+          "osrm_min": 17.6
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 13.99,
+          "osrm_distance_m": 20642.9,
+          "osrm_duration_s": 1076.1,
+          "osrm_min": 17.9
+        }
+      ],
+      "min_osrm_min": 16.4,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 18621.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H050",
+      "name_en": "Kauvery Hospital Chennai,TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0390564,
+      "lon": 80.2568208,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 10.92,
+          "osrm_distance_m": 15859.9,
+          "osrm_duration_s": 982.3,
+          "osrm_min": 16.4
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 11.85,
+          "osrm_distance_m": 17435.7,
+          "osrm_duration_s": 1053.8,
+          "osrm_min": 17.6
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 12.81,
+          "osrm_distance_m": 17881.4,
+          "osrm_duration_s": 1073.8,
+          "osrm_min": 17.9
+        }
+      ],
+      "min_osrm_min": 16.4,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 15859.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H051",
+      "name_en": "MGM HOSPITAL, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.070984,
+      "lon": 80.221914,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 6.93,
+          "osrm_distance_m": 8419.7,
+          "osrm_duration_s": 502.1,
+          "osrm_min": 8.4
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 7.86,
+          "osrm_distance_m": 9995.4,
+          "osrm_duration_s": 573.6,
+          "osrm_min": 9.6
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 8.85,
+          "osrm_distance_m": 10441.2,
+          "osrm_duration_s": 593.6,
+          "osrm_min": 9.9
+        }
+      ],
+      "min_osrm_min": 8.4,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 8419.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H052",
+      "name_en": "Prashanth Hospital Velachery Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.978335,
+      "lon": 80.221267,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 11.47,
+          "osrm_distance_m": 18538.9,
+          "osrm_duration_s": 1289.8,
+          "osrm_min": 21.5
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 12.09,
+          "osrm_distance_m": 17747.7,
+          "osrm_duration_s": 1333.3,
+          "osrm_min": 22.2
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 12.69,
+          "osrm_distance_m": 20560.5,
+          "osrm_duration_s": 1381.3,
+          "osrm_min": 23.0
+        }
+      ],
+      "min_osrm_min": 21.5,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 18538.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H053",
+      "name_en": "Promed Hospital, Kottivakkam, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.969227,
+      "lon": 80.258616,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 14.92,
+          "osrm_distance_m": 22036.6,
+          "osrm_duration_s": 1534.9,
+          "osrm_min": 25.6
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 15.65,
+          "osrm_distance_m": 21245.3,
+          "osrm_duration_s": 1578.4,
+          "osrm_min": 26.3
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 16.36,
+          "osrm_distance_m": 24058.1,
+          "osrm_duration_s": 1626.4,
+          "osrm_min": 27.1
+        }
+      ],
+      "min_osrm_min": 25.6,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 22036.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H054",
+      "name_en": "SIMS, Vadapalani, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.052192,
+      "lon": 80.212051,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 5.87,
+          "osrm_distance_m": 10949.6,
+          "osrm_duration_s": 629.7,
+          "osrm_min": 10.5
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 6.81,
+          "osrm_distance_m": 12525.4,
+          "osrm_duration_s": 701.2,
+          "osrm_min": 11.7
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 7.78,
+          "osrm_distance_m": 12971.2,
+          "osrm_duration_s": 721.2,
+          "osrm_min": 12.0
+        }
+      ],
+      "min_osrm_min": 10.5,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 10949.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H055",
+      "name_en": "Venkataeswara Hospital, Nandhanam, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.030105,
+      "lon": 80.241425,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 9.62,
+          "osrm_distance_m": 15941.7,
+          "osrm_duration_s": 1114.6,
+          "osrm_min": 18.6
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 10.52,
+          "osrm_distance_m": 17517.5,
+          "osrm_duration_s": 1186.1,
+          "osrm_min": 19.8
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 11.44,
+          "osrm_distance_m": 17963.3,
+          "osrm_duration_s": 1206.1,
+          "osrm_min": 20.1
+        }
+      ],
+      "min_osrm_min": 18.6,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 15941.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H056",
+      "name_en": "VOLUNTARY HEALTH SERVICES THARAMANI CHENNAI TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.004274,
+      "lon": 80.247284,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 11.52,
+          "osrm_distance_m": 19605.5,
+          "osrm_duration_s": 1404.9,
+          "osrm_min": 23.4
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 12.34,
+          "osrm_distance_m": 18814.2,
+          "osrm_duration_s": 1448.4,
+          "osrm_min": 24.1
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 13.16,
+          "osrm_distance_m": 21627.0,
+          "osrm_duration_s": 1496.4,
+          "osrm_min": 24.9
+        }
+      ],
+      "min_osrm_min": 23.4,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 19605.5,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H057",
+      "name_en": "Madha Medical College, Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0111013,
+      "lon": 80.1142265,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 4.97,
+          "osrm_distance_m": 8397.9,
+          "osrm_duration_s": 583.1,
+          "osrm_min": 9.7
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 5.07,
+          "osrm_distance_m": 11614.1,
+          "osrm_duration_s": 643.0,
+          "osrm_min": 10.7
+        },
+        {
+          "point_id": "P0200F",
+          "km": 20.0,
+          "straight_km": 5.19,
+          "osrm_distance_m": 10615.9,
+          "osrm_duration_s": 600.9,
+          "osrm_min": 10.0
+        }
+      ],
+      "min_osrm_min": 9.7,
+      "min_osrm_point_id": "P0180F",
+      "min_osrm_distance_m": 8397.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H058",
+      "name_en": "Mahalakshmi Multi Spec Hospital, Kanchipuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.028814,
+      "lon": 80.0044607,
+      "routes": [
+        {
+          "point_id": "P0320F",
+          "km": 32.0,
+          "straight_km": 1.4,
+          "osrm_distance_m": 2846.7,
+          "osrm_duration_s": 225.2,
+          "osrm_min": 3.8
+        },
+        {
+          "point_id": "P0310F",
+          "km": 31.0,
+          "straight_km": 1.42,
+          "osrm_distance_m": 2380.1,
+          "osrm_duration_s": 193.1,
+          "osrm_min": 3.2
+        },
+        {
+          "point_id": "P0330F",
+          "km": 33.0,
+          "straight_km": 2.0,
+          "osrm_distance_m": 5310.8,
+          "osrm_duration_s": 332.7,
+          "osrm_min": 5.5
+        }
+      ],
+      "min_osrm_min": 3.2,
+      "min_osrm_point_id": "P0310F",
+      "min_osrm_distance_m": 2380.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H059",
+      "name_en": "Meenakshi Medical College, Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.8725096,
+      "lon": 79.7230338,
+      "routes": [
+        {
+          "point_id": "P0690F",
+          "km": 69.0,
+          "straight_km": 0.43,
+          "osrm_distance_m": 1333.2,
+          "osrm_duration_s": 154.3,
+          "osrm_min": 2.6
+        },
+        {
+          "point_id": "P0680F",
+          "km": 68.0,
+          "straight_km": 0.6,
+          "osrm_distance_m": 2331.5,
+          "osrm_duration_s": 196.6,
+          "osrm_min": 3.3
+        },
+        {
+          "point_id": "P0700F",
+          "km": 70.0,
+          "straight_km": 1.39,
+          "osrm_distance_m": 3302.1,
+          "osrm_duration_s": 180.9,
+          "osrm_min": 3.0
+        }
+      ],
+      "min_osrm_min": 2.6,
+      "min_osrm_point_id": "P0690F",
+      "min_osrm_distance_m": 1333.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H060",
+      "name_en": "Sankara Multispecialty Hospital,Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.8552813,
+      "lon": 79.7265672,
+      "routes": [
+        {
+          "point_id": "P0690F",
+          "km": 69.0,
+          "straight_km": 1.89,
+          "osrm_distance_m": 2749.6,
+          "osrm_duration_s": 397.7,
+          "osrm_min": 6.6
+        },
+        {
+          "point_id": "P0680F",
+          "km": 68.0,
+          "straight_km": 1.89,
+          "osrm_distance_m": 3747.9,
+          "osrm_duration_s": 440.0,
+          "osrm_min": 7.3
+        },
+        {
+          "point_id": "P0670F",
+          "km": 67.0,
+          "straight_km": 2.31,
+          "osrm_distance_m": 4746.0,
+          "osrm_duration_s": 482.2,
+          "osrm_min": 8.0
+        }
+      ],
+      "min_osrm_min": 6.6,
+      "min_osrm_point_id": "P0690F",
+      "min_osrm_distance_m": 2749.6,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H061",
+      "name_en": "Saveetha Medical Coll and Hosp, Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0245,
+      "lon": 80.0175,
+      "routes": [
+        {
+          "point_id": "P0310F",
+          "km": 31.0,
+          "straight_km": 0.5,
+          "osrm_distance_m": 1724.5,
+          "osrm_duration_s": 159.6,
+          "osrm_min": 2.7
+        },
+        {
+          "point_id": "P0300F",
+          "km": 30.0,
+          "straight_km": 0.62,
+          "osrm_distance_m": 2723.5,
+          "osrm_duration_s": 202.0,
+          "osrm_min": 3.4
+        },
+        {
+          "point_id": "P0320F",
+          "km": 32.0,
+          "straight_km": 1.46,
+          "osrm_distance_m": 2191.1,
+          "osrm_duration_s": 180.2,
+          "osrm_min": 3.0
+        }
+      ],
+      "min_osrm_min": 2.7,
+      "min_osrm_point_id": "P0310F",
+      "min_osrm_distance_m": 1724.5,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H062",
+      "name_en": "Sayee Hospitals,Padappai,Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.8879787,
+      "lon": 80.025967,
+      "routes": [
+        {
+          "point_id": "P0420F",
+          "km": 42.0,
+          "straight_km": 11.78,
+          "osrm_distance_m": 14584.3,
+          "osrm_duration_s": 1103.0,
+          "osrm_min": 18.4
+        },
+        {
+          "point_id": "P0400F",
+          "km": 40.0,
+          "straight_km": 11.89,
+          "osrm_distance_m": 16587.5,
+          "osrm_duration_s": 1187.6,
+          "osrm_min": 19.8
+        },
+        {
+          "point_id": "P0410F",
+          "km": 41.0,
+          "straight_km": 11.92,
+          "osrm_distance_m": 15586.6,
+          "osrm_duration_s": 1145.3,
+          "osrm_min": 19.1
+        }
+      ],
+      "min_osrm_min": 18.4,
+      "min_osrm_point_id": "P0420F",
+      "min_osrm_distance_m": 14584.3,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H063",
+      "name_en": "Sri Muthukumaran Med col and hos, Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.01503,
+      "lon": 80.10892,
+      "routes": [
+        {
+          "point_id": "P0220F",
+          "km": 22.0,
+          "straight_km": 4.59,
+          "osrm_distance_m": 6697.1,
+          "osrm_duration_s": 611.4,
+          "osrm_min": 10.2
+        },
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 4.65,
+          "osrm_distance_m": 6521.8,
+          "osrm_duration_s": 620.3,
+          "osrm_min": 10.3
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 4.68,
+          "osrm_distance_m": 9615.0,
+          "osrm_duration_s": 711.1,
+          "osrm_min": 11.9
+        }
+      ],
+      "min_osrm_min": 10.2,
+      "min_osrm_point_id": "P0220F",
+      "min_osrm_distance_m": 6697.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H064",
+      "name_en": "Sri Ne medical foundation, Kanchipuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.8247068,
+      "lon": 79.7072029,
+      "routes": [
+        {
+          "point_id": "P0700F",
+          "km": 70.0,
+          "straight_km": 5.17,
+          "osrm_distance_m": 8727.5,
+          "osrm_duration_s": 462.7,
+          "osrm_min": 7.7
+        },
+        {
+          "point_id": "P0690F",
+          "km": 69.0,
+          "straight_km": 5.3,
+          "osrm_distance_m": 9725.6,
+          "osrm_duration_s": 504.8,
+          "osrm_min": 8.4
+        },
+        {
+          "point_id": "P0710F",
+          "km": 71.0,
+          "straight_km": 5.42,
+          "osrm_distance_m": 7729.0,
+          "osrm_duration_s": 420.5,
+          "osrm_min": 7.0
+        }
+      ],
+      "min_osrm_min": 7.0,
+      "min_osrm_point_id": "P0710F",
+      "min_osrm_distance_m": 7729.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H065",
+      "name_en": "Sri Ramachandra Medical Center,Kancheepuram TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.037814,
+      "lon": 80.0144607,
+      "routes": [
+        {
+          "point_id": "P0300F",
+          "km": 30.0,
+          "straight_km": 1.8,
+          "osrm_distance_m": 5332.1,
+          "osrm_duration_s": 382.8,
+          "osrm_min": 6.4
+        },
+        {
+          "point_id": "P0310F",
+          "km": 31.0,
+          "straight_km": 1.88,
+          "osrm_distance_m": 4333.1,
+          "osrm_duration_s": 340.4,
+          "osrm_min": 5.7
+        },
+        {
+          "point_id": "P0290F",
+          "km": 29.0,
+          "straight_km": 2.05,
+          "osrm_distance_m": 3218.4,
+          "osrm_duration_s": 283.5,
+          "osrm_min": 4.7
+        }
+      ],
+      "min_osrm_min": 4.7,
+      "min_osrm_point_id": "P0290F",
+      "min_osrm_distance_m": 3218.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H066",
+      "name_en": "Govt Hospital, Gummudipundi, Tiruvallur TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.4161286,
+      "lon": 80.1270243,
+      "routes": [
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 39.46,
+          "osrm_distance_m": 47486.8,
+          "osrm_duration_s": 2415.4,
+          "osrm_min": 40.3
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 39.48,
+          "osrm_distance_m": 47932.5,
+          "osrm_duration_s": 2435.4,
+          "osrm_min": 40.6
+        },
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 39.58,
+          "osrm_distance_m": 45911.0,
+          "osrm_duration_s": 2343.9,
+          "osrm_min": 39.1
+        }
+      ],
+      "min_osrm_min": 39.1,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 45911.0,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H067",
+      "name_en": "Govt Hospital, Ponneri, Thiruvallur, TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.332741,
+      "lon": 80.194791,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 30.41,
+          "osrm_distance_m": 39831.0,
+          "osrm_duration_s": 2359.0,
+          "osrm_min": 39.3
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 30.49,
+          "osrm_distance_m": 41406.8,
+          "osrm_duration_s": 2430.5,
+          "osrm_min": 40.5
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 30.74,
+          "osrm_distance_m": 41852.5,
+          "osrm_duration_s": 2450.5,
+          "osrm_min": 40.8
+        }
+      ],
+      "min_osrm_min": 39.3,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 39831.0,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H068",
+      "name_en": "Govt Hospital, Uthukottai, Tiruvallur TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.3326631,
+      "lon": 79.8957825,
+      "routes": [
+        {
+          "point_id": "P0280F",
+          "km": 28.0,
+          "straight_km": 36.69,
+          "osrm_distance_m": 53052.1,
+          "osrm_duration_s": 2925.0,
+          "osrm_min": 48.8
+        },
+        {
+          "point_id": "P0270F",
+          "km": 27.0,
+          "straight_km": 36.74,
+          "osrm_distance_m": 52428.5,
+          "osrm_duration_s": 2898.5,
+          "osrm_min": 48.3
+        },
+        {
+          "point_id": "P0290F",
+          "km": 29.0,
+          "straight_km": 36.82,
+          "osrm_distance_m": 53964.0,
+          "osrm_duration_s": 2965.9,
+          "osrm_min": 49.4
+        }
+      ],
+      "min_osrm_min": 48.3,
+      "min_osrm_point_id": "P0270F",
+      "min_osrm_distance_m": 52428.5,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H069",
+      "name_en": "Government Medical College, Tiruvallur TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.127412,
+      "lon": 79.91102,
+      "routes": [
+        {
+          "point_id": "P0330F",
+          "km": 33.0,
+          "straight_km": 16.03,
+          "osrm_distance_m": 28320.1,
+          "osrm_duration_s": 1599.9,
+          "osrm_min": 26.7
+        },
+        {
+          "point_id": "P0320F",
+          "km": 32.0,
+          "straight_km": 16.12,
+          "osrm_distance_m": 25671.5,
+          "osrm_duration_s": 1492.3,
+          "osrm_min": 24.9
+        },
+        {
+          "point_id": "P0310F",
+          "km": 31.0,
+          "straight_km": 16.33,
+          "osrm_distance_m": 26201.2,
+          "osrm_duration_s": 1467.8,
+          "osrm_min": 24.5
+        }
+      ],
+      "min_osrm_min": 24.5,
+      "min_osrm_point_id": "P0310F",
+      "min_osrm_distance_m": 26201.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H070",
+      "name_en": "Govt. Hospital, Poonamallee, Tiruvallur TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.0505004,
+      "lon": 80.0968234,
+      "routes": [
+        {
+          "point_id": "P0210F",
+          "km": 21.0,
+          "straight_km": 0.66,
+          "osrm_distance_m": 2305.7,
+          "osrm_duration_s": 144.2,
+          "osrm_min": 2.4
+        },
+        {
+          "point_id": "P0220F",
+          "km": 22.0,
+          "straight_km": 0.79,
+          "osrm_distance_m": 1305.4,
+          "osrm_duration_s": 101.7,
+          "osrm_min": 1.7
+        },
+        {
+          "point_id": "P0200F",
+          "km": 20.0,
+          "straight_km": 1.24,
+          "osrm_distance_m": 1709.1,
+          "osrm_duration_s": 157.3,
+          "osrm_min": 2.6
+        }
+      ],
+      "min_osrm_min": 1.7,
+      "min_osrm_point_id": "P0220F",
+      "min_osrm_distance_m": 1305.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H071",
+      "name_en": "ACS MEDICAL COLLEGE, THIRUVALLUR TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.056511,
+      "lon": 80.1275572,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 0.42,
+          "osrm_distance_m": 5388.7,
+          "osrm_duration_s": 404.7,
+          "osrm_min": 6.7
+        },
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 0.57,
+          "osrm_distance_m": 3289.2,
+          "osrm_duration_s": 267.9,
+          "osrm_min": 4.5
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 1.33,
+          "osrm_distance_m": 7160.6,
+          "osrm_duration_s": 399.6,
+          "osrm_min": 6.7
+        }
+      ],
+      "min_osrm_min": 4.5,
+      "min_osrm_point_id": "P0170F",
+      "min_osrm_distance_m": 3289.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H072",
+      "name_en": "Apollo Hospitals Ayyanambakkam,Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.0711866,
+      "lon": 80.1483737,
+      "routes": [
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 1.04,
+          "osrm_distance_m": 3202.5,
+          "osrm_duration_s": 223.2,
+          "osrm_min": 3.7
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 1.37,
+          "osrm_distance_m": 3648.3,
+          "osrm_duration_s": 243.2,
+          "osrm_min": 4.1
+        },
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 1.55,
+          "osrm_distance_m": 2781.1,
+          "osrm_duration_s": 197.9,
+          "osrm_min": 3.3
+        }
+      ],
+      "min_osrm_min": 3.3,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 2781.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H073",
+      "name_en": "Aravind Eye Hospital,Noombal, Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0532876,
+      "lon": 80.1223533,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 0.25,
+          "osrm_distance_m": 4043.1,
+          "osrm_duration_s": 269.7,
+          "osrm_min": 4.5
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 0.85,
+          "osrm_distance_m": 5310.2,
+          "osrm_duration_s": 286.4,
+          "osrm_min": 4.8
+        },
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 1.23,
+          "osrm_distance_m": 1421.8,
+          "osrm_duration_s": 122.4,
+          "osrm_min": 2.0
+        }
+      ],
+      "min_osrm_min": 2.0,
+      "min_osrm_point_id": "P0170F",
+      "min_osrm_distance_m": 1421.8,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H074",
+      "name_en": "Dr. Rela Institute and MS Hospital,Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.2018777,
+      "lon": 80.1739922,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 15.7,
+          "osrm_distance_m": 21019.2,
+          "osrm_duration_s": 1248.6,
+          "osrm_min": 20.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 15.77,
+          "osrm_distance_m": 22595.0,
+          "osrm_duration_s": 1320.1,
+          "osrm_min": 22.0
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 16.04,
+          "osrm_distance_m": 23040.7,
+          "osrm_duration_s": 1340.1,
+          "osrm_min": 22.3
+        }
+      ],
+      "min_osrm_min": 20.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 21019.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H075",
+      "name_en": "Dr.Mehta Multi Speciality Hospital Tiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0623131,
+      "lon": 80.1331536,
+      "routes": [
+        {
+          "point_id": "P0170F",
+          "km": 17.0,
+          "straight_km": 0.36,
+          "osrm_distance_m": 2366.2,
+          "osrm_duration_s": 198.8,
+          "osrm_min": 3.3
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 0.84,
+          "osrm_distance_m": 1882.4,
+          "osrm_duration_s": 164.1,
+          "osrm_min": 2.7
+        },
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 1.29,
+          "osrm_distance_m": 4465.7,
+          "osrm_duration_s": 335.6,
+          "osrm_min": 5.6
+        }
+      ],
+      "min_osrm_min": 2.7,
+      "min_osrm_point_id": "P0160F",
+      "min_osrm_distance_m": 1882.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H076",
+      "name_en": "DRR Eye Care Oculoplasty Hospital,Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0623593,
+      "lon": 80.1151288,
+      "routes": [
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 0.63,
+          "osrm_distance_m": 4826.0,
+          "osrm_duration_s": 290.6,
+          "osrm_min": 4.8
+        },
+        {
+          "point_id": "P0200F",
+          "km": 20.0,
+          "straight_km": 1.14,
+          "osrm_distance_m": 3827.8,
+          "osrm_duration_s": 248.5,
+          "osrm_min": 4.1
+        },
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 1.29,
+          "osrm_distance_m": 2442.4,
+          "osrm_duration_s": 188.8,
+          "osrm_min": 3.1
+        }
+      ],
+      "min_osrm_min": 3.1,
+      "min_osrm_point_id": "P0180F",
+      "min_osrm_distance_m": 2442.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H077",
+      "name_en": "Indira Medical College and Hospital,Tiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.1516925,
+      "lon": 79.8453893,
+      "routes": [
+        {
+          "point_id": "P0330F",
+          "km": 33.0,
+          "straight_km": 22.8,
+          "osrm_distance_m": 37070.1,
+          "osrm_duration_s": 2041.4,
+          "osrm_min": 34.0
+        },
+        {
+          "point_id": "P0340F",
+          "km": 34.0,
+          "straight_km": 22.98,
+          "osrm_distance_m": 36067.6,
+          "osrm_duration_s": 1996.8,
+          "osrm_min": 33.3
+        },
+        {
+          "point_id": "P0390F",
+          "km": 39.0,
+          "straight_km": 23.06,
+          "osrm_distance_m": 33055.1,
+          "osrm_duration_s": 1807.5,
+          "osrm_min": 30.1
+        }
+      ],
+      "min_osrm_min": 30.1,
+      "min_osrm_point_id": "P0390F",
+      "min_osrm_distance_m": 33055.1,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H078",
+      "name_en": "MMRV Hospital, Tiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.1753325,
+      "lon": 80.0777913,
+      "routes": [
+        {
+          "point_id": "P0210F",
+          "km": 21.0,
+          "straight_km": 13.39,
+          "osrm_distance_m": 19539.2,
+          "osrm_duration_s": 922.6,
+          "osrm_min": 15.4
+        },
+        {
+          "point_id": "P0200F",
+          "km": 20.0,
+          "straight_km": 13.5,
+          "osrm_distance_m": 20537.4,
+          "osrm_duration_s": 967.1,
+          "osrm_min": 16.1
+        },
+        {
+          "point_id": "P0220F",
+          "km": 22.0,
+          "straight_km": 13.79,
+          "osrm_distance_m": 18538.8,
+          "osrm_duration_s": 880.1,
+          "osrm_min": 14.7
+        }
+      ],
+      "min_osrm_min": 14.7,
+      "min_osrm_point_id": "P0220F",
+      "min_osrm_distance_m": 18538.8,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H079",
+      "name_en": "Panimalar MC and Research Institute,Tiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0525833,
+      "lon": 80.0706424,
+      "routes": [
+        {
+          "point_id": "P0240F",
+          "km": 24.0,
+          "straight_km": 0.77,
+          "osrm_distance_m": 1655.2,
+          "osrm_duration_s": 168.6,
+          "osrm_min": 2.8
+        },
+        {
+          "point_id": "P0250F",
+          "km": 25.0,
+          "straight_km": 1.19,
+          "osrm_distance_m": 3902.4,
+          "osrm_duration_s": 274.1,
+          "osrm_min": 4.6
+        },
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 1.37,
+          "osrm_distance_m": 2653.7,
+          "osrm_duration_s": 210.8,
+          "osrm_min": 3.5
+        }
+      ],
+      "min_osrm_min": 2.8,
+      "min_osrm_point_id": "P0240F",
+      "min_osrm_distance_m": 1655.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H080",
+      "name_en": "Ravina Health Care Pvt Ltd, Tiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.9785522,
+      "lon": 80.1239798,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 8.47,
+          "osrm_distance_m": 12722.9,
+          "osrm_duration_s": 833.3,
+          "osrm_min": 13.9
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 8.74,
+          "osrm_distance_m": 14307.5,
+          "osrm_duration_s": 875.8,
+          "osrm_min": 14.6
+        },
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 8.92,
+          "osrm_distance_m": 11135.5,
+          "osrm_duration_s": 755.6,
+          "osrm_min": 12.6
+        }
+      ],
+      "min_osrm_min": 12.6,
+      "min_osrm_point_id": "P0230F",
+      "min_osrm_distance_m": 11135.5,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H081",
+      "name_en": "RPS Hospital, Korattur North, Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.1207046,
+      "lon": 80.1953653,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 7.69,
+          "osrm_distance_m": 10775.8,
+          "osrm_duration_s": 646.0,
+          "osrm_min": 10.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 8.17,
+          "osrm_distance_m": 12351.6,
+          "osrm_duration_s": 717.5,
+          "osrm_min": 12.0
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 8.86,
+          "osrm_distance_m": 12797.3,
+          "osrm_duration_s": 737.5,
+          "osrm_min": 12.3
+        }
+      ],
+      "min_osrm_min": 10.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 10775.8,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H082",
+      "name_en": "The Madras Medical Mission, Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.0859749,
+      "lon": 80.1845661,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 3.91,
+          "osrm_distance_m": 5828.7,
+          "osrm_duration_s": 406.2,
+          "osrm_min": 6.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 4.6,
+          "osrm_distance_m": 7404.5,
+          "osrm_duration_s": 477.7,
+          "osrm_min": 8.0
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 5.48,
+          "osrm_distance_m": 7850.2,
+          "osrm_duration_s": 497.7,
+          "osrm_min": 8.3
+        }
+      ],
+      "min_osrm_min": 6.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 5828.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H083",
+      "name_en": "Govt Hospital,Pallipattu,Tiruvallur NK.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.1681752,
+      "lon": 79.8792267,
+      "routes": [
+        {
+          "point_id": "P0330F",
+          "km": 33.0,
+          "straight_km": 21.72,
+          "osrm_distance_m": 35370.4,
+          "osrm_duration_s": 2192.6,
+          "osrm_min": 36.5
+        },
+        {
+          "point_id": "P0320F",
+          "km": 32.0,
+          "straight_km": 21.81,
+          "osrm_distance_m": 32721.9,
+          "osrm_duration_s": 2085.0,
+          "osrm_min": 34.8
+        },
+        {
+          "point_id": "P0310F",
+          "km": 31.0,
+          "straight_km": 21.99,
+          "osrm_distance_m": 33251.5,
+          "osrm_duration_s": 2060.5,
+          "osrm_min": 34.3
+        }
+      ],
+      "min_osrm_min": 34.3,
+      "min_osrm_point_id": "P0310F",
+      "min_osrm_distance_m": 33251.5,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H084",
+      "name_en": "K L Hospital,Neelangarai,Chengalpattu NK.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.949282,
+      "lon": 80.255013,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 16.27,
+          "osrm_distance_m": 24215.8,
+          "osrm_duration_s": 1658.4,
+          "osrm_min": 27.6
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 16.93,
+          "osrm_distance_m": 23424.5,
+          "osrm_duration_s": 1701.9,
+          "osrm_min": 28.4
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 17.56,
+          "osrm_distance_m": 26237.3,
+          "osrm_duration_s": 1749.9,
+          "osrm_min": 29.2
+        }
+      ],
+      "min_osrm_min": 27.6,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 24215.8,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H085",
+      "name_en": "Sri Lalithambigai Medical College,Tiruvallur NK.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.1223843,
+      "lon": 80.0805405,
+      "routes": [
+        {
+          "point_id": "P0210F",
+          "km": 21.0,
+          "straight_km": 7.55,
+          "osrm_distance_m": 15304.0,
+          "osrm_duration_s": 795.6,
+          "osrm_min": 13.3
+        },
+        {
+          "point_id": "P0200F",
+          "km": 20.0,
+          "straight_km": 7.77,
+          "osrm_distance_m": 13120.5,
+          "osrm_duration_s": 795.0,
+          "osrm_min": 13.2
+        },
+        {
+          "point_id": "P0220F",
+          "km": 22.0,
+          "straight_km": 7.9,
+          "osrm_distance_m": 14303.7,
+          "osrm_duration_s": 753.1,
+          "osrm_min": 12.6
+        }
+      ],
+      "min_osrm_min": 12.6,
+      "min_osrm_point_id": "P0220F",
+      "min_osrm_distance_m": 14303.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H086",
+      "name_en": "Arunai hospital,Tiruvannamalai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.191173,
+      "lon": 79.085013,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 86.85,
+          "osrm_distance_m": 104221.6,
+          "osrm_duration_s": 4931.7,
+          "osrm_min": 82.2
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 87.07,
+          "osrm_distance_m": 106227.7,
+          "osrm_duration_s": 5012.3,
+          "osrm_min": 83.5
+        },
+        {
+          "point_id": "P1040F",
+          "km": 104.0,
+          "straight_km": 87.13,
+          "osrm_distance_m": 107226.5,
+          "osrm_duration_s": 5054.9,
+          "osrm_min": 84.2
+        }
+      ],
+      "min_osrm_min": 82.2,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 104221.6,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H087",
+      "name_en": "Govt Hospital, Chengam, Tiruvannamalai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.30539,
+      "lon": 78.796161,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 93.13,
+          "osrm_distance_m": 114258.0,
+          "osrm_duration_s": 5948.2,
+          "osrm_min": 99.1
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 93.76,
+          "osrm_distance_m": 115264.7,
+          "osrm_duration_s": 5986.5,
+          "osrm_min": 99.8
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 94.01,
+          "osrm_distance_m": 116264.2,
+          "osrm_duration_s": 6028.8,
+          "osrm_min": 100.5
+        }
+      ],
+      "min_osrm_min": 99.1,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 114258.0,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H088",
+      "name_en": "Govt Hospital,Polur,Tiruvannamalai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.51456,
+      "lon": 79.10895,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 53.65,
+          "osrm_distance_m": 66542.9,
+          "osrm_duration_s": 3373.2,
+          "osrm_min": 56.2
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 54.16,
+          "osrm_distance_m": 67549.6,
+          "osrm_duration_s": 3411.5,
+          "osrm_min": 56.9
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 54.27,
+          "osrm_distance_m": 68549.1,
+          "osrm_duration_s": 3453.8,
+          "osrm_min": 57.6
+        }
+      ],
+      "min_osrm_min": 56.2,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 66542.9,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H089",
+      "name_en": "Govt. Arani Hospital, Tiruvannmalai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.66962,
+      "lon": 79.28042,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 29.57,
+          "osrm_distance_m": 36519.3,
+          "osrm_duration_s": 2050.4,
+          "osrm_min": 34.2
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 29.84,
+          "osrm_distance_m": 38525.5,
+          "osrm_duration_s": 2131.0,
+          "osrm_min": 35.5
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 29.92,
+          "osrm_distance_m": 37526.0,
+          "osrm_duration_s": 2088.7,
+          "osrm_min": 34.8
+        }
+      ],
+      "min_osrm_min": 34.2,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 36519.3,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H090",
+      "name_en": "Govt. Medical Coll and Hosp, Tiruvannamalai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.27293,
+      "lon": 79.07856,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 78.78,
+          "osrm_distance_m": 93086.3,
+          "osrm_duration_s": 4437.6,
+          "osrm_min": 74.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 79.1,
+          "osrm_distance_m": 95092.5,
+          "osrm_duration_s": 4518.2,
+          "osrm_min": 75.3
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 79.16,
+          "osrm_distance_m": 94093.1,
+          "osrm_duration_s": 4475.9,
+          "osrm_min": 74.6
+        }
+      ],
+      "min_osrm_min": 74.0,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 93086.3,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H091",
+      "name_en": "Govt Hospital,Thandarampet,Thiruvannamalai,TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.16225,
+      "lon": 78.94205,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 96.53,
+          "osrm_distance_m": 115999.2,
+          "osrm_duration_s": 5583.3,
+          "osrm_min": 93.1
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 96.98,
+          "osrm_distance_m": 117005.9,
+          "osrm_duration_s": 5621.6,
+          "osrm_min": 93.7
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 97.01,
+          "osrm_distance_m": 118005.4,
+          "osrm_duration_s": 5663.9,
+          "osrm_min": 94.4
+        }
+      ],
+      "min_osrm_min": 93.1,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 115999.2,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H092",
+      "name_en": "Govt Hospital, Pentland, Vellore, TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.915465,
+      "lon": 79.134226,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 27.07,
+          "osrm_distance_m": 31508.9,
+          "osrm_duration_s": 1771.4,
+          "osrm_min": 29.5
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 28.0,
+          "osrm_distance_m": 32515.6,
+          "osrm_duration_s": 1809.7,
+          "osrm_min": 30.2
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 28.88,
+          "osrm_distance_m": 33515.1,
+          "osrm_duration_s": 1852.0,
+          "osrm_min": 30.9
+        }
+      ],
+      "min_osrm_min": 29.5,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 31508.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H093",
+      "name_en": "Arun Hospital,Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9031,
+      "lon": 79.1334,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 27.19,
+          "osrm_distance_m": 33208.4,
+          "osrm_duration_s": 1853.5,
+          "osrm_min": 30.9
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 28.13,
+          "osrm_distance_m": 34215.1,
+          "osrm_duration_s": 1891.8,
+          "osrm_min": 31.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 28.98,
+          "osrm_distance_m": 35214.6,
+          "osrm_duration_s": 1934.1,
+          "osrm_min": 32.2
+        }
+      ],
+      "min_osrm_min": 30.9,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 33208.4,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H094",
+      "name_en": "Baba Hospital,Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9342,
+      "lon": 79.1584,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 24.53,
+          "osrm_distance_m": 27728.1,
+          "osrm_duration_s": 1596.6,
+          "osrm_min": 26.6
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 25.47,
+          "osrm_distance_m": 28734.8,
+          "osrm_duration_s": 1634.9,
+          "osrm_min": 27.2
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 26.38,
+          "osrm_distance_m": 29734.3,
+          "osrm_duration_s": 1677.2,
+          "osrm_min": 28.0
+        }
+      ],
+      "min_osrm_min": 26.6,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 27728.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H095",
+      "name_en": "Christian Medical College And Hospital,Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.9244,
+      "lon": 79.1353,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 26.97,
+          "osrm_distance_m": 30071.2,
+          "osrm_duration_s": 1701.7,
+          "osrm_min": 28.4
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 27.9,
+          "osrm_distance_m": 31077.9,
+          "osrm_duration_s": 1740.0,
+          "osrm_min": 29.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 28.8,
+          "osrm_distance_m": 32077.4,
+          "osrm_duration_s": 1782.3,
+          "osrm_min": 29.7
+        }
+      ],
+      "min_osrm_min": 28.4,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 30071.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H096",
+      "name_en": "Dhinesh Nursing Home, Bagayam,Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.90862,
+      "lon": 79.13311,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 27.2,
+          "osrm_distance_m": 32173.8,
+          "osrm_duration_s": 1781.3,
+          "osrm_min": 29.7
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 28.13,
+          "osrm_distance_m": 33180.5,
+          "osrm_duration_s": 1819.6,
+          "osrm_min": 30.3
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 29.0,
+          "osrm_distance_m": 34180.0,
+          "osrm_duration_s": 1861.9,
+          "osrm_min": 31.0
+        }
+      ],
+      "min_osrm_min": 29.7,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 32173.8,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H097",
+      "name_en": "Kumaran Hospital, Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9459,
+      "lon": 79.1373,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 26.94,
+          "osrm_distance_m": 35983.9,
+          "osrm_duration_s": 1806.7,
+          "osrm_min": 30.1
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 27.87,
+          "osrm_distance_m": 35098.4,
+          "osrm_duration_s": 1711.2,
+          "osrm_min": 28.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 28.8,
+          "osrm_distance_m": 36097.8,
+          "osrm_duration_s": 1753.5,
+          "osrm_min": 29.2
+        }
+      ],
+      "min_osrm_min": 28.5,
+      "min_osrm_point_id": "P1060F",
+      "min_osrm_distance_m": 35098.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H098",
+      "name_en": "Manisundaram Medical Mission Hospital, Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9367,
+      "lon": 79.1677,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 23.55,
+          "osrm_distance_m": 26219.1,
+          "osrm_duration_s": 1538.5,
+          "osrm_min": 25.6
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 24.49,
+          "osrm_distance_m": 27225.8,
+          "osrm_duration_s": 1576.8,
+          "osrm_min": 26.3
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 25.41,
+          "osrm_distance_m": 28225.3,
+          "osrm_duration_s": 1619.1,
+          "osrm_min": 27.0
+        }
+      ],
+      "min_osrm_min": 25.6,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 26219.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H099",
+      "name_en": "Naruvi Hospitals A Unit of Ms.Sanco, Vellore TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.93414,
+      "lon": 79.14133,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 26.38,
+          "osrm_distance_m": 29935.2,
+          "osrm_duration_s": 1724.2,
+          "osrm_min": 28.7
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 27.31,
+          "osrm_distance_m": 30941.9,
+          "osrm_duration_s": 1762.5,
+          "osrm_min": 29.4
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 28.22,
+          "osrm_distance_m": 31941.3,
+          "osrm_duration_s": 1804.8,
+          "osrm_min": 30.1
+        }
+      ],
+      "min_osrm_min": 28.7,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 29935.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H100",
+      "name_en": "Govt Hospital Sholingur, Ranipet TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.11248,
+      "lon": 79.420906,
+      "routes": [
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 22.12,
+          "osrm_distance_m": 26538.1,
+          "osrm_duration_s": 1459.8,
+          "osrm_min": 24.3
+        },
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 22.25,
+          "osrm_distance_m": 27242.3,
+          "osrm_duration_s": 1650.8,
+          "osrm_min": 27.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 22.5,
+          "osrm_distance_m": 27537.5,
+          "osrm_duration_s": 1502.1,
+          "osrm_min": 25.0
+        }
+      ],
+      "min_osrm_min": 24.3,
+      "min_osrm_point_id": "P1060F",
+      "min_osrm_distance_m": 26538.1,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H101",
+      "name_en": "Govt. Hospital Arakonam Ranipet,TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.08583,
+      "lon": 79.66447,
+      "routes": [
+        {
+          "point_id": "P0840F",
+          "km": 84.0,
+          "straight_km": 23.0,
+          "osrm_distance_m": 31038.0,
+          "osrm_duration_s": 1892.5,
+          "osrm_min": 31.5
+        },
+        {
+          "point_id": "P0850F",
+          "km": 85.0,
+          "straight_km": 23.06,
+          "osrm_distance_m": 30039.3,
+          "osrm_duration_s": 1850.2,
+          "osrm_min": 30.8
+        },
+        {
+          "point_id": "P0860F",
+          "km": 86.0,
+          "straight_km": 23.28,
+          "osrm_distance_m": 31180.8,
+          "osrm_duration_s": 1888.1,
+          "osrm_min": 31.5
+        }
+      ],
+      "min_osrm_min": 30.8,
+      "min_osrm_point_id": "P0850F",
+      "min_osrm_distance_m": 30039.3,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H102",
+      "name_en": "Govt. Hospital, Arcot, Ranipet TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.90476,
+      "lon": 79.3333,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 5.62,
+          "osrm_distance_m": 9073.2,
+          "osrm_duration_s": 530.6,
+          "osrm_min": 8.8
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 6.53,
+          "osrm_distance_m": 10079.9,
+          "osrm_duration_s": 568.9,
+          "osrm_min": 9.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 7.33,
+          "osrm_distance_m": 11079.4,
+          "osrm_duration_s": 611.2,
+          "osrm_min": 10.2
+        }
+      ],
+      "min_osrm_min": 8.8,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 9073.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H103",
+      "name_en": "Apollo KH Hospital, Melvisharam,Ranipet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.9223532,
+      "lon": 79.2728343,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 12.07,
+          "osrm_distance_m": 13808.7,
+          "osrm_duration_s": 778.1,
+          "osrm_min": 13.0
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 13.0,
+          "osrm_distance_m": 14815.4,
+          "osrm_duration_s": 816.4,
+          "osrm_min": 13.6
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 13.91,
+          "osrm_distance_m": 15814.9,
+          "osrm_duration_s": 858.7,
+          "osrm_min": 14.3
+        }
+      ],
+      "min_osrm_min": 13.0,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 13808.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H104",
+      "name_en": "Scudder Hospital,Ranipet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9336187,
+      "lon": 79.3261505,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 6.58,
+          "osrm_distance_m": 8413.4,
+          "osrm_duration_s": 531.8,
+          "osrm_min": 8.9
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 7.48,
+          "osrm_distance_m": 8947.8,
+          "osrm_duration_s": 446.7,
+          "osrm_min": 7.4
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 8.45,
+          "osrm_distance_m": 9947.3,
+          "osrm_duration_s": 489.0,
+          "osrm_min": 8.2
+        }
+      ],
+      "min_osrm_min": 7.4,
+      "min_osrm_point_id": "P1060F",
+      "min_osrm_distance_m": 8947.8,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H105",
+      "name_en": "CMC Kannigapuram,Ranipet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.9380611,
+      "lon": 79.2342415,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 16.42,
+          "osrm_distance_m": 18647.3,
+          "osrm_duration_s": 1214.5,
+          "osrm_min": 20.2
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 17.34,
+          "osrm_distance_m": 19654.0,
+          "osrm_duration_s": 1252.8,
+          "osrm_min": 20.9
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 18.28,
+          "osrm_distance_m": 20653.5,
+          "osrm_duration_s": 1295.1,
+          "osrm_min": 21.6
+        }
+      ],
+      "min_osrm_min": 20.2,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 18647.3,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H106",
+      "name_en": "Govt Kalavai Taluk Hospital , Ranipet TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.7732519,
+      "lon": 79.4077043,
+      "routes": [
+        {
+          "point_id": "P1010F",
+          "km": 101.0,
+          "straight_km": 14.54,
+          "osrm_distance_m": 34896.3,
+          "osrm_duration_s": 1883.1,
+          "osrm_min": 31.4
+        },
+        {
+          "point_id": "P1020F",
+          "km": 102.0,
+          "straight_km": 14.54,
+          "osrm_distance_m": 33898.1,
+          "osrm_duration_s": 1840.7,
+          "osrm_min": 30.7
+        },
+        {
+          "point_id": "P1030F",
+          "km": 103.0,
+          "straight_km": 14.66,
+          "osrm_distance_m": 32899.9,
+          "osrm_duration_s": 1798.3,
+          "osrm_min": 30.0
+        }
+      ],
+      "min_osrm_min": 30.0,
+      "min_osrm_point_id": "P1030F",
+      "min_osrm_distance_m": 32899.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H107",
+      "name_en": "Govt Hospital, Chetpet, Tiruvannamalai TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.46634,
+      "lon": 79.34938,
+      "routes": [
+        {
+          "point_id": "P1020F",
+          "km": 102.0,
+          "straight_km": 49.24,
+          "osrm_distance_m": 65549.0,
+          "osrm_duration_s": 3506.1,
+          "osrm_min": 58.4
+        },
+        {
+          "point_id": "P1010F",
+          "km": 101.0,
+          "straight_km": 49.24,
+          "osrm_distance_m": 66547.2,
+          "osrm_duration_s": 3548.5,
+          "osrm_min": 59.1
+        },
+        {
+          "point_id": "P1030F",
+          "km": 103.0,
+          "straight_km": 49.31,
+          "osrm_distance_m": 64550.8,
+          "osrm_duration_s": 3463.7,
+          "osrm_min": 57.7
+        }
+      ],
+      "min_osrm_min": 57.7,
+      "min_osrm_point_id": "P1030F",
+      "min_osrm_distance_m": 64550.8,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H108",
+      "name_en": "Bharath Medical Col and Hosp, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.908,
+      "lon": 80.1397,
+      "routes": [
+        {
+          "point_id": "P0180F",
+          "km": 18.0,
+          "straight_km": 16.4,
+          "osrm_distance_m": 26705.8,
+          "osrm_duration_s": 1495.4,
+          "osrm_min": 24.9
+        },
+        {
+          "point_id": "P0230F",
+          "km": 23.0,
+          "straight_km": 16.74,
+          "osrm_distance_m": 22535.0,
+          "osrm_duration_s": 1332.9,
+          "osrm_min": 22.2
+        },
+        {
+          "point_id": "P0190F",
+          "km": 19.0,
+          "straight_km": 16.74,
+          "osrm_distance_m": 25707.1,
+          "osrm_duration_s": 1453.1,
+          "osrm_min": 24.2
+        }
+      ],
+      "min_osrm_min": 22.2,
+      "min_osrm_point_id": "P0230F",
+      "min_osrm_distance_m": 22535.0,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H109",
+      "name_en": "Sri Venkateshwaraa Medcity Med Col,Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 13.2028774,
+      "lon": 80.1587453,
+      "routes": [
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 15.7,
+          "osrm_distance_m": 22204.6,
+          "osrm_duration_s": 1347.9,
+          "osrm_min": 22.5
+        },
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 15.72,
+          "osrm_distance_m": 21322.4,
+          "osrm_duration_s": 1309.6,
+          "osrm_min": 21.8
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 15.86,
+          "osrm_distance_m": 22650.3,
+          "osrm_duration_s": 1367.9,
+          "osrm_min": 22.8
+        }
+      ],
+      "min_osrm_min": 21.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 21322.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H110",
+      "name_en": "Govt Kalaignar Centenary Sup Spl Hosp, Chennai TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 13.014669,
+      "lon": 80.215591,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 8.07,
+          "osrm_distance_m": 12764.2,
+          "osrm_duration_s": 841.3,
+          "osrm_min": 14.0
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 8.84,
+          "osrm_distance_m": 11972.9,
+          "osrm_duration_s": 884.8,
+          "osrm_min": 14.7
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 9.62,
+          "osrm_distance_m": 14785.7,
+          "osrm_duration_s": 932.8,
+          "osrm_min": 15.5
+        }
+      ],
+      "min_osrm_min": 14.0,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 12764.2,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H111",
+      "name_en": "Govt Hospital, Pulicat, Tiruvallur TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.42071,
+      "lon": 80.32611,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 43.86,
+          "osrm_distance_m": 59177.3,
+          "osrm_duration_s": 3423.4,
+          "osrm_min": 57.1
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 44.21,
+          "osrm_distance_m": 60753.1,
+          "osrm_duration_s": 3494.9,
+          "osrm_min": 58.2
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 44.71,
+          "osrm_distance_m": 61198.8,
+          "osrm_duration_s": 3514.9,
+          "osrm_min": 58.6
+        }
+      ],
+      "min_osrm_min": 57.1,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 59177.3,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H112",
+      "name_en": "Raphael Life Care Hospital, Kancheepuram, TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.612188,
+      "lon": 79.784839,
+      "routes": [
+        {
+          "point_id": "P0640F",
+          "km": 64.0,
+          "straight_km": 29.31,
+          "osrm_distance_m": 43095.3,
+          "osrm_duration_s": 2252.8,
+          "osrm_min": 37.5
+        },
+        {
+          "point_id": "P0650F",
+          "km": 65.0,
+          "straight_km": 29.35,
+          "osrm_distance_m": 42097.3,
+          "osrm_duration_s": 2210.6,
+          "osrm_min": 36.8
+        },
+        {
+          "point_id": "P0660F",
+          "km": 66.0,
+          "straight_km": 29.38,
+          "osrm_distance_m": 41099.1,
+          "osrm_duration_s": 2168.2,
+          "osrm_min": 36.1
+        }
+      ],
+      "min_osrm_min": 36.1,
+      "min_osrm_point_id": "P0660F",
+      "min_osrm_distance_m": 41099.1,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H113",
+      "name_en": "Govt Hospital, Anaikattu, Vellore TN.",
+      "ownership": "gov",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.877961,
+      "lon": 78.991198,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 42.78,
+          "osrm_distance_m": 47904.2,
+          "osrm_duration_s": 2724.3,
+          "osrm_min": 45.4
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 43.71,
+          "osrm_distance_m": 48910.9,
+          "osrm_duration_s": 2762.6,
+          "osrm_min": 46.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 44.53,
+          "osrm_distance_m": 49910.4,
+          "osrm_duration_s": 2804.9,
+          "osrm_min": 46.7
+        }
+      ],
+      "min_osrm_min": 45.4,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 47904.2,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H114",
+      "name_en": "Amudham Hospital, Tiruvannamalai, TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 2
+        }
+      ],
+      "lat": 12.217217,
+      "lon": 79.059882,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 85.25,
+          "osrm_distance_m": 100073.9,
+          "osrm_duration_s": 4842.0,
+          "osrm_min": 80.7
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 85.56,
+          "osrm_distance_m": 102080.1,
+          "osrm_duration_s": 4922.6,
+          "osrm_min": 82.0
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 85.63,
+          "osrm_distance_m": 101080.6,
+          "osrm_duration_s": 4880.3,
+          "osrm_min": 81.3
+        }
+      ],
+      "min_osrm_min": 80.7,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 100073.9,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H115",
+      "name_en": "Be Well Hospital, Anna Nagar, Thiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.0793983,
+      "lon": 80.1956751,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 4.47,
+          "osrm_distance_m": 6186.5,
+          "osrm_duration_s": 408.0,
+          "osrm_min": 6.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 5.31,
+          "osrm_distance_m": 7762.3,
+          "osrm_duration_s": 479.5,
+          "osrm_min": 8.0
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 6.27,
+          "osrm_distance_m": 8208.1,
+          "osrm_duration_s": 499.5,
+          "osrm_min": 8.3
+        }
+      ],
+      "min_osrm_min": 6.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 6186.5,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H116",
+      "name_en": "Anand Hospital, Tiruvallur TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.1371337,
+      "lon": 79.9173454,
+      "routes": [
+        {
+          "point_id": "P0330F",
+          "km": 33.0,
+          "straight_km": 16.53,
+          "osrm_distance_m": 30439.5,
+          "osrm_duration_s": 1714.9,
+          "osrm_min": 28.6
+        },
+        {
+          "point_id": "P0320F",
+          "km": 32.0,
+          "straight_km": 16.55,
+          "osrm_distance_m": 27791.0,
+          "osrm_duration_s": 1607.3,
+          "osrm_min": 26.8
+        },
+        {
+          "point_id": "P0310F",
+          "km": 31.0,
+          "straight_km": 16.69,
+          "osrm_distance_m": 28320.7,
+          "osrm_duration_s": 1582.8,
+          "osrm_min": 26.4
+        }
+      ],
+      "min_osrm_min": 26.4,
+      "min_osrm_point_id": "P0310F",
+      "min_osrm_distance_m": 28320.7,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H117",
+      "name_en": "StThomas Hosp and Leprosy Centre ThiruvanamalaiTN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 12.6233,
+      "lon": 79.25665,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 35.32,
+          "osrm_distance_m": 42492.2,
+          "osrm_duration_s": 2697.5,
+          "osrm_min": 45.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 35.6,
+          "osrm_distance_m": 44498.4,
+          "osrm_duration_s": 2778.1,
+          "osrm_min": 46.3
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 35.67,
+          "osrm_distance_m": 43498.9,
+          "osrm_duration_s": 2735.8,
+          "osrm_min": 45.6
+        }
+      ],
+      "min_osrm_min": 45.0,
+      "min_osrm_point_id": "P1070F",
+      "min_osrm_distance_m": 42492.2,
+      "within_30min_proxy": false
+    },
+    {
+      "id": "H118",
+      "name_en": "Pride Super Specialty Hospital, Chennai, TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 3
+        }
+      ],
+      "lat": 13.10339,
+      "lon": 80.26765,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 12.69,
+          "osrm_distance_m": 16197.9,
+          "osrm_duration_s": 1125.6,
+          "osrm_min": 18.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.55,
+          "osrm_distance_m": 17773.7,
+          "osrm_duration_s": 1197.1,
+          "osrm_min": 20.0
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 14.51,
+          "osrm_distance_m": 18219.4,
+          "osrm_duration_s": 1217.1,
+          "osrm_min": 20.3
+        }
+      ],
+      "min_osrm_min": 18.8,
+      "min_osrm_point_id": "P0140F",
+      "min_osrm_distance_m": 16197.9,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H119",
+      "name_en": "Rajalakshmi MedCg and Res Inst, Kancheepuram,TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.9709997,
+      "lon": 79.9763232,
+      "routes": [
+        {
+          "point_id": "P0380F",
+          "km": 38.0,
+          "straight_km": 1.5,
+          "osrm_distance_m": 3666.2,
+          "osrm_duration_s": 434.7,
+          "osrm_min": 7.2
+        },
+        {
+          "point_id": "P0370F",
+          "km": 37.0,
+          "straight_km": 1.54,
+          "osrm_distance_m": 4665.5,
+          "osrm_duration_s": 477.1,
+          "osrm_min": 8.0
+        },
+        {
+          "point_id": "P0390F",
+          "km": 39.0,
+          "straight_km": 1.95,
+          "osrm_distance_m": 2666.4,
+          "osrm_duration_s": 392.3,
+          "osrm_min": 6.5
+        }
+      ],
+      "min_osrm_min": 6.5,
+      "min_osrm_point_id": "P0390F",
+      "min_osrm_distance_m": 2666.4,
+      "within_30min_proxy": true
+    },
+    {
+      "id": "H120",
+      "name_en": "Shri Sathya Sai Medical College, Chengalpet TN.",
+      "ownership": "private",
+      "designations": [
+        {
+          "scheme": "NK48",
+          "level": 1
+        }
+      ],
+      "lat": 12.746316,
+      "lon": 80.130538,
+      "routes": [
+        {
+          "point_id": "P0420F",
+          "km": 42.0,
+          "straight_km": 30.97,
+          "osrm_distance_m": 42596.2,
+          "osrm_duration_s": 3064.9,
+          "osrm_min": 51.1
+        },
+        {
+          "point_id": "P0410F",
+          "km": 41.0,
+          "straight_km": 31.23,
+          "osrm_distance_m": 43598.4,
+          "osrm_duration_s": 3107.2,
+          "osrm_min": 51.8
+        },
+        {
+          "point_id": "P0400F",
+          "km": 40.0,
+          "straight_km": 31.27,
+          "osrm_distance_m": 44599.4,
+          "osrm_duration_s": 3149.5,
+          "osrm_min": 52.5
+        }
+      ],
+      "min_osrm_min": 51.1,
+      "min_osrm_point_id": "P0420F",
+      "min_osrm_distance_m": 42596.2,
+      "within_30min_proxy": false
+    }
+  ]
+}

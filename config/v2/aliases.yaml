@@ -1,0 +1,88 @@
+# Golden Hour 2.0 - source-name alias mappings (prototype).
+#
+# Status: draft. Approved by lead engineer 2026-12-19 for prototype. NO clinical approval.
+#
+# Every mapping here is "proposed" (docs/v2/04_DATA_CONTRACT.md section 4 gives the examples).
+# Entries marked confirm_abbreviation: true need the project owner to confirm the expansion.
+#
+# source_flag values must equal the exact column names in
+# data/statewide/raw/tpa-hospitals-2026-12-19.csv header (columns 14 to 53). validate_vocab.py
+# checks this with the csv module. The raw spelling is kept in the importer output
+# (scheme_specialties.source_flag); these aliases only add a normalized target.
+#
+# target must be a code in config/v2/capabilities.yaml (category specialty), or null.
+# A null target means the flag is NOT a medical specialty and is not normalized to one.
+# No TPA flag is promoted to a documented emergency capability (contract section 4).
+
+tpa_flags:
+  - {source_flag: bariatric_surgery, target: bariatric_surgery, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: cardiology, target: cardiology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: cardiothoracic_surgeries, target: cardiothoracic_surgeries, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: dermatology, target: dermatology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: ent, target: ent, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: endocrinology, target: endocrinology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: follow_up_procedure, target: null, kind: scheme_procedure, status: proposed, basis: "contract section 4: a scheme procedure flag, not a medical specialty", confirm_abbreviation: false}
+  - {source_flag: gastroenterology, target: gastroenterology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: general_medicine, target: general_medicine, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: general_surgery, target: general_surgery, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: genitourinary_surgery, target: genitourinary_surgery, status: proposed, basis: "contract section 4: kept distinct from a broader urology department", confirm_abbreviation: false}
+  - {source_flag: gynaecology_obstetric_surgery, target: obstetrics_gynaecology_surgery, status: proposed, basis: "contract section 4 example", confirm_abbreviation: false}
+  - {source_flag: haemotology, target: haematology, status: proposed, basis: "contract section 4 example (spelling)", confirm_abbreviation: false}
+  - {source_flag: hepatology, target: hepatology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: infectious_diseases, target: infectious_diseases, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: interventional_cardiology, target: interventional_cardiology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: interventional_radiology, target: interventional_radiology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: medical_oncology, target: medical_oncology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: neonatology, target: neonatology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: nephrology, target: nephrology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: neurology, target: neurology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: neurosurgery, target: neurosurgery, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: ofms, target: oral_maxillofacial_surgery, status: proposed, basis: "contract section 4 (confirm abbreviation)", confirm_abbreviation: true}
+  - {source_flag: ophthalmology_surgeries, target: ophthalmology_surgeries, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: orthopedics, target: orthopaedics, status: proposed, basis: "contract section 4 example", confirm_abbreviation: false}
+  - {source_flag: paediatric_intensive_care, target: paediatric_intensive_care, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: paediatric_surgeries, target: paediatric_surgeries, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: paediatrics, target: paediatrics, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: plastic_surgery, target: plastic_surgery, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: pmr, target: physical_medicine_rehabilitation, status: proposed, basis: "contract section 4 (confirm abbreviation)", confirm_abbreviation: true}
+  - {source_flag: psychiatry, target: psychiatry, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: pulmonology, target: pulmonology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: radiation_oncology, target: radiation_oncology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: rehabilitation, target: rehabilitation, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: rheumatology, target: rheumatology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: spine, target: spine, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: surgical_gastro_enterology, target: surgical_gastro_enterology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: surgical_oncology, target: surgical_oncology, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: vascular_surgeries, target: vascular_surgeries, status: proposed, basis: identity, confirm_abbreviation: false}
+  - {source_flag: joint_replacement, target: joint_replacement, status: proposed, basis: identity, confirm_abbreviation: false}
+
+# Registry "Type of Establishment" (clinical-establishment PDFs) to dataset facility_type.
+# Rules mirror data_v2/registry_link.py facility_type_from_registry (the implemented mapping).
+# The match is on type first, then specify text (case-folded). Enum values must exist in
+# contracts/v2/dataset.schema.json hospital.facility_type.
+#
+# Fallback rules:
+#   - blank raw type                -> facility_type "unknown"
+#   - any other unrecognised raw    -> facility_type "other"
+#   - facility_type_raw is ALWAYS kept as the original text.
+registry_facility_types:
+  - {registry_type: Hospital, registry_specify: Multi Speciality Services, facility_type: hospital, status: proposed}
+  - {registry_type: Hospital, registry_specify: Maternity Home, facility_type: maternity_home, status: proposed}
+  - {registry_type: Hospital, registry_specify: Nursing Home, facility_type: nursing_home, status: proposed}
+  - {registry_type: Hospital, registry_specify: Polyclinic, facility_type: hospital, status: proposed}
+  - {registry_type: Hospital, registry_specify: "", facility_type: hospital, status: proposed}
+  - {registry_type: Clinic, registry_specify: Single Practitioner, facility_type: clinic, status: proposed}
+  - {registry_type: Clinic, registry_specify: Consulting Room, facility_type: clinic, status: proposed}
+  - {registry_type: Clinic, registry_specify: Polyclinic, facility_type: clinic, status: proposed}
+  - {registry_type: Clinic, registry_specify: Dental, facility_type: clinic, status: proposed}
+  - {registry_type: Clinic, registry_specify: "", facility_type: clinic, status: proposed}
+  - {registry_type: Centre, registry_specify: Primary Health Centre, facility_type: phc, status: proposed}
+  - {registry_type: Centre, registry_specify: Community Health Centre, facility_type: chc, status: proposed}
+  - {registry_type: Centre, registry_specify: Urban Health Centre, facility_type: uphc, status: proposed}
+  - {registry_type: Centre, registry_specify: Clinical Laboratory, facility_type: laboratory, status: proposed}
+  - {registry_type: Centre, registry_specify: Clinical lab cum Radiograph, facility_type: diagnostic_centre, status: proposed}
+  - {registry_type: Centre, registry_specify: Physiotherapy Centre, facility_type: other, status: proposed}
+  - {registry_type: Centre, registry_specify: Dental, facility_type: other, status: proposed}
+  - {registry_type: Centre, registry_specify: "", facility_type: other, status: proposed}
+  - {registry_type: Any other, registry_specify: "", facility_type: other, status: proposed}
+  - {registry_type: Dental, registry_specify: "", facility_type: other, status: proposed, note: "Listed in the task as a registry type. registry_link.py currently maps an unrecognised type to unknown; reconcile in the importer, not here."}

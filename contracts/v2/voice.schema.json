@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:golden-hour:v2:voice:2.0",
+  "$comment": "Voice WebSocket envelope and typed events for /v2/ws/voice. Revision 1, 2026-12-19, self-approved by the lead engineer; M2 review pending. Binary frames are not JSON and are described in docs/v2/05_VOICE_PROTOCOL.md. Sequence monotonicity, one active input turn and state transitions are prose rules in that document. Audio output format is UNVERIFIED until M1-05 confirms provider output: pcm_s16le is the only enum value for now.",
+  "title": "Golden Hour 2.0 voice protocol",
+  "$defs": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "uuid": { "type": "string", "format": "uuid" },
+    "stableId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$" },
+    "language": { "enum": ["ta", "tanglish", "en"] },
+    "boundedText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "audioFormat": { "enum": ["pcm_s16le"] },
+    "maxObservations": { "type": "array", "maxItems": 100, "items": { "$ref": "domain.schema.json#/$defs/observation" } },
+
+    "envelope": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "type": "string" },
+        "session_id": { "type": ["string", "null"] },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": { "type": "object" }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"]
+    },
+
+    "clientToServerType": {
+      "enum": ["session.start", "context.update", "audio.start", "audio.commit", "text.input",
+               "observation.confirm", "response.cancel", "session.end"]
+    },
+    "serverToClientType": {
+      "enum": ["session.ready", "transcript.partial", "transcript.final", "observation.proposed",
+               "observation.updated", "assistant.text.delta", "assistant.text.final", "audio.output.start",
+               "audio.output.end", "error", "session.closed"]
+    },
+
+    "sessionStartEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "session.start" },
+        "session_id": { "type": "null" },
+        "turn_id": { "type": "null" },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "language": { "$ref": "#/$defs/language" },
+            "incident_id": { "$ref": "#/$defs/uuid" }
+          },
+          "required": ["language", "incident_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "contextUpdateEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "context.update" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": { "incident": { "$ref": "domain.schema.json#/$defs/incidentState" } },
+          "required": ["incident"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "audioStartEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "audio.start" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": "string" },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "format": { "const": "pcm_s16le" },
+            "sample_rate_hz": { "const": 16000 },
+            "channels": { "const": 1 }
+          },
+          "required": ["format", "sample_rate_hz", "channels"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "audioCommitEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "audio.commit" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": "string" },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": { "type": "object", "maxProperties": 0 }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "textInputEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "text.input" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": { "text": { "$ref": "#/$defs/boundedText" } },
+          "required": ["text"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false,
+      "description": "Manual text uses the same observation pipeline as voice."
+    },
+
+    "observationConfirmEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "observation.confirm" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": { "$ref": "#/$defs/stableId" },
+            "observations": { "$ref": "#/$defs/maxObservations" }
+          },
+          "required": ["patient_id", "observations"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "responseCancelEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "response.cancel" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": { "response_id": { "$ref": "#/$defs/stableId" } },
+          "required": ["response_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "sessionEndEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "session.end" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": { "type": "object", "maxProperties": 0 }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "sessionReadyEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "session.ready" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": "null" },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "supported_input_formats": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/audioFormat" } },
+            "supported_output_formats": { "type": "array", "items": { "$ref": "#/$defs/audioFormat" } }
+          },
+          "required": ["supported_input_formats", "supported_output_formats"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "transcriptEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "enum": ["transcript.partial", "transcript.final"] },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": "string" },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": { "text": { "type": "string", "maxLength": 4000 } },
+          "required": ["text"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "observationProposedEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "observation.proposed" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": "string" },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": { "$ref": "#/$defs/stableId" },
+            "observations": { "$ref": "#/$defs/maxObservations" }
+          },
+          "required": ["patient_id", "observations"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false,
+      "description": "Proposed observations are not confirmed until observation.confirm."
+    },
+
+    "observationUpdatedEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "observation.updated" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": { "incident": { "$ref": "domain.schema.json#/$defs/incidentState" } },
+          "required": ["incident"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "assistantTextEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "enum": ["assistant.text.delta", "assistant.text.final"] },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "response_id": { "$ref": "#/$defs/stableId" },
+            "text": { "type": "string", "maxLength": 4000 }
+          },
+          "required": ["response_id", "text"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false,
+      "description": "Text comes from reviewed content or structured tool results only, never a free-form clinical instruction."
+    },
+
+    "audioOutputStartEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "audio.output.start" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "response_id": { "$ref": "#/$defs/stableId" },
+            "format": { "$ref": "#/$defs/audioFormat" },
+            "sample_rate_hz": { "type": "integer", "minimum": 8000, "maximum": 48000 },
+            "channels": { "const": 1 }
+          },
+          "required": ["response_id", "format", "sample_rate_hz", "channels"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "audioOutputEndEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "audio.output.end" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": { "response_id": { "$ref": "#/$defs/stableId" } },
+          "required": ["response_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    },
+
+    "errorEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "error" },
+        "session_id": { "type": ["string", "null"] },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "error": { "$ref": "domain.schema.json#/$defs/apiError/properties/error" },
+            "recoverable": { "type": "boolean" }
+          },
+          "required": ["error", "recoverable"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false,
+      "description": "Same error envelope as REST, plus a recoverability indicator. Private diagnostics are never included."
+    },
+
+    "sessionClosedEvent": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "const": "2.0" },
+        "type": { "const": "session.closed" },
+        "session_id": { "type": "string" },
+        "turn_id": { "type": ["string", "null"] },
+        "incident_revision": { "type": ["integer", "null"], "minimum": 0 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": { "enum": ["client_ended", "idle_timeout", "session_timeout", "cancelled", "error", "server_shutdown"] }
+          },
+          "required": ["reason"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["protocol_version", "type", "session_id", "turn_id", "incident_revision", "sequence", "timestamp", "payload"],
+      "additionalProperties": false
+    }
+  },
+
+  "oneOf": [
+    { "$ref": "#/$defs/sessionStartEvent" },
+    { "$ref": "#/$defs/contextUpdateEvent" },
+    { "$ref": "#/$defs/audioStartEvent" },
+    { "$ref": "#/$defs/audioCommitEvent" },
+    { "$ref": "#/$defs/textInputEvent" },
+    { "$ref": "#/$defs/observationConfirmEvent" },
+    { "$ref": "#/$defs/responseCancelEvent" },
+    { "$ref": "#/$defs/sessionEndEvent" },
+    { "$ref": "#/$defs/sessionReadyEvent" },
+    { "$ref": "#/$defs/transcriptEvent" },
+    { "$ref": "#/$defs/observationProposedEvent" },
+    { "$ref": "#/$defs/observationUpdatedEvent" },
+    { "$ref": "#/$defs/assistantTextEvent" },
+    { "$ref": "#/$defs/audioOutputStartEvent" },
+    { "$ref": "#/$defs/audioOutputEndEvent" },
+    { "$ref": "#/$defs/errorEvent" },
+    { "$ref": "#/$defs/sessionClosedEvent" }
+  ]
+}

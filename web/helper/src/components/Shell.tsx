@@ -1,26 +1,24 @@
-// OWNER: M4. Every screen renders inside Shell so 108/112 + DEMO banner can never be forgotten.
-import { createContext, useContext, type ReactNode } from 'react';
+// Every screen renders inside Shell: emergency bar (Call 108 + DEMO chip) is always present.
+import type { ReactNode } from 'react';
 import { EmergencyBar } from './EmergencyBar';
-import { DemoBanner } from './Banner';
-import { useLang, useT, type Lang } from '../i18n';
+import { LangSelect, LangSetContext } from './LangSelect';
+import { useContext } from 'react';
+import { NavVisibleContext } from './BottomNav';
 
-export interface ShellCtxValue { onLang: (l: Lang) => void; onCallTap?: (n: '108' | '112', s: string) => void }
-export const ShellCtx = createContext<ShellCtxValue>({ onLang: () => {} });
-
-export function Shell({ screen, children, footer }: { screen: string; children: ReactNode; footer?: ReactNode }) {
-  const t = useT(); const lang = useLang(); const { onLang, onCallTap } = useContext(ShellCtx);
+export function Shell({ screen, children, footer, nav, fullBleed, hideLang }: { screen: string; children?: ReactNode; footer?: ReactNode; nav?: ReactNode; fullBleed?: boolean; hideLang?: boolean }) {
+  const hasLang = !hideLang && useContext(LangSetContext) !== null;
+  const navVisible = useContext(NavVisibleContext);
   return (
-    <div className="app" data-screen={screen}>
-      <EmergencyBar screen={screen} onTap={onCallTap} />
-      <DemoBanner />
-      <main className="main">
-        <div className="topline">
-          <span className="small">{t('app.supports_108')}</span>
-          <button type="button" className="btn-link" data-testid="lang-switch" lang={lang === 'en' ? 'ta' : 'en'} onClick={() => onLang(lang === 'en' ? 'ta' : 'en')}>{t('lang.switch')}</button>
-        </div>
-        {children}
-      </main>
-      {footer && <div className="footer-actions"><div className="inner">{footer}</div></div>}
+    <div className={fullBleed ? 'gh-app gh-app--nav' : 'gh-app'} data-screen={screen}>
+      <EmergencyBar />
+      {fullBleed ? children : (
+        <main className={`${navVisible || nav ? 'gh-main gh-main--tabbed' : 'gh-main'} gh-screen-enter`}>
+          {hasLang && <div style={{ display: 'flex', justifyContent: 'flex-end' }}><LangSelect /></div>}
+          {children}
+        </main>
+      )}
+      {footer && <div className="gh-footer"><div className="gh-stack">{footer}</div></div>}
+      {nav}
     </div>
   );
 }

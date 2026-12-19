@@ -1,0 +1,17 @@
+# Line endings: text files are stored and checked out as LF on every machine.
+# Reproducible hashes depend on this (plan M1-01: fix line-ending reproducibility).
+* text=auto eol=lf
+
+# Binary files: never convert.
+*.pdf binary
+*.pbf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gz binary
+*.db binary
+*.sqlite binary
+
+# Raw source snapshots are immutable and hashed in manifest.json. Keep bytes exact.
+data/raw/** -text
+data/statewide/raw/** -text

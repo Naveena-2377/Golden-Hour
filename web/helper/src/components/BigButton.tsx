@@ -1,12 +1,12 @@
-// OWNER: M4. Full-width, >= 48 px target.
-import type { ButtonHTMLAttributes, AnchorHTMLAttributes, ReactNode } from 'react';
+// Compatibility wrapper used by v1 screens until they are rebuilt. Maps v1 variants to v2 pills.
+// There is no link variant: emergency numbers never become phone links (see CallSimulation).
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { PillButton, type PillVariant } from './PillButton';
 
 type Variant = 'primary' | 'secondary' | 'danger';
-const cls = (v: Variant, big?: boolean) => `btn${v === 'secondary' ? ' btn--secondary' : v === 'danger' ? ' btn--danger' : ''}${big ? ' btn--big' : ''}`;
+const map: Record<Variant, PillVariant> = { primary: 'ink', secondary: 'secondary', danger: 'red' };
 
-export function BigButton({ variant = 'primary', big, children, ...rest }: { variant?: Variant; big?: boolean; children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" className={cls(variant, big)} {...rest}>{children}</button>;
-}
-export function BigLink({ variant = 'primary', big, children, ...rest }: { variant?: Variant; big?: boolean; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <a className={cls(variant, big)} {...rest}>{children}</a>;
+export function BigButton({ variant = 'primary', children, ...rest }: { variant?: Variant; big?: boolean; children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const { big: _big, ...props } = rest as ButtonHTMLAttributes<HTMLButtonElement> & { big?: boolean };
+  return <PillButton variant={map[variant]} {...props}>{children}</PillButton>;
 }

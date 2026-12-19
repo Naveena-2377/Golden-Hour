@@ -6,6 +6,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import { App } from '../src/app/App';
 
+// Leaflet's SVG renderer does not run under jsdom. The map has its own tests (test/nav/NavigationMap.test.tsx); this file checks the flow.
+vi.mock('../src/nav/NavigationMap', () => ({ NavigationMap: () => null }));
+
 const file = (rel: string) => readFileSync(new URL(rel, import.meta.url));
 const FILES: Record<string, Buffer> = {
   '/packs/manifest.json': file('../public/packs/manifest.json'),
@@ -13,7 +16,8 @@ const FILES: Record<string, Buffer> = {
   '/exceptions.json': file('../public/exceptions.json'),
 };
 const click = (id: string) => fireEvent.click(screen.getByTestId(id));
-const has108 = () => { expect(screen.getByTestId('call-108').getAttribute('href')).toBe('tel:108'); expect(screen.getByTestId('call-112').getAttribute('href')).toBe('tel:112'); expect(screen.getByTestId('demo-banner')).toBeTruthy(); };
+const has108 = () => { expect(screen.getByTestId('call-108').tagName).toBe('BUTTON'); expect(screen.getByTestId('call-112')).toBeTruthy(); expect(screen.getByTestId('demo-banner')).toBeTruthy(); expect(document.querySelector('a[href^="tel:"]')).toBeNull(); };
+const setLang = (value: string) => fireEvent.change(screen.getByTestId('lang-select'), { target: { value } });
 
 beforeEach(() => {
   // Node 20 + jsdom: webcrypto rejects ArrayBuffers from another realm, so hash with node:crypto (same SHA-256, realm-agnostic).
@@ -35,7 +39,7 @@ describe('helper app, end to end (jsdom)', () => {
   });
   it('Red flow from a simulated GPS point: 1 hurt, awake, hip/thigh -> RED, nearest Level 1, verification + data date, handover card', async () => {
     await boot('?lat=12.945&lon=80.065&acc=20');
-    click('start'); has108();
+    click('start'); click('details-continue'); has108();
     click('answer-one'); has108();
     click('answer-yes'); has108();
     click('tile-T07'); click('q4-continue'); has108();
@@ -43,31 +47,27 @@ describe('helper app, end to end (jsdom)', () => {
     expect(screen.getByTestId('urgency').getAttribute('data-colour')).toBe('red');
     await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
     const primary = screen.getByTestId('hospital-primary');
-    expect(within(primary).getByTestId('verification').textContent).toMatch(/Designated, not currently verified/);
-    expect(within(primary).getByTestId('verification').textContent).toMatch(/2026-12-16/);
-    for (const v of screen.getAllByTestId('verification')) expect(v.textContent).toMatch(/Designated, not currently verified/);   // alternatives too
-    expect(screen.getByTestId('mock-label').textContent).toMatch(/MOCK: not sent to any hospital/);
+    expect(within(primary).getByTestId('verification').textContent).toMatch(/Not live-verified/);
+    expect(within(primary).getByTestId('data-date').textContent).toMatch(/2026-12-16/);
+    expect(within(primary).getByTestId('recommended-badge').textContent).toBe('Recommended');
     expect(screen.getByTestId('loc-main').textContent).toMatch(/NH-XX/); has108();
-    click('handover'); has108();
-    expect(screen.getByTestId('h-signs').textContent).toMatch(/Hip, pelvis or thigh/);
-    expect(screen.getByTestId('h-count').textContent).toBe('1 person');
   });
   it('2+ hurt stops at Red after one question', async () => {
-    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-two');
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-two');
     await screen.findByTestId('urgency'); expect(screen.queryByTestId('question-title')).toBeNull();
   });
   it('not breathing shows "Tell 108 now"', async () => {
-    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one'); click('answer-no'); click('answer-unsure');
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-one'); click('answer-no'); click('answer-unsure');
     await screen.findByTestId('tell-108');
   });
   it('Red at km 80 shows the staged plan (stabilise, then Level 1)', async () => {
-    await boot('?lat=12.99&lon=80.01&acc=20'); click('start'); click('answer-two');
+    await boot('?lat=12.99&lon=80.01&acc=20'); click('start'); click('details-continue'); click('answer-two');
     const plan = await screen.findByTestId('staged-plan');
     await waitFor(() => expect(within(plan).getAllByRole('article').map((a) => a.getAttribute('data-hospital'))).toEqual(['H002', 'H001']));
   });
   it('GPS denied -> kilometre entry -> result; bad km is refused, never guessed', async () => {
     vi.stubGlobal('navigator', { ...navigator, onLine: true, geolocation: { watchPosition: (_ok: unknown, err: (e: { code: number }) => void) => { setTimeout(() => err({ code: 1 }), 10); return 1; }, clearWatch: () => {} } });
-    await boot(); click('start');
+    await boot(); click('start'); click('details-continue');
     await screen.findByTestId('loc-problem'); has108();
     click('answer-two');
     await screen.findByTestId('km-input'); expect(screen.getByTestId('gps-hint')).toBeTruthy(); has108();
@@ -78,18 +78,101 @@ describe('helper app, end to end (jsdom)', () => {
     await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
   });
   it('outside the corridor -> off-coverage screen, 108/112 kept, no hospital guessed', async () => {
-    await boot('?lat=13.5&lon=80.5&acc=20'); click('start'); click('answer-two');
+    await boot('?lat=13.5&lon=80.5&acc=20'); click('start'); click('details-continue'); click('answer-two');
     await screen.findByTestId('offcoverage-title'); has108(); expect(screen.queryByTestId('hospital-primary')).toBeNull();
   });
   it('Tamil toggle mid-question keeps the answers and the screen', async () => {
-    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one');
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-one');
     expect(screen.getByTestId('progress').textContent).toBe('Question 2');
-    click('lang-switch');
+    setLang('ta');
     expect(screen.getByTestId('progress').textContent).toBe('கேள்வி 2'); expect(document.documentElement.lang).toBe('ta'); has108();
-    click('lang-switch'); expect(screen.getByTestId('progress').textContent).toBe('Question 2');
+    setLang('en'); expect(screen.getByTestId('progress').textContent).toBe('Question 2');
   });
   it('Back from a question clears the later answers and returns Home from Q1', async () => {
-    await boot(); click('start'); click('answer-one'); click('back');
-    expect(screen.getByTestId('progress').textContent).toBe('Question 1'); click('back'); await screen.findByTestId('start');
+    await boot(); click('start'); click('details-continue'); click('answer-one'); click('back');
+    expect(screen.getByTestId('progress').textContent).toBe('Question 1'); click('back'); await screen.findByTestId('details-title');
+  });
+});
+
+describe('Way 2 precondition (jsdom)', () => {
+  it('live navigation stays disabled until EMS advice is recorded and the destination is confirmed', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue');
+    await screen.findByTestId('choose-way2'); click('choose-way2');
+    const start = () => screen.getByTestId('way2-start') as HTMLButtonElement;
+    expect(start().disabled).toBe(true);
+    expect(screen.getByTestId('nav-block').textContent).toMatch(/Record EMS advice/);
+    click('advice-ems_control'); click('advice-record');
+    expect(start().disabled).toBe(true);
+    expect(screen.getByTestId('nav-block').textContent).toMatch(/Confirm the destination/);
+    click('dest-H001'); click('destination-confirm');
+    expect(start().disabled).toBe(false);
+    click('way2-start');
+    await screen.findByTestId('nav-sheet'); has108();
+  });
+});
+
+describe('Way 1, handover, close and tabs (jsdom)', () => {
+  const toReferral = async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue');
+    await screen.findByTestId('choose-way1');
+  };
+
+  it('Way 1 labels ambulance status as user-reported, never EMS-confirmed, and shows the mock notice', async () => {
+    await toReferral(); click('choose-way1');
+    click('amb-on_the_way');
+    expect(screen.getByTestId('amb-recorded').textContent).toMatch(/user-reported, not EMS-confirmed/);
+    expect(screen.getByTestId('mock-label').textContent).toMatch(/MOCK: not sent to any hospital/);
+    has108();
+  });
+
+  it('handover shows three views from one record; unknowns are shown as unknown', async () => {
+    await toReferral(); click('choose-way1'); click('open-handover');
+    expect(screen.getByTestId('h-count').textContent).toBe('1 person');
+    click('ho-tab-driver');
+    expect(screen.getByTestId('ho-driver').textContent).toMatch(/Destination entrance: Unknown/);
+    click('ho-tab-clinician');
+    const uncertain = screen.getByTestId('h-uncertain').textContent ?? '';
+    expect(uncertain).toMatch(/Able to walk: Unknown/);
+    has108();
+  });
+
+  it('closing needs a reason; the closed record keeps the reason', async () => {
+    await toReferral(); click('choose-way1'); click('open-handover'); click('ho-close');
+    expect((screen.getByTestId('close-submit') as HTMLButtonElement).disabled).toBe(true);
+    click('close-close.r1');
+    click('close-submit');
+    expect(screen.getByTestId('closed-title').textContent).toBe('Incident closed');
+    expect(screen.getByTestId('closed-reason').textContent).toMatch(/Handed over to the receiving team/);
+    has108();
+  });
+
+  it('the bottom nav has four items and switches tabs; Call 108 stays visible on each tab', async () => {
+    await boot();
+    const nav = screen.getByTestId('bottom-nav');
+    expect(nav.querySelectorAll('[role="listitem"]').length).toBe(4);
+    expect(screen.getByTestId('nav-home').getAttribute('aria-current')).toBe('page');
+    has108();
+    click('nav-map'); await screen.findByTestId('hospitals-list'); has108();
+    expect(screen.getByTestId('nav-map').getAttribute('aria-current')).toBe('page');
+    click('nav-report'); await screen.findByTestId('report-title'); has108();
+    click('nav-profile'); await screen.findByTestId('profile-title'); has108();
+    expect(screen.getByTestId('profile-title').textContent).toBe('Profile');
+    click('nav-home'); await screen.findByTestId('start'); has108();
+  });
+});
+
+describe('live navigation report action (jsdom)', () => {
+  it('Report on the navigation sheet opens the handover', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue');
+    await screen.findByTestId('choose-way2'); click('choose-way2');
+    click('advice-ems_control'); click('advice-record'); click('dest-H001'); click('destination-confirm'); click('way2-start');
+    await screen.findByTestId('nav-sheet');
+    fireEvent.click(screen.getByTestId('sheet-grab'));                     // actions show in the expanded snap point
+    fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+    await screen.findByTestId('ho-title');
+    has108();
   });
 });

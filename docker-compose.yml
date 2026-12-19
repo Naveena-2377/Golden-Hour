@@ -1,13 +1,32 @@
-# Prototype stack. OSRM needs data/raw/osm/tamil-nadu.osrm prepared first (see README).
+# Golden Hour 2.0 prototype stack (owner: M2, M2-06). Not a production deployment.
+# - The API publishes NO host port. Put a TLS reverse proxy on the same network in front of api:8000
+#   (docs/v2/07_DEPLOYMENT.md section 5). Do not add a `ports:` entry for api without that proxy.
+# - The release folder is mounted read-only. The active SQLite database lives in the named volume golden-db.
+# - OSRM needs data/raw/osm/tamil-nadu.osrm prepared first (docs/v2/07_DEPLOYMENT.md section 7).
+# - Import the release once before real mode (docs/v2/07_DEPLOYMENT.md section 8):
+#     docker compose run --rm api python -I scripts/v2/import_release.py \
+#       --release-dir /app/data/statewide/releases/demo-001 --db-path /app/data/out/golden-v2.db
 services:
   api:
     build: .
     command: uvicorn api.main:app --host 0.0.0.0 --port 8000
     env_file: .env
-    ports: ["8000:8000"]
-    volumes: ["./data:/app/data"]
+    environment:
+      # Set here so they override .env for the container paths.
+      DATASET_DIR: /app/data/statewide/releases
+      DATABASE_URL: sqlite:////app/data/out/golden-v2.db
+      OSRM_URL: http://osrm:5000
+    expose: ["8000"]
+    volumes:
+      - ./data/statewide/releases:/app/data/statewide/releases:ro
+      - golden-db:/app/data/out
+    depends_on: [osrm]
+    restart: unless-stopped
   osrm:
     image: osrm/osrm-backend
     command: osrm-routed --algorithm mld /data/tamil-nadu.osrm
-    ports: ["5000:5000"]
-    volumes: ["./data/raw/osm:/data"]
+    expose: ["5000"]
+    volumes:
+      - ./data/raw/osm:/data:ro
+volumes:
+  golden-db:

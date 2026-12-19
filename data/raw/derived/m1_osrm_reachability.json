@@ -1,0 +1,501 @@
+{
+  "generated_on": "2026-12-19",
+  "profile": "car (local OSRM v5.26.0 MLD, OSM Geofabrik 2026-12-16)",
+  "hospitals": [
+    {
+      "id": "H001",
+      "name_en": "Rajiv Gandhi Government General Hospital, Chennai",
+      "level": 1,
+      "lat": 13.0806077,
+      "lon": 80.2773314,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 12.28,
+          "osrm_distance_m": 14777.6,
+          "osrm_duration_s": 886.5,
+          "osrm_min": 14.8
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 13.29,
+          "osrm_distance_m": 14450.7,
+          "osrm_duration_s": 841.1,
+          "osrm_min": 14.0
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 14.26,
+          "osrm_distance_m": 15553.7,
+          "osrm_duration_s": 893,
+          "osrm_min": 14.9
+        }
+      ]
+    },
+    {
+      "id": "H002",
+      "name_en": "Government Stanley Medical College Hospital, Chennai",
+      "level": 1,
+      "lat": 13.1064191,
+      "lon": 80.2838792,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 13.74,
+          "osrm_distance_m": 17994.7,
+          "osrm_duration_s": 1039.6,
+          "osrm_min": 17.3
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 14.72,
+          "osrm_distance_m": 17667.7,
+          "osrm_duration_s": 994.2,
+          "osrm_min": 16.6
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 15.62,
+          "osrm_distance_m": 18770.8,
+          "osrm_duration_s": 1046.1,
+          "osrm_min": 17.4
+        }
+      ]
+    },
+    {
+      "id": "H003",
+      "name_en": "Government Kilpauk Medical College Hospital, Chennai",
+      "level": 1,
+      "lat": 13.0785984,
+      "lon": 80.2433369,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 8.62,
+          "osrm_distance_m": 10964.1,
+          "osrm_duration_s": 688,
+          "osrm_min": 11.5
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 9.63,
+          "osrm_distance_m": 10637.1,
+          "osrm_duration_s": 642.6,
+          "osrm_min": 10.7
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 10.59,
+          "osrm_distance_m": 11740.2,
+          "osrm_duration_s": 694.5,
+          "osrm_min": 11.6
+        }
+      ]
+    },
+    {
+      "id": "H004",
+      "name_en": "Government Omandurar Medical College Hospital, Chennai",
+      "level": 2,
+      "lat": 13.0673306,
+      "lon": 80.2750872,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 11.87,
+          "osrm_distance_m": 14851.5,
+          "osrm_duration_s": 903.3,
+          "osrm_min": 15.1
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 12.89,
+          "osrm_distance_m": 14524.6,
+          "osrm_duration_s": 857.9,
+          "osrm_min": 14.3
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 13.88,
+          "osrm_distance_m": 15627.6,
+          "osrm_duration_s": 909.8,
+          "osrm_min": 15.2
+        }
+      ]
+    },
+    {
+      "id": "H005",
+      "name_en": "Government Royapettah Hospital, Chennai",
+      "level": 2,
+      "lat": 13.0544912,
+      "lon": 80.2651496,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 10.81,
+          "osrm_distance_m": 15965,
+          "osrm_duration_s": 992.7,
+          "osrm_min": 16.5
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 11.81,
+          "osrm_distance_m": 15638,
+          "osrm_duration_s": 947.3,
+          "osrm_min": 15.8
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 12.82,
+          "osrm_distance_m": 16741.1,
+          "osrm_duration_s": 999.2,
+          "osrm_min": 16.7
+        }
+      ]
+    },
+    {
+      "id": "H006",
+      "name_en": "Institute of Child Health and Hospital for Children, Egmore, Chennai",
+      "level": 2,
+      "lat": 13.0735496,
+      "lon": 80.257025,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 9.99,
+          "osrm_distance_m": 12975.2,
+          "osrm_duration_s": 787.6,
+          "osrm_min": 13.1
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 11.0,
+          "osrm_distance_m": 12648.2,
+          "osrm_duration_s": 742.2,
+          "osrm_min": 12.4
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 11.98,
+          "osrm_distance_m": 13751.3,
+          "osrm_duration_s": 794.1,
+          "osrm_min": 13.2
+        }
+      ]
+    },
+    {
+      "id": "H007",
+      "name_en": "Government Peripheral Hospital, Periyar Nagar, Chennai",
+      "level": 3,
+      "lat": 13.1153048,
+      "lon": 80.2233851,
+      "routes": [
+        {
+          "point_id": "P0140F",
+          "km": 14.0,
+          "straight_km": 8.64,
+          "osrm_distance_m": 14487.7,
+          "osrm_duration_s": 974.4,
+          "osrm_min": 16.2
+        },
+        {
+          "point_id": "P0150F",
+          "km": 15.0,
+          "straight_km": 9.46,
+          "osrm_distance_m": 14325.2,
+          "osrm_duration_s": 930.7,
+          "osrm_min": 15.5
+        },
+        {
+          "point_id": "P0160F",
+          "km": 16.0,
+          "straight_km": 10.18,
+          "osrm_distance_m": 15428.3,
+          "osrm_duration_s": 982.6,
+          "osrm_min": 16.4
+        }
+      ]
+    },
+    {
+      "id": "H008",
+      "name_en": "Government Chengalpattu Medical College Hospital",
+      "level": 1,
+      "lat": 12.6757833,
+      "lon": 79.9796443,
+      "routes": [
+        {
+          "point_id": "P0490F",
+          "km": 49.0,
+          "straight_km": 29.32,
+          "osrm_distance_m": 43410.2,
+          "osrm_duration_s": 2214.3,
+          "osrm_min": 36.9
+        },
+        {
+          "point_id": "P0480F",
+          "km": 48.0,
+          "straight_km": 29.63,
+          "osrm_distance_m": 37910.2,
+          "osrm_duration_s": 2135.6,
+          "osrm_min": 35.6
+        },
+        {
+          "point_id": "P0510F",
+          "km": 51.0,
+          "straight_km": 29.65,
+          "osrm_distance_m": 44662.4,
+          "osrm_duration_s": 2330.5,
+          "osrm_min": 38.8
+        }
+      ]
+    },
+    {
+      "id": "H009",
+      "name_en": "Government Sriperumbudur Taluk Hospital",
+      "level": 3,
+      "lat": 12.9567121,
+      "lon": 79.9449356,
+      "routes": [
+        {
+          "point_id": "P0420F",
+          "km": 42.0,
+          "straight_km": 0.58,
+          "osrm_distance_m": 2716.6,
+          "osrm_duration_s": 193.7,
+          "osrm_min": 3.2
+        },
+        {
+          "point_id": "P0410F",
+          "km": 41.0,
+          "straight_km": 0.59,
+          "osrm_distance_m": 1643.5,
+          "osrm_duration_s": 142.6,
+          "osrm_min": 2.4
+        },
+        {
+          "point_id": "P0400F",
+          "km": 40.0,
+          "straight_km": 1.39,
+          "osrm_distance_m": 1661.2,
+          "osrm_duration_s": 139.1,
+          "osrm_min": 2.3
+        }
+      ]
+    },
+    {
+      "id": "H010",
+      "name_en": "Government Kancheepuram District Headquarters Hospital",
+      "level": 2,
+      "lat": 12.83311,
+      "lon": 79.710257,
+      "routes": [
+        {
+          "point_id": "P0680F",
+          "km": 68.0,
+          "straight_km": 4.27,
+          "osrm_distance_m": 8658.9,
+          "osrm_duration_s": 445.2,
+          "osrm_min": 7.4
+        },
+        {
+          "point_id": "P0690F",
+          "km": 69.0,
+          "straight_km": 4.39,
+          "osrm_distance_m": 7618.5,
+          "osrm_duration_s": 401.2,
+          "osrm_min": 6.7
+        },
+        {
+          "point_id": "P0670F",
+          "km": 67.0,
+          "straight_km": 4.52,
+          "osrm_distance_m": 9699.3,
+          "osrm_duration_s": 489.2,
+          "osrm_min": 8.2
+        }
+      ]
+    },
+    {
+      "id": "H011",
+      "name_en": "Government Wallajabad Taluk Hospital",
+      "level": 3,
+      "lat": 12.7939715,
+      "lon": 79.8175725,
+      "routes": [
+        {
+          "point_id": "P0610F",
+          "km": 61.0,
+          "straight_km": 10.41,
+          "osrm_distance_m": 15651.4,
+          "osrm_duration_s": 1338,
+          "osrm_min": 22.3
+        },
+        {
+          "point_id": "P0620F",
+          "km": 62.0,
+          "straight_km": 10.44,
+          "osrm_distance_m": 28744.9,
+          "osrm_duration_s": 1303.8,
+          "osrm_min": 21.7
+        },
+        {
+          "point_id": "P0600F",
+          "km": 60.0,
+          "straight_km": 10.63,
+          "osrm_distance_m": 16693.4,
+          "osrm_duration_s": 1382.2,
+          "osrm_min": 23.0
+        }
+      ]
+    },
+    {
+      "id": "H012",
+      "name_en": "Government Walajapet District Headquarters Hospital",
+      "level": 3,
+      "lat": 12.924747,
+      "lon": 79.3576004,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 0.09,
+          "osrm_distance_m": 50,
+          "osrm_duration_s": 2.1,
+          "osrm_min": 0.0
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 0.99,
+          "osrm_distance_m": 990.1,
+          "osrm_duration_s": 42,
+          "osrm_min": 0.7
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 1.99,
+          "osrm_distance_m": 2030.8,
+          "osrm_duration_s": 86.1,
+          "osrm_min": 1.4
+        }
+      ]
+    },
+    {
+      "id": "H013",
+      "name_en": "Government Vellore Medical College Hospital",
+      "level": 1,
+      "lat": 12.8441327,
+      "lon": 79.1366903,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 25.55,
+          "osrm_distance_m": 36965.2,
+          "osrm_duration_s": 1964.2,
+          "osrm_min": 32.7
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 26.51,
+          "osrm_distance_m": 38005.2,
+          "osrm_duration_s": 2008.3,
+          "osrm_min": 33.5
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 27.35,
+          "osrm_distance_m": 39045.9,
+          "osrm_duration_s": 2052.4,
+          "osrm_min": 34.2
+        }
+      ]
+    },
+    {
+      "id": "H014",
+      "name_en": "Government Ambur Taluk Hospital",
+      "level": 3,
+      "lat": 12.78666,
+      "lon": 78.716907,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 71.1,
+          "osrm_distance_m": 78080.7,
+          "osrm_duration_s": 4385.7,
+          "osrm_min": 73.1
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 72.11,
+          "osrm_distance_m": 79120.8,
+          "osrm_duration_s": 4429.8,
+          "osrm_min": 73.8
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 73.01,
+          "osrm_distance_m": 80161.5,
+          "osrm_duration_s": 4473.9,
+          "osrm_min": 74.6
+        }
+      ]
+    },
+    {
+      "id": "H015",
+      "name_en": "Government Gudiyatham Taluk Hospital",
+      "level": 3,
+      "lat": 12.9451141,
+      "lon": 78.8703659,
+      "routes": [
+        {
+          "point_id": "P1070F",
+          "km": 107.0,
+          "straight_km": 52.8,
+          "osrm_distance_m": 60274.9,
+          "osrm_duration_s": 2955.5,
+          "osrm_min": 49.3
+        },
+        {
+          "point_id": "P1060F",
+          "km": 106.0,
+          "straight_km": 53.84,
+          "osrm_distance_m": 61314.9,
+          "osrm_duration_s": 2999.6,
+          "osrm_min": 50.0
+        },
+        {
+          "point_id": "P1050F",
+          "km": 105.0,
+          "straight_km": 54.83,
+          "osrm_distance_m": 62355.6,
+          "osrm_duration_s": 3043.7,
+          "osrm_min": 50.7
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+"""/v2 router. Owner: M2.
+
+Includes one router per area from api/v2/routes. Each route module declares full /v2 paths with the
+operationIds from contracts/v2/openapi.yaml. The voice WebSocket (/v2/ws/voice) is not here; it lives in
+api/v2/voice_gateway.py.
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from api.v2.routes import assessment, assets, guidance, health, hospitals, navigation, referrals
+
+router = APIRouter()
+for _module in (health, assets, hospitals, assessment, referrals, navigation, guidance):
+    router.include_router(_module.router)

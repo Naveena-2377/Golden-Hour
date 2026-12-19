@@ -1,76 +1,190 @@
-/* OWNER: M4. Reset + layout primitives. Hand-written CSS, no UI kit. */
+/* Golden Hour 2.0 base styles and component classes. Hand-written, no UI kit. */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: var(--fs-body)/var(--lh) var(--font-en); }
-html[lang="ta"] body { font-family: var(--font-ta); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 5px #000; }
-button, a { -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; background: var(--gh-white); }
+body { margin: 0; background: var(--gh-white); color: var(--gh-ink); font: 400 var(--gh-fs-body)/1.45 var(--gh-font); }
+html[lang="ta"] body { font-family: var(--gh-font-ta); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gh-ink); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: var(--gh-fs-title); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
+.gh-muted { color: var(--gh-grey-600); }
+.gh-small { font-size: var(--gh-fs-small); color: var(--gh-grey-600); }
+.gh-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.app { min-height: 100dvh; display: flex; flex-direction: column; padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); }
-h1 { font-size: var(--fs-heading); line-height: 1.25; margin: 0 0 var(--s-3); }
-p { margin: 0 0 var(--s-3); }
-.small { font-size: var(--fs-small); color: var(--muted); }
-.main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-4); }
-.stack { display: flex; flex-direction: column; gap: var(--s-3); }
-.footer-actions { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom, 0px)); }
-.footer-actions .inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s-2); }
+/* App frame. The emergency bar is fixed at the top and sits above every overlay (z-index > 1000). */
+.gh-app { min-height: 100dvh; display: flex; flex-direction: column; padding-top: calc(var(--gh-bar-h) + env(safe-area-inset-top, 0px)); }
+.gh-app--nav { height: 100dvh; }
+.gh-main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: var(--gh-s-4) var(--gh-screen-pad) var(--gh-s-8); display: flex; flex-direction: column; gap: var(--gh-s-4); }
+.gh-main--tabbed { padding-bottom: calc(var(--gh-nav-h) + 40px); }
+.gh-stack { display: flex; flex-direction: column; gap: var(--gh-s-3); }
+.gh-footer { position: sticky; bottom: 0; z-index: 10; background: linear-gradient(to top, var(--gh-white) 70%, rgba(253, 252, 253, 0)); padding: var(--gh-s-3) var(--gh-screen-pad) calc(var(--gh-s-3) + env(safe-area-inset-bottom, 0px)); }
+.gh-footer .gh-stack { max-width: 560px; margin: 0 auto; }
 
-/* Emergency bar: fixed, high contrast, always on top of everything */
-.eb { position: fixed; inset: 0 0 auto 0; z-index: 1000; height: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
-  display: flex; gap: 2px; background: #000; }
-.eb a { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--target);
-  background: var(--emergency); color: var(--emergency-fg); font-weight: 700; text-decoration: none; font-size: var(--fs-body); padding: 0 var(--s-2); text-align: center; }
-.eb a:focus-visible { outline-offset: -4px; }
+/* Emergency bar: fixed, always visible, holds Call 108 */
+.gh-bar { position: fixed; inset: 0 0 auto 0; z-index: 1100; height: calc(var(--gh-bar-h) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) var(--gh-screen-pad) 0;
+  display: flex; align-items: center; gap: var(--gh-s-2); background: rgba(253, 252, 253, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.gh-bar__spacer { flex: 1; }
 
-/* Banners */
-.banner { padding: var(--s-2) var(--s-4); font-size: var(--fs-small); font-weight: 600; text-align: center; border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); }
-.banner--demo { background: #000; color: #fff; border: 0; letter-spacing: .02em; }
-.notice { padding: var(--s-3); border-radius: var(--radius); background: var(--warn-bg); color: var(--warn-fg); border: 2px solid var(--warn-line); font-size: var(--fs-small); }
+/* Chips */
+.gh-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: var(--gh-radius-pill); font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; background: var(--gh-surface); color: var(--gh-ink); }
+.gh-chip--demo { background: var(--gh-ink); color: #FFFFFF; }
+.gh-chip--red { background: var(--gh-red-2); color: #FFFFFF; }
+.gh-chip--evidence { background: var(--gh-white); color: var(--gh-ink); box-shadow: inset 0 0 0 1px var(--gh-line); }
+.gh-chip--grey { background: var(--gh-surface-2); color: var(--gh-grey-600); }
+.gh-chip--ok { background: #EAF6EE; color: #17633A; }
 
-/* Buttons */
-.btn { display: flex; align-items: center; justify-content: center; gap: var(--s-2); width: 100%; min-height: var(--target); padding: var(--s-3) var(--s-4);
-  border-radius: var(--radius); border: 2px solid var(--accent); background: var(--accent); color: var(--accent-fg); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-.btn--secondary { background: var(--bg); color: var(--accent); }
-.btn--danger { background: var(--emergency); border-color: var(--emergency); color: var(--emergency-fg); min-height: 64px; font-size: 20px; }
-.btn--big { min-height: 72px; font-size: 22px; }
-.btn[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; min-height: var(--target); padding: 0 var(--s-2); text-decoration: underline; cursor: pointer; }
-.topline { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+/* Pill buttons: red = emergency only, ink = default action, secondary = neutral */
+.gh-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--gh-pill-h); padding: 0 22px; border: 0; border-radius: var(--gh-radius-pill); font-size: 17px; font-weight: 600; text-align: center; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: opacity var(--gh-dur-fade) var(--gh-ease-fade); }
+.gh-pill--block { width: 100%; }
+.gh-pill--red { background: var(--gh-red); color: #FFFFFF; }
+.gh-pill--ink { background: var(--gh-ink); color: #FFFFFF; }
+.gh-pill--secondary { background: #FFFFFF; color: var(--gh-ink); box-shadow: var(--gh-shadow-1); }
+.gh-pill--small { min-height: var(--gh-target); font-size: 15px; padding: 0 16px; }
+.gh-pill:disabled { opacity: .4; cursor: not-allowed; }
+.gh-link-button { background: none; border: 0; padding: 0 var(--gh-s-2); min-height: var(--gh-target); color: var(--gh-ink); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.gh-icon-button { width: var(--gh-target); height: var(--gh-target); border: 0; border-radius: 50%; background: #FFFFFF; color: var(--gh-ink); box-shadow: var(--gh-shadow-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.gh-icon-button:disabled { opacity: .4; }
 
-/* Urgency badge: colour + shape + word */
-.urgency { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--radius); font-weight: 800; font-size: 22px; }
-.urgency svg { flex: none; width: 36px; height: 36px; }
-.urgency--red { background: var(--red); color: var(--red-fg); }
-.urgency--yellow { background: var(--yellow); color: var(--yellow-fg); }
-.urgency--green { background: var(--green); color: var(--green-fg); }
-.card { border: 2px solid var(--line); border-radius: var(--radius); padding: var(--s-4); background: var(--surface); }
+/* Cards */
+.gh-card { background: var(--gh-surface); border-radius: var(--gh-radius-card); padding: var(--gh-s-4); box-shadow: var(--gh-shadow-1); display: flex; flex-direction: column; gap: var(--gh-s-3); }
+.gh-card--white { background: #FFFFFF; }
+.gh-card__title { font-size: var(--gh-fs-card-title); font-weight: 600; }
 
-/* Q4 tiles: 1 column on narrow phones (and Tamil), 2 from 400px */
-.tiles { display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
-@media (min-width: 400px) { .tiles { grid-template-columns: 1fr 1fr; } }
-.tile { position: relative; display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-2) var(--s-3); text-align: left;
-  border: 2px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: var(--fs-small); cursor: pointer; }
-.tile__icon { font-size: 28px; flex: none; width: 36px; text-align: center; }
-.tile__label { flex: 1; overflow-wrap: anywhere; }
-.tile__tick { font-weight: 800; font-size: 22px; }
-.tile[aria-pressed="true"] { border-color: var(--accent); background: #e6efff; box-shadow: inset 0 0 0 2px var(--accent); }
-.progress { font-size: var(--fs-small); color: var(--muted); font-weight: 600; }
+/* Radio rows (contact status, ambulance status, advice source) */
+.gh-radio-group { display: flex; flex-direction: column; gap: var(--gh-s-2); border: 0; padding: 0; margin: 0; }
+.gh-radio { display: flex; align-items: center; justify-content: space-between; gap: var(--gh-s-3); width: 100%; min-height: 52px; padding: 12px 14px; border-radius: var(--gh-radius-input); border: 1.5px solid var(--gh-line); background: #FFFFFF; text-align: left; cursor: pointer; }
+.gh-radio[aria-checked="true"] { border-color: var(--gh-red); background: var(--gh-red-tint); }
+.gh-radio__mark { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--gh-line); display: inline-flex; align-items: center; justify-content: center; }
+.gh-radio[aria-checked="true"] .gh-radio__mark { border-color: var(--gh-red); color: var(--gh-red); }
+.gh-radio__sub { display: block; font-size: var(--gh-fs-small); color: var(--gh-grey-600); }
+/* Non-emergency choices: ink selection, not red (red is for emergency actions only). */
+.gh-radio--ink[aria-checked="true"] { border-color: var(--gh-ink); background: var(--gh-surface); }
+.gh-radio--ink[aria-checked="true"] .gh-radio__mark { border-color: var(--gh-ink); background: var(--gh-ink); color: #FFFFFF; }
 
-.field { width: 100%; min-height: var(--target); padding: var(--s-3); font: inherit; font-size: 24px; border: 2px solid var(--fg); border-radius: var(--radius); background: var(--bg); color: var(--fg); }
-.field[aria-invalid="true"] { border-color: var(--red); }
+/* Inputs */
+.gh-field { width: 100%; min-height: var(--gh-target); padding: 10px 14px; border-radius: var(--gh-radius-input); border: 1px solid var(--gh-line); background: var(--gh-surface-2); font-size: 18px; }
+.gh-field[aria-invalid="true"] { border-color: var(--gh-red); }
+.gh-select { appearance: none; -webkit-appearance: none; min-height: var(--gh-target); padding: 8px 34px 8px 14px; border-radius: var(--gh-radius-pill); border: 0; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231B1B1A' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; box-shadow: var(--gh-shadow-1); font-weight: 600; font-size: 15px; cursor: pointer; }
 
-.hname { font-size: var(--fs-body); margin: 0; font-weight: 800; }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.chip { padding: var(--s-1) var(--s-3); border: 2px solid var(--line); border-radius: 999px; background: var(--bg); font-size: var(--fs-small); font-weight: 600; }
-.chip--strong { border-color: var(--fg); font-weight: 800; }
-.bigtext { font-size: var(--fs-heading); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.bigtext--sub { font-size: var(--fs-body); font-weight: 700; }
-.stage { display: flex; flex-direction: column; gap: var(--s-2); }
-.stage__label { font-weight: 800; }
-.sectionlabel { font-weight: 800; margin: 0; }
+/* Urgency (colour + shape + word, NFR-06). Red is reserved for the emergency state. */
+.gh-urgency { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 12px 6px 8px; border-radius: var(--gh-radius-pill); font-weight: 700; font-size: 14px; }
+.gh-urgency svg { width: 22px; height: 22px; }
+.gh-urgency--red { background: var(--gh-red-2); color: #FFFFFF; }
+.gh-urgency--yellow { background: #FFD23F; color: var(--gh-ink); }
+.gh-urgency--green { background: var(--gh-green); color: #FFFFFF; }
 
-.dl { margin: 0; display: grid; gap: var(--s-1); }
-.dl dt { font-size: var(--fs-small); color: var(--muted); font-weight: 700; margin-top: var(--s-3); }
-.dl dd { margin: 0; font-size: var(--fs-body); font-weight: 700; }
-.dl ul { margin: 0; padding-left: 1.2em; }
+/* Notices (plain, not emergency red) */
+.gh-notice { padding: 12px 14px; border-radius: var(--gh-radius-input); background: var(--gh-surface-2); color: var(--gh-ink); font-size: var(--gh-fs-small); }
+
+/* Floating bottom navigation: black pill, four items, white capsule for the active item */
+.gh-nav { position: fixed; z-index: 1050; left: var(--gh-nav-inset); right: var(--gh-nav-inset); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: var(--gh-nav-h); border-radius: var(--gh-radius-pill); background: var(--gh-ink); box-shadow: var(--gh-shadow-nav); padding: 8px; }
+.gh-nav__list { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; align-items: center; }
+.gh-nav__capsule { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: var(--gh-radius-pill); background: #FFFFFF; transform: translateX(0); transition: transform var(--gh-dur-capsule) var(--gh-ease-spring); pointer-events: none; }
+.gh-nav__item { position: relative; z-index: 1; height: 100%; border: 0; background: none; color: rgba(255, 255, 255, .6); display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: var(--gh-radius-pill); }
+.gh-nav__item[aria-current="page"] { color: var(--gh-ink); }
+.gh-nav__item svg { width: 24px; height: 24px; }
+
+/* Landing */
+.gh-hero { position: relative; margin: calc(var(--gh-s-2) * -1) calc(var(--gh-screen-pad) * -1) 0; height: 470px; overflow: hidden; background: #EDEEEE; }
+.gh-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 70%; }
+.gh-hero__text { position: absolute; left: var(--gh-screen-pad); right: var(--gh-screen-pad); top: 16px; }
+.gh-display { font-size: var(--gh-fs-display); font-weight: 700; line-height: var(--gh-lh-display); letter-spacing: -0.02em; }
+.gh-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gh-s-3); }
+.gh-tile-card { display: flex; flex-direction: column; gap: var(--gh-s-3); min-height: 116px; padding: var(--gh-s-4); border-radius: var(--gh-radius-card); background: #FFFFFF; box-shadow: var(--gh-shadow-1); border: 0; text-align: left; cursor: pointer; font-weight: 600; font-size: 16px; }
+
+/* Assessment: voice assistant */
+.gh-mic-stage { position: relative; display: flex; align-items: center; justify-content: center; height: 216px; }
+.gh-mic { position: relative; z-index: 2; width: 104px; height: 104px; border-radius: 50%; border: 0; background: var(--gh-red-2); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 28px rgba(227, 44, 53, .35); cursor: pointer; }
+.gh-mic:disabled { background: #B9BBBB; box-shadow: none; cursor: not-allowed; }
+.gh-halo { position: absolute; border-radius: 50%; background: rgba(227, 44, 53, .08); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.gh-halo--1 { width: 176px; height: 176px; }
+.gh-halo--2 { width: 230px; height: 230px; background: rgba(227, 44, 53, .05); }
+/* Pulse: only while listening (the class is set by VoiceMicStage when the mic is live). Transform and opacity only. */
+.gh-halo--pulse { animation: gh-halo var(--gh-dur-halo) var(--gh-ease-fade) infinite; }
+.gh-halo--pulse.gh-halo--2 { animation-delay: 400ms; }
+@keyframes gh-halo { from { transform: translate(-50%, -50%) scale(1); opacity: .9; } to { transform: translate(-50%, -50%) scale(1.12); opacity: 0; } }
+.gh-voice { display: flex; flex-direction: column; gap: var(--gh-s-3); }
+.gh-wave { display: flex; align-items: center; gap: 6px; height: 40px; }
+.gh-wave span { display: block; width: 4px; height: 28px; border-radius: 2px; background: #C9CACA; transform: scaleY(0.15); }
+.gh-wave[data-live="true"] span { background: #6B6B6B; }
+.gh-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gh-s-2); }
+.gh-quick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border: 0; border-radius: var(--gh-radius-input); background: var(--gh-surface); font-size: var(--gh-fs-small); font-weight: 600; text-align: center; cursor: pointer; }
+.gh-quick button:disabled { opacity: .5; cursor: not-allowed; }
+.gh-stop { align-self: center; width: 60px; height: 60px; border-radius: 16px; border: 0; background: var(--gh-red-2); box-shadow: 0 8px 20px rgba(227, 44, 53, .3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.gh-stop:disabled { background: #D9D9D9; box-shadow: none; cursor: not-allowed; }
+.gh-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gh-s-2); }
+.gh-tile { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: var(--gh-radius-input); border: 1.5px solid var(--gh-line); background: #FFFFFF; text-align: left; font-size: var(--gh-fs-small); cursor: pointer; }
+.gh-tile[aria-pressed="true"] { border-color: var(--gh-ink); }
+
+/* Recommended care */
+.gh-hcard { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--gh-radius-card); background: var(--gh-surface); box-shadow: var(--gh-shadow-1); position: relative; }
+.gh-hcard__head { display: flex; gap: 12px; align-items: flex-start; }
+.gh-hcard__icon { flex: none; width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.gh-badge-recommended { position: absolute; top: 12px; right: 12px; padding: 3px 9px; border-radius: var(--gh-radius-pill); background: var(--gh-red-2); color: #FFFFFF; font-size: 12px; font-weight: 700; }
+.gh-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #FFFFFF; border-radius: 16px; padding: 12px; }
+.gh-eta { font-size: 26px; font-weight: 700; line-height: 1.1; }
+.gh-eta--road { color: var(--gh-red-text); }
+.gh-eta--unavailable { font-size: 16px; font-weight: 600; color: var(--gh-grey-600); }
+/* Pack-derived time: neutral grey, never red. Only routing output (gh-eta--road) is red. */
+.gh-eta--pack { font-size: 20px; font-weight: 700; color: var(--gh-grey-600); }
+.gh-eta-pack-note { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--gh-grey-600); }
+.gh-eta-inline { display: block; font-size: 14px; font-weight: 700; color: var(--gh-grey-600); }
+.gh-eta-inline--road { color: var(--gh-red-text); }
+.gh-eta-inline--pack .gh-eta-pack-note { font-size: 11px; }
+.gh-why { background: var(--gh-surface); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.gh-check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--gh-fs-small); }
+.gh-check-list li { display: flex; gap: 8px; align-items: flex-start; }
+.gh-list-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; border-radius: var(--gh-radius-input); background: #FFFFFF; box-shadow: var(--gh-shadow-1); text-align: left; cursor: pointer; }
+
+/* Dialog (call simulation) */
+.gh-scrim { position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; padding: 24px; animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+.gh-dialog { width: min(100%, 360px); background: #FFFFFF; border-radius: 24px; padding: 24px 20px 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: 18px; animation: gh-rise var(--gh-dur-enter) var(--gh-ease-enter); }
+.gh-dialog p { font-size: 16px; line-height: 1.45; }
+@keyframes gh-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gh-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Map page and live navigation */
+.gh-nav-screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.gh-nav-map { position: relative; flex: 1; min-height: 240px; }
+.gh-sheet { position: relative; z-index: 1000; flex: none; border-radius: var(--gh-radius-sheet) var(--gh-radius-sheet) 0 0; background: #FDFCFD; box-shadow: 0 -8px 24px rgba(0, 0, 0, .08); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.gh-sheet__body { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.gh-sheet__handle { width: 36px; height: 5px; border-radius: 3px; background: var(--gh-line); margin: 12px auto 0; }
+/* Floating sheet (nav/BottomSheet.tsx). Its height is fixed at the expanded point; collapse is a translateY, so the
+   sheet never animates its height. It settles with the enter curve and does not transition while the finger is on it. */
+.gh-sheet--floating { position: absolute; left: 0; right: 0; bottom: 0; top: auto; z-index: 1000; will-change: transform; transition: transform var(--gh-dur-enter) var(--gh-ease-enter); }
+.gh-sheet--dragging { transition: none; }
+.gh-sheet__grab { display: flex; justify-content: center; width: 100%; min-height: var(--gh-target); padding: 0; background: none; border: 0; cursor: grab; touch-action: none; }
+.gh-sheet__grab .gh-sheet__handle { margin: 12px auto 0; }
+.gh-sheet__content { height: calc(100% - 48px); overflow: auto; }
+.gh-nav-status { position: absolute; top: 64px; left: 0; right: 0; z-index: 1001; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+.gh-nav-status > * { pointer-events: auto; }
+
+/* Dense hospital lists */
+.gh-hosp-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Motion (MOTION.md sections 2, 5). Screen content fades in with a 12 px rise on mount; the app frame
+   (emergency bar, nav) is outside the animated element so fixed positioning is not affected. */
+.gh-screen-enter { animation: gh-screen-in var(--gh-dur-screen) var(--gh-ease-fade) both; }
+@keyframes gh-screen-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Press feedback: scale 0.97 on press (instant), back over 120 ms on release. Disabled controls do not scale. */
+.gh-pill, .gh-icon-button, .gh-mic, .gh-stop, .gh-radio, .gh-tile, .gh-tile-card, .gh-list-row, .gh-quick button, .gh-nav__item, .gh-link-button {
+  transition: transform var(--gh-dur-press) var(--gh-ease-press), opacity var(--gh-dur-fade) var(--gh-ease-fade);
+}
+.gh-pill:active:not(:disabled), .gh-icon-button:active:not(:disabled), .gh-mic:active:not(:disabled), .gh-stop:active:not(:disabled),
+.gh-radio:active, .gh-tile:active, .gh-tile-card:active, .gh-list-row:active, .gh-quick button:active:not(:disabled), .gh-nav__item:active {
+  transform: scale(var(--gh-press-scale));
+}
+
+/* Reduced motion (DESIGN_SPEC section 5): no halos, no sliding, no rise. State changes are opacity-only.
+   The waveform bars still follow the real level; they are information, not decoration. Press scale is kept. */
+@media (prefers-reduced-motion: reduce) {
+  .gh-screen-enter { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade) both; }
+  .gh-halo--pulse { animation: none; }
+  .gh-nav__capsule { transition: none; }
+  .gh-nav__capsule--fade { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+  .gh-scrim { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+  .gh-dialog { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
+  .gh-sheet { transition: none; }
+}

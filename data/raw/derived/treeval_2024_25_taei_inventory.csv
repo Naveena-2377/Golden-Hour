@@ -1,0 +1,112 @@
+annexure_row,report_page,name,district,facility_type,level
+1,46,"Govt, Chengalpattu Medical College Hospital",Chengalpattu,MCH,I
+2,46,"Govt, Thoothukudi Medical College Hospital",Thoothukudi,MCH,II
+3,46,"Govt, Dharmapuri Medical College Hospital",Dharmapuri,MCH,I
+4,46,"Govt, Rajaji Hospital,Madurai",Madurai,MCH,I
+5,46,"Govt, Pudukottai Medical College Hospital",Pudukottai,MCH,II
+6,46,"Govt, Thanjavur Medical College Hospital",Thanjavur,MCH,I
+7,46,"Govt, Mohan Kumaramangalam MC Hospital,Salem",Salem,MCH,I
+8,46,"Govt, Kanyakumari Medical College Hospital",Kanyakumari,MCH,II
+9,46,"Govt, Tirunelveli Medical College Hospital",Tirunelveli,MCH,I
+10,46,"Govt, Vellore Medical College Hospital",Vellore,MCH,I
+11,46,"Govt, Mahatma Gandhi Memorial Hospital",Trichy,MCH,I
+12,46,"Govt, Villupuram Medical College Hospital",Villupuram,MCH,I
+13,46,"Govt, Kilpauk Medical College Hospital",Chennai,MCH,I
+14,46,"Govt, Karur Medical College Hospital",Karur,MCH,II
+15,46,"Govt, Sivaganga Medical College Hospital",Sivaganga,MCH,II
+16,46,"Govt, Coimbatore Medical College Hospital",Coimbatore,MCH,I
+17,46,"Govt, Omandurar Medical College Hospital",Chennai,MCH,II
+18,46,"Govt, Royapettah Hospital, Chennai-04",Chennai,GH,II
+19,46,"Govt, Thiruvarur Medical College Hospital",Thiruvarur,MCH,II
+20,46,"Govt, Rajiv Gandhi Govt General Hospital",Chennai,MCH,I
+21,46,"Govt, Stanley Medical College Hospital",Chennai,MCH,I
+22,46,"Govt, Theni Medical College Hospital",Theni,MCH,II
+23,46,"Govt, Institute of Child Health and Hospital for Children",Chennai,GH,II
+24,46,"Govt, Esi Coimbatore MCH",Coimbatore,MCH,II
+25,46,"Govt, IRT Perundurai Medical College",Erode,MCH,II
+26,46,"Govt, Rajah muthiah Medical college",Cuddalore,MCH,II
+27,47,"Govt, Thiruvannamalai Medical College Hospital",Thiruvannamalai,MCH,II
+28,47,"Govt, Dindigul Medical College Hospital",Dindigul,MCH,II
+29,47,"Govt, Ramanathapuram Medical College Hospital",Ramanathapuram,MCH,II
+30,47,"Govt, Uthagamandalam Medical College Hospital",Ooty,MCH,II
+31,47,"Govt, Virudhunagar Medical College Hospital",Virudhunagar,MCH,II
+32,47,"Govt, Tiruppur Medical College Hospital",Tiruppur,MCH,II
+33,47,"Govt, Nagapattinam Medical College Hospital",Nagapattinam,MCH,II
+34,47,"Govt, Thiruvallur Medical College Hospital",Thiruvallur,MCH,II
+35,47,"Govt, Namakkal Medical College Hospital",Namakkal,MCH,II
+36,47,"Govt, Krishnagiri Medical College Hospital",Krishnagiri,MCH,II
+37,47,"Govt, Kallakurichi Medical College Hospital",Kallakurichi,MCH,II
+38,47,"Govt, Ariyalur Medical College Hospital",Ariyalur,MCH,II
+39,47,"Govt, District Headquarters Hospital, Kumbakonam,",Thanjavur,DHQH,III
+40,47,"Govt, Hospital Harur",Dharmapuri,TK,III
+41,47,"Govt, Taluk Hospital, Tambaram",Chengalpattu,DHQH,III
+42,47,"Govt, District Headquarters Hospital, Mettur Dam",Salem,DHQH,III
+43,47,"Govt, Taluk Hospital, Rajapalayam",Virudhunagar,DHQH,III
+44,47,"Govt, District Headquarters Hospital, Cheyyar,",Thiruvannamalai,DHQH,III
+45,47,"Govt, Taluk Hospital, Melur",Madurai,TK,III
+46,47,"Govt, District Headquarters Hospital, Kancheepuram",Kancheepuram,DHQH,II
+47,47,"Govt, District Headquarters Hospital, Pennagaram",Dharmapuri,DHQH,III
+48,47,"Govt, District Headquarters Hospital, Pollachi",Coimbatore,DHQH,III
+49,47,"Govt, Ambur Taluk Hospital",Tirupattur,TK,III
+50,47,"Govt, District Headquarters Hospital, Walajapet",Ranipet,DHQH,III
+51,47,"Govt,Taluk Hospital, Palani",Dindigul,DHQH,III
+52,47,"Govt, District Headquarters Hospital, Erode",Erode,DHQH,II
+53,48,"Govt, District Headquarters Hospital, Tenkasi",Tenkasi,DHQH,III
+54,48,"Govt, Jayamkondan Taluk Hospital",Ariyalur,DHQH,III
+55,48,"Govt,Thuraiyur Taluk Hospital",Trichy,TK,III
+56,48,"Govt, District Headquarters Hospital, Kovilpatti",Thoothukudi,DHQH,III
+57,48,"Govt, Aruppukottai Hospital",Virudhunagar,DHQH,III
+58,48,"Govt, District Headquarters Hospital, Periyakulam",Theni,DHQH,III
+59,48,"Govt, District Headquarters Hospital, Usilampatti",Madurai,DHQH,III
+60,48,"Govt, District Headquarters Hospital, Perambalur",Perambalur,DHQH,II
+61,48,"Govt, Taluk Hospital, Kulithalai, Karur district",Karur,DHQH,III
+62,48,"Govt, District Headquarters Hospital, Cuddalore",Cuddalore,DHQH,II
+63,48,"Govt, Taluk Hospital, Omalur, Salem district",Salem,TK,III
+64,48,"Govt, Taluk Hospital, Ulundurpet",Kallakurici,TK,III
+65,48,"Govt, Thirupattur Hospital",Thirupattur,DHQH,III
+66,48,"Govt, District Headquarters Hospital, Padmanabapuram",Kanyakumari,DHQH,III
+67,48,"Govt, Hospital Hosur",Krishnagiri,DHQH,III
+68,48,"Govt, District Headquarters Hospital, Karaikudi",Sivagangai,DHQH,III
+69,48,"Govt, District Headquarters Hospital, Manapparai",Trichy,DHQH,III
+70,48,"Govt, Tindivanam Hospital",Villupuram,DHQH,III
+71,48,"Govt, Taluk Hospital, Aranthangi",Pudukottai,DHQH,III
+72,48,"Govt, District Headquarters Hospital, Mannargudi",Tiruvarur,DHQH,III
+73,48,"Govt, Kodaikanal Taluk Hospital",Dindigul,TK,III
+74,48,"Govt, Mayiladuthurai Taluk Hospital",Mayiladuthurai,DHQH,III
+75,48,"Govt,Taluk Hospital, Attur",Salem,TK,III
+76,48,"Govt, Hospital Viralimalai",Pudukottai,TK,III
+77,48,"Govt, Taluk Hospital, Tiruttani",Thiruvallur,DHQH,III
+78,48,"Govt, Taluk hospital, Ponneri",Thiruvallur,TK,III
+79,49,"Govt, Taluk hospital, Sriperumbudur",Kancheepuram,TK,III
+80,49,"Govt, Taluk hospital, Mettupalayam",Coimbatore,TK,III
+81,49,"Govt, Taluk hospital, Bhavani",Erode,TK,III
+82,49,"Govt, Hospital, Vetharanyam",Nagapattinam,DHQH,III
+83,49,"Govt, Hospital, Pattukottai",Thanjavur,TK,III
+84,49,"Govt, Hospital, Vazhappadi",Salem,TK,III
+85,49,"Govt, Taluk hospital, Sangagiri",Salem,TK,III
+86,49,"Govt, Pheriperal Hospital Periyar Nagar",Chennai,TK,III
+87,49,"Govt, Thirupathur Hospital",Sivagangai,TK,III
+88,49,"Govt, Sattur Hospital",Virudhunagar,TK,III
+89,49,"Govt, Taluk Hosptal Virdhuchalam",Cuddalore,TK,III
+90,49,"Govt, Taluk Hospital Palacode",Dharmapuri,TK,III
+91,49,"Govt, Uthamapalayam Hospital",Theni,TK,III
+92,49,"Govt, Thirumaiyam Hospital",Pudukottai,TK,III
+93,49,"Govt, Vandhavasi Hospital",Tiruvannamalai,TK,III
+94,49,"Govt, Taluk Hospital Chengam",Tiruvannamalai,TK,III
+95,49,Govt Omandurar Multispeciality Hospital,Chennai,MCH,II
+96,49,Kalaignar Centenary Super Speciality Hospital KCSSH,Chennai,GH,II
+97,49,"Govt, Taluk Hospital Pappireddipatti",Dharmapuri,TK,III
+98,49,"Govt, Taluk Hospital Oddanchatiram",Dindugul,TK,III
+99,49,"Govt, Taluk Hospital Wallajabad",Kancheepuram,TK,III
+100,49,"Govt, Taluk Hospital Sirkazi",Mayiladuthurai,TK,III
+101,49,"Govt, Taluk Hospital Kothagiri",Nilgiri,TK,III
+102,49,"Govt, Taluk Hospital Parampakudi",Pudukottai,TK,III
+103,49,"Govt, Taluk Hospital Keeranur",Pudukottai,TK,III
+104,49,"Govt, Taluk Hospital Cumbum",Theni,TK,III
+105,49,"Govt, Taluk Hospital Polur",Thiruvanamalai,TK,III
+106,49,"Govt, Taluk Hospital Dharapuram",Tiruppur,TK,III
+107,49,"Govt, Taluk Hospital Palladam",Tiruppur,TK,III
+108,49,"Govt, Taluk Hospital Nazretpet",Tiruvallur,TK,III
+109,49,"Govt, Taluk Hospital Gudiyatham",Vellore,TK,III
+110,50,"Govt, Taluk Hospital Marakanam",Villupuram,TK,III
+111,50,"Govt, Taluk Hospita MUSIRI",Trichy,TK,III

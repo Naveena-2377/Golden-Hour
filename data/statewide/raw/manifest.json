@@ -1,0 +1,138 @@
+{
+  "manifest_version": "1",
+  "dataset_scope": "Tamil Nadu statewide raw sources (2.0 static knowledge base input)",
+  "raw_policy": "Files are immutable. Do not edit; add a new snapshot directory for new downloads.",
+  "date_semantics": "retrieved_at is the owner download date. source_data_period is the data-as-of month printed in the source. Neither is the current operating date.",
+  "totals": {
+    "files": 9,
+    "csv_records": 4776,
+    "pdf_pages": 2703
+  },
+  "files": [
+    {
+      "filename": "nk48-hospitals-2026-12-19.csv",
+      "source_id": "cmchis_nk48_csv",
+      "source_kind": "scheme_directory",
+      "source_url": "https://www.cmchistn.com/nk-48/hospitals",
+      "bytes": 115888,
+      "sha256": "9021e9e8d1d757ae0965139c3ad64c6617944ef42fb89bc9f89c56780e198427",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": null,
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "NK-48 directory export. Source update timestamp per research handoff: 2026-06-25.",
+      "records": 773,
+      "columns": 13,
+      "duplicate_entity_codes": [
+        "H_21147"
+      ]
+    },
+    {
+      "filename": "speciality-wise-hospitals-2026-12-19.csv",
+      "source_id": "cmchis_speciality_csv",
+      "source_kind": "scheme_directory",
+      "source_url": "https://www.cmchistn.com/empanelment/speciality-wise-hospital-list",
+      "bytes": 293308,
+      "sha256": "a33bf10ee86936b99028cb23a5831acf32fa4912f4031e3fd28e83d4507ddde3",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": null,
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Speciality-wise listing. Not evidence of equipment, on-duty staff or readiness.",
+      "records": 1835,
+      "columns": 15,
+      "duplicate_entity_codes": []
+    },
+    {
+      "filename": "tamil page1 data_with date.pdf",
+      "source_id": "mohfw_ce_part1",
+      "source_kind": "official_registry",
+      "source_url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026-10/tamil%20page1%20data_with%20date.pdf",
+      "bytes": 4156169,
+      "sha256": "9021ea25a5633d7564e6fc77776c3f1f7fb55d1295d1d8e2166f6ea04bf5f54f",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": "2025-06",
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Tamil Nadu clinical establishments registry, part 1. Text extraction reports 'Bad block header in flate stream' (pdftotext). Re-extract and reconcile row counts before use.",
+      "pages": 350
+    },
+    {
+      "filename": "tamil page2_with_date.pdf",
+      "source_id": "mohfw_ce_part2",
+      "source_kind": "official_registry",
+      "source_url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026-10/tamil%20page2_with_date.pdf",
+      "bytes": 6532120,
+      "sha256": "e06c3c7851c27d8b37db83fdc9c40931487d6125768f8f6f4d5d196e5fb4cb32",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": "2025-06",
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Tamil Nadu clinical establishments registry, part 2.",
+      "pages": 367
+    },
+    {
+      "filename": "tamil page3_with_date.pdf",
+      "source_id": "mohfw_ce_part3",
+      "source_kind": "official_registry",
+      "source_url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026-10/tamil%20page3_with_date.pdf",
+      "bytes": 4757929,
+      "sha256": "e6dfcbad77c84828a0db8ff382a2129d46783265f4a0b3d58af604341db0e2d9",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": "2025-06",
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Tamil Nadu clinical establishments registry, part 3.",
+      "pages": 694
+    },
+    {
+      "filename": "tamil page4_with_date.pdf",
+      "source_id": "mohfw_ce_part4",
+      "source_kind": "official_registry",
+      "source_url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026-10/tamil%20page4_with_date.pdf",
+      "bytes": 5096587,
+      "sha256": "bf644e1b798a3c90b2c05d473c15e7cc1c3630a41cdc8d0d2a4a5808019774e3",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": "2025-06",
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Tamil Nadu clinical establishments registry, part 4.",
+      "pages": 1027
+    },
+    {
+      "filename": "tamil page5_with_date.pdf",
+      "source_id": "mohfw_ce_part5",
+      "source_kind": "official_registry",
+      "source_url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026-10/tamil%20page5_with_date.pdf",
+      "bytes": 6131057,
+      "sha256": "eff40408fdb6d92eb3c9f4c1bd5e9687d79ed0537fa1223cdc93fd39e0d9e77a",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": "2025-06",
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Tamil Nadu clinical establishments registry, part 5.",
+      "pages": 150
+    },
+    {
+      "filename": "tamil page6_with_date.pdf",
+      "source_id": "mohfw_ce_part6",
+      "source_kind": "official_registry",
+      "source_url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026-10/tamil%20page6_with_date.pdf",
+      "bytes": 1748008,
+      "sha256": "278fb8912e11ef41512669f8468a46be6c7776d95c36305cb1852459f0913ed1",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": "2025-06",
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Tamil Nadu clinical establishments registry, part 6.",
+      "pages": 115
+    },
+    {
+      "filename": "tpa-hospitals-2026-12-19.csv",
+      "source_id": "cmchis_empanelment_csv",
+      "source_kind": "scheme_directory",
+      "source_url": "https://cmchistn.com/empanelment",
+      "bytes": 876596,
+      "sha256": "c2380819724c3a7cc0eb804649c7caa7b46230c06ac96c39f79a46f05148854e",
+      "retrieved_at": "2026-12-19",
+      "source_data_period": null,
+      "access_terms": "UNKNOWN: redistribution terms not verified",
+      "notes": "Empanelment master with 40 specialty/procedure flags. 14 base columns plus 40 flags.",
+      "records": 2168,
+      "columns": 54,
+      "duplicate_entity_codes": []
+    }
+  ]
+}

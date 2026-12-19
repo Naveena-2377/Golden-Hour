@@ -1,0 +1,42 @@
+"""Provider adapters behind protocols (M1-05). Owner: M1. Real adapters are disabled by default."""
+from core_v2.providers.base import (
+    ENABLE_REAL_LLM_ENV,
+    ENABLE_REAL_VOICE_ENV,
+    ExtractionRequest,
+    ExtractionResult,
+    LLMExtractor,
+    SpeechToText,
+    StaleRevision,
+    TextToSpeech,
+    TranscriptEvent,
+    check_revision,
+)
+from core_v2.providers.llm import (
+    AnthropicLLMExtractor,
+    InvalidModelOutput,
+    validate_extraction_output,
+)
+from core_v2.providers.mock import MockLLMExtractor, MockSTT, MockTTS
+from core_v2.providers.stt import SarvamSTT
+from core_v2.providers.tts import SarvamTTS
+
+__all__ = [
+    "ENABLE_REAL_LLM_ENV",
+    "ENABLE_REAL_VOICE_ENV",
+    "AnthropicLLMExtractor",
+    "ExtractionRequest",
+    "ExtractionResult",
+    "InvalidModelOutput",
+    "LLMExtractor",
+    "MockLLMExtractor",
+    "MockSTT",
+    "MockTTS",
+    "SarvamSTT",
+    "SarvamTTS",
+    "SpeechToText",
+    "StaleRevision",
+    "TextToSpeech",
+    "TranscriptEvent",
+    "check_revision",
+    "validate_extraction_output",
+]

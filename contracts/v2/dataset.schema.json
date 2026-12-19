@@ -1,0 +1,1313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:golden-hour:dataset:2.0.0",
+  "$comment": "Revision 1, 2026-12-19. Changes from the draft: title and status, dataset_version pattern, capability_code pattern on capability, 1-based source_row_number.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_cutoff": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "state": {
+      "const": "Tamil Nadu"
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "capability_catalog": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capabilityDefinition"
+      }
+    },
+    "hospitals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hospital"
+      }
+    },
+    "blood_centres": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bloodCentre"
+      }
+    },
+    "identity_review": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identityReview"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "generated_at",
+    "source_cutoff",
+    "state",
+    "demo",
+    "synthetic",
+    "sources",
+    "evidence",
+    "capability_catalog",
+    "hospitals",
+    "blood_centres",
+    "identity_review"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "coordinates": {
+      "type": "object",
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "additionalProperties": false
+    },
+    "localizedText": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "ta": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "en",
+        "ta"
+      ],
+      "additionalProperties": false
+    },
+    "fieldEvidence": {
+      "type": "object",
+      "properties": {
+        "field_path": {
+          "type": "string",
+          "description": "JSON Pointer relative to the containing record."
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "status": {
+          "enum": [
+            "documented",
+            "unknown",
+            "conflicting",
+            "human_verified",
+            "derived"
+          ]
+        }
+      },
+      "required": [
+        "field_path",
+        "evidence_ids",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "source_name": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_data_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "source_data_period": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Use e.g. 2025-06 when only month precision exists."
+        },
+        "retrieved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "access_terms": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_kind": {
+          "enum": [
+            "official_registry",
+            "scheme_directory",
+            "government_order",
+            "hospital_website",
+            "blood_centre_directory",
+            "osm",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "source_name",
+        "filename",
+        "source_url",
+        "sha256",
+        "source_data_date",
+        "source_data_period",
+        "retrieved_at",
+        "access_terms",
+        "source_kind"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_row_number": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "1-based data row number, header excluded. Null for PDF or non-row evidence."
+        },
+        "source_page_number": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_field": {
+          "type": "string"
+        },
+        "claim": {
+          "type": "string",
+          "description": "Sanitized factual claim; do not copy personal registration contacts."
+        },
+        "source_data_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "retrieved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "verification": {
+          "enum": [
+            "documented",
+            "human_verified",
+            "conflicting",
+            "unverified"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "evidence_id",
+        "source_id",
+        "source_record_id",
+        "source_row_number",
+        "source_page_number",
+        "source_field",
+        "claim",
+        "source_data_date",
+        "retrieved_at",
+        "verified_at",
+        "verification",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "externalId": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "description": "E.g. cmchis_entity_code, nk48_row_id, clinical_registry_part_row, hfr_id, osm_id."
+        },
+        "value": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "namespace",
+        "value",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "properties": {
+        "contact_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "hospital_general",
+            "emergency_department",
+            "ambulance",
+            "blood_bank",
+            "reception",
+            "other_institutional"
+          ]
+        },
+        "channel": {
+          "enum": [
+            "phone",
+            "email",
+            "website"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "description": "Public institutional contact only; phone stored as string."
+        },
+        "verification": {
+          "enum": [
+            "source_listed_institutional",
+            "human_verified"
+          ]
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "contact_id",
+        "kind",
+        "channel",
+        "value",
+        "verification",
+        "verified_at",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "interval": {
+      "type": "object",
+      "properties": {
+        "weekday": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "opens_at": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "closes_at": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "end_day_offset": {
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      "required": [
+        "weekday",
+        "opens_at",
+        "closes_at",
+        "end_day_offset"
+      ],
+      "additionalProperties": false
+    },
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "const": "Asia/Kolkata"
+        },
+        "always_open": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "weekly_hours": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interval"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "last_verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "timezone",
+        "always_open",
+        "weekly_hours",
+        "evidence_ids",
+        "last_verified_at"
+      ],
+      "additionalProperties": false
+    },
+    "capabilityDefinition": {
+      "type": "object",
+      "properties": {
+        "capability_code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "emergency",
+            "specialty",
+            "equipment",
+            "infrastructure",
+            "blood_service",
+            "support_service"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "capability_code",
+        "label",
+        "category",
+        "unit",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "capability": {
+      "type": "object",
+      "properties": {
+        "capability_code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "status": {
+          "enum": [
+            "documented",
+            "absent",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "quantity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/schedule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage_type": {
+          "enum": [
+            "on_site",
+            "on_call",
+            "unknown",
+            null
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "last_verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "capability_code",
+        "status",
+        "quantity",
+        "schedule",
+        "coverage_type",
+        "evidence_ids",
+        "last_verified_at"
+      ],
+      "additionalProperties": false
+    },
+    "schemeSpecialty": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "source_flag": {
+          "enum": [
+            "bariatric_surgery",
+            "cardiology",
+            "cardiothoracic_surgeries",
+            "dermatology",
+            "ent",
+            "endocrinology",
+            "follow_up_procedure",
+            "gastroenterology",
+            "general_medicine",
+            "general_surgery",
+            "genitourinary_surgery",
+            "gynaecology_obstetric_surgery",
+            "haemotology",
+            "hepatology",
+            "infectious_diseases",
+            "interventional_cardiology",
+            "interventional_radiology",
+            "medical_oncology",
+            "neonatology",
+            "nephrology",
+            "neurology",
+            "neurosurgery",
+            "ofms",
+            "ophthalmology_surgeries",
+            "orthopedics",
+            "paediatric_intensive_care",
+            "paediatric_surgeries",
+            "paediatrics",
+            "plastic_surgery",
+            "pmr",
+            "psychiatry",
+            "pulmonology",
+            "radiation_oncology",
+            "rehabilitation",
+            "rheumatology",
+            "spine",
+            "surgical_gastro_enterology",
+            "surgical_oncology",
+            "vascular_surgeries",
+            "joint_replacement"
+          ]
+        },
+        "listed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source_id",
+        "source_flag",
+        "listed",
+        "evidence_ids"
+      ],
+      "additionalProperties": false,
+      "description": "A scheme listing is not proof of facility equipment, on-duty staff or emergency availability; false means not listed in that source."
+    },
+    "designation": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "description": "NK-48, TAEI, CMCHIS or another identified program."
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "listed",
+            "not_listed",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "grade": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tpa": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "directorate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edc_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edc_date_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scheme",
+        "level",
+        "status",
+        "grade",
+        "tpa",
+        "directorate",
+        "edc_raw",
+        "edc_date_raw",
+        "source_year",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "hospital": {
+      "type": "object",
+      "properties": {
+        "hospital_id": {
+          "type": "string",
+          "description": "Stable canonical facility ID; not a row number."
+        },
+        "name": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "alternate_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "external_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/externalId"
+          }
+        },
+        "state": {
+          "const": "Tamil Nadu"
+        },
+        "district": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "district_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taluk": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "city": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locality": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pincode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[1-9][0-9]{5}$"
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/coordinates"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entrance_coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/coordinates"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coordinate_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coordinates_verified": {
+          "type": "boolean"
+        },
+        "entrance_coordinates_verified": {
+          "type": "boolean"
+        },
+        "coordinate_accuracy_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ownership": {
+          "enum": [
+            "gov",
+            "private",
+            "other",
+            "unknown"
+          ]
+        },
+        "facility_type": {
+          "enum": [
+            "hospital",
+            "medical_college_hospital",
+            "district_hospital",
+            "sub_district_hospital",
+            "phc",
+            "uphc",
+            "chc",
+            "nursing_home",
+            "maternity_home",
+            "specialty_hospital",
+            "clinic",
+            "diagnostic_centre",
+            "laboratory",
+            "other",
+            "unknown"
+          ]
+        },
+        "facility_type_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "speciality_type": {
+          "enum": [
+            "single",
+            "multi",
+            "other",
+            "unknown"
+          ]
+        },
+        "system_of_medicine": {
+          "enum": [
+            "allopathic",
+            "ayush",
+            "mixed",
+            "other",
+            "unknown"
+          ]
+        },
+        "system_of_medicine_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "registration_status": {
+          "enum": [
+            "verified",
+            "pending",
+            "rejected",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "registration_applied_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "operational_status": {
+          "enum": [
+            "active",
+            "closed",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contact"
+          }
+        },
+        "emergency_phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone_verified": {
+          "type": "boolean"
+        },
+        "total_beds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "icu_beds_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "nicu_beds_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "picu_beds_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "operation_theatre_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "hospital_schedule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/schedule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capability"
+          }
+        },
+        "scheme_specialties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/schemeSpecialty"
+          }
+        },
+        "designations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designation"
+          }
+        },
+        "associated_blood_centre_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "availability": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Compatibility field for prior v2 wire contract. Static release intentionally contains no live availability."
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "field_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldEvidence"
+          }
+        },
+        "identity_match_status": {
+          "enum": [
+            "resolved",
+            "review_required"
+          ]
+        },
+        "conflicting_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "last_verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "hospital_id",
+        "name",
+        "alternate_names",
+        "external_ids",
+        "state",
+        "district",
+        "district_code",
+        "taluk",
+        "city",
+        "locality",
+        "address",
+        "pincode",
+        "coordinates",
+        "entrance_coordinates",
+        "coordinate_source",
+        "coordinates_verified",
+        "entrance_coordinates_verified",
+        "coordinate_accuracy_m",
+        "ownership",
+        "facility_type",
+        "facility_type_raw",
+        "speciality_type",
+        "system_of_medicine",
+        "system_of_medicine_raw",
+        "registration_status",
+        "registration_applied_date",
+        "operational_status",
+        "contacts",
+        "emergency_phone",
+        "phone_verified",
+        "total_beds",
+        "icu_beds_total",
+        "nicu_beds_total",
+        "picu_beds_total",
+        "operation_theatre_count",
+        "hospital_schedule",
+        "capabilities",
+        "scheme_specialties",
+        "designations",
+        "associated_blood_centre_ids",
+        "availability",
+        "evidence_ids",
+        "field_evidence",
+        "identity_match_status",
+        "conflicting_fields",
+        "missing_fields",
+        "last_verified_at",
+        "synthetic"
+      ],
+      "additionalProperties": false
+    },
+    "bloodCentre": {
+      "type": "object",
+      "properties": {
+        "blood_centre_id": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "centre_type": {
+          "enum": [
+            "blood_bank",
+            "blood_storage_centre",
+            "other",
+            "unknown"
+          ]
+        },
+        "associated_hospital_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "district": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/coordinates"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coordinates_verified": {
+          "type": "boolean"
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contact"
+          }
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/schedule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_status": {
+          "enum": [
+            "documented_valid",
+            "documented_expired",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "license_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_expiry": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capability"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "field_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldEvidence"
+          }
+        },
+        "last_verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "blood_centre_id",
+        "name",
+        "centre_type",
+        "associated_hospital_id",
+        "district",
+        "address",
+        "coordinates",
+        "coordinates_verified",
+        "contacts",
+        "schedule",
+        "license_status",
+        "license_number",
+        "license_expiry",
+        "capabilities",
+        "evidence_ids",
+        "field_evidence",
+        "last_verified_at",
+        "synthetic"
+      ],
+      "additionalProperties": false
+    },
+    "identityReview": {
+      "type": "object",
+      "properties": {
+        "review_id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_record_id": {
+          "type": "string"
+        },
+        "candidate_hospital_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "resolved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "review_id",
+        "source_id",
+        "source_record_id",
+        "candidate_hospital_ids",
+        "reason",
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

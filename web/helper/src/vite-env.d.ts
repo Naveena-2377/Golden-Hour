@@ -1,3 +1,3 @@
 /// <reference types="vite/client" />
-interface ImportMetaEnv { readonly VITE_API_BASE?: string; readonly VITE_CORRIDOR_ID?: string }
+interface ImportMetaEnv { readonly VITE_API_BASE?: string; readonly VITE_CORRIDOR_ID?: string; readonly VITE_OSRM_URL?: string }
 interface ImportMeta { readonly env: ImportMetaEnv }
