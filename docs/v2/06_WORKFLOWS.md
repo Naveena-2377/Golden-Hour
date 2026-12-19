@@ -31,7 +31,7 @@ Status: prototype. No clinical or operational reviewer exists for this build. As
 ## 3. Assessment (voice or manual)
 
 7. Voice is the primary input: microphone, live transcript, observation proposals. The user confirms each critical observation. Text and manual form are always available; if the voice provider is down, the manual path works unchanged.
-8. Each observation has a status: reported, confirmed, corrected, unknown. Corrections create a new revision; stale revisions are rejected.
+8. Each observation has a status: reported, confirmed, unknown, conflicting (the contract's values). A correction is a new revision of the observation, not a status; stale revisions are rejected.
 9. The server runs the approved rule (mock in this build) and returns one of: `insufficient_information` (with the next question), or a care profile. Unanswered questions stay unknown; they are never treated as negative answers.
 
 ## 4. Referral
