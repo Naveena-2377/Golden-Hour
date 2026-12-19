@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Integration: mounts the real <App/> and drives the demo flows with the bundled sample pack. (Playwright on a real phone is still required for flight mode.)
 import { readFileSync } from 'node:fs';
-import { webcrypto } from 'node:crypto';
+import { webcrypto, createHash } from 'node:crypto';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import { App } from '../src/app/App';
@@ -16,7 +16,12 @@ const click = (id: string) => fireEvent.click(screen.getByTestId(id));
 const has108 = () => { expect(screen.getByTestId('call-108').getAttribute('href')).toBe('tel:108'); expect(screen.getByTestId('call-112').getAttribute('href')).toBe('tel:112'); expect(screen.getByTestId('demo-banner')).toBeTruthy(); };
 
 beforeEach(() => {
-  vi.stubGlobal('crypto', webcrypto);
+  // Node 20 + jsdom: webcrypto rejects ArrayBuffers from another realm, so hash with node:crypto (same SHA-256, realm-agnostic).
+  vi.stubGlobal('crypto', {
+    randomUUID: () => webcrypto.randomUUID(),
+    getRandomValues: (a: Uint8Array) => webcrypto.getRandomValues(a),
+    subtle: { digest: async (_alg: string, data: ArrayBuffer) => { const d = createHash('sha256').update(Buffer.from(data)).digest(); return d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength); } },
+  });
   vi.stubGlobal('fetch', vi.fn(async (u: string) => { const b = FILES[new URL(u, 'http://l').pathname]; if (!b) throw new Error('404'); return new Response(b); }));
   window.localStorage.clear();
 });
