@@ -7,6 +7,7 @@ __pycache__/
 .env.*
 !.env.example
 data/out/golden.db
+data/voice_samples/
 data/raw/osm/
 *.pbf
 .DS_Store
