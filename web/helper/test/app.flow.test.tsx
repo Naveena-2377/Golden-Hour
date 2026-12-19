@@ -162,3 +162,16 @@ describe('Way 1, handover, close and tabs (jsdom)', () => {
     click('nav-home'); await screen.findByTestId('start'); has108();
   });
 });
+
+describe('live navigation report action (jsdom)', () => {
+  it('Report on the navigation sheet opens the handover', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue');
+    await screen.findByTestId('choose-way2'); click('choose-way2');
+    click('advice-ems_control'); click('advice-record'); click('dest-H001'); click('destination-confirm'); click('way2-start');
+    await screen.findByTestId('nav-sheet');
+    fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+    await screen.findByTestId('ho-title');
+    has108();
+  });
+});

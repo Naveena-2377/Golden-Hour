@@ -161,7 +161,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       const origin = state.loc.coords ?? (state.loc.point ? { lat: state.loc.point.lat, lon: state.loc.point.lon } : null);
       return <LiveNavigationScreen destination={toTarget(dest)} origin={origin} advice={wf.advice}
         backups={candidates.filter((c) => c.id !== dest.id).map(toTarget)}
-        onStop={() => wfDispatch({ type: 'STOP_NAV' })} onReport={() => track('nav_report_tap')} />;
+        onStop={() => wfDispatch({ type: 'STOP_NAV' })} onReport={() => { track('nav_report_tap'); wfDispatch({ type: 'OPEN_HANDOVER' }); }} />;
     }
     return <WayTwoScreen candidates={candidates} advice={wf.advice} destinationId={wf.destinationId} confirmed={wf.destinationConfirmed} block={block}
       onRecord={(advisor: AdvisorRole) => wfDispatch({ type: 'RECORD_ADVICE', advisor, at: Date.now() })}
