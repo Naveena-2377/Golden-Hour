@@ -10,9 +10,9 @@ afterEach(cleanup);
 const S = snapPoints(844);   // 390 x 844 viewport
 
 describe('snap points', () => {
-  it('collapsed is the fixed handle-and-ETA height; expanded is 56% of the viewport', () => {
+  it('collapsed is the fixed handle-and-ETA height; expanded is 36% of the viewport', () => {
     expect(S.collapsed).toBe(COLLAPSED_PX);
-    expect(S.expanded).toBe(Math.round(844 * 0.56));
+    expect(S.expanded).toBe(Math.round(844 * 0.36));
     expect(S.expanded).toBeGreaterThan(S.collapsed);
   });
 

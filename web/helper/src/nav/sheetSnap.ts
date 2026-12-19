@@ -5,7 +5,7 @@ export type SnapName = 'collapsed' | 'expanded';
 export interface SnapPoints { collapsed: number; expanded: number }
 
 export const COLLAPSED_PX = 150;
-export const EXPANDED_RATIO = 0.56;
+export const EXPANDED_RATIO = 0.36;
 /** Share of a drag past a snap point that the sheet follows. */
 export const RUBBER_BAND = 0.35;
 /** Release velocity (px per ms) above which a flick goes to the next snap point in its direction. */

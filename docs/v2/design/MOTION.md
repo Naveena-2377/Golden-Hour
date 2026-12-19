@@ -68,7 +68,7 @@ Caption and transcript:
 
 Two snap points (spec 4.5 names the sheet content; the snap points are **added** by this document):
 - **Collapsed**: shows the ETA line ("12 min (5.8 km)" with the grey estimate label when the value is not road) and the handle. Height about 132 px above the bottom nav.
-- **Expanded**: shows the three actions (Route, Hospital, Report) and the Call 108 pill. Height about 56% of the viewport.
+- **Expanded**: shows the three actions (Route, Hospital, Report) and the Call 108 pill. Height about 36% of the viewport (sized to the actions and the emergency pill, so no empty band shows).
 - The top snap is the expanded point. Dragging above it is resisted (rubber band).
 
 Physics:

@@ -12,6 +12,8 @@ const ITEMS: { id: Tab; labelKey: string; testId: string; icon: (p: { size?: num
   { id: 'profile', labelKey: 'nav.profile', testId: 'nav-profile', icon: IconProfile },
 ];
 export const CAPSULE_SCALE = 1.6;
+/** Width of the icon box the capsule is sized from (spec section 3: about 1.6x the other items). */
+export const ICON_BOX_PX = 40;
 /** True while the floating nav is on screen. Shell reads it to leave room above the nav. */
 export const NavVisibleContext = createContext(false);
 
@@ -28,9 +30,12 @@ export function BottomNav({ active, onSelect }: { active: Tab; onSelect: (t: Tab
       const el = refs.current[index];
       const cap = capsule.current;
       if (!el || !cap) return;
-      const w = el.offsetWidth * CAPSULE_SCALE;
+      // The capsule is 1.6x the icon box (about 40 px), centred on the item. Sized from the icon box, not the slot,
+      // so it stays inside the pill and does not cover the neighbouring icons.
+      const w = Math.min(el.offsetWidth, ICON_BOX_PX) * CAPSULE_SCALE;
+      const x = el.offsetLeft + el.offsetWidth / 2 - w / 2;
       cap.style.width = `${w}px`;
-      cap.style.transform = `translateX(${el.offsetLeft + el.offsetWidth / 2 - w / 2}px)`;
+      cap.style.transform = `translateX(${x}px)`;
       // Reduced motion: no slide. The capsule fades in at the new item instead (MOTION.md section 3).
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         cap.classList.remove('gh-nav__capsule--fade');
