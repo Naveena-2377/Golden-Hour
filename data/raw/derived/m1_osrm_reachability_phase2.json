@@ -3,7 +3,7 @@
   "generated_on": "2026-12-19",
   "corridor_id": "corridor-x",
   "geometry_file": "data/curated/corridor.geojson",
-  "geometry_sha256": "e299212e675945a839c8aec36dbe4d738804774cdb2be108bb63a61701829740",
+  "geometry_sha256": "72a0b52de844ecb969a36a4d06eff37cf86c5d70088aa384d52dc1ce4e29bd3a",
   "profile": "car (local OSRM v5.26.0 MLD (local OSRM), OSM Geofabrik Southern Zone snapshot 2026-12-16)",
   "osrm_url": "http://127.0.0.1:5000",
   "method": "For each hospital, the three straight-line nearest unique integer-km demand point positions (F/R share coordinates; F point id recorded) were routed by OSRM car from demand point to hospital with overview/steps disabled. Minimum OSRM duration is reported; 30-minute cut-off is an M1 analysis proxy, not an approved project rule.",

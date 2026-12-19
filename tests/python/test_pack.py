@@ -186,12 +186,21 @@ def test_build_validates_output_and_fixture_pack(tmp_path):
         result["pack_path"], result["manifest_path"], conn=conn
     ) is True
     assert validate(result["pack"], result["manifest"]) is True
-    # Frozen sample pack satisfies the schema (the manifest fixture hash does
-    # not match the sample bytes; known fixture defect reported separately).
+    # Frozen sample pack and its manifest fixture validate against the committed
+    # bytes (LF, as stored in git). The manifest hash is checked against the
+    # file contents, so this positive assertion pins the fixture pair together.
     assert validate(PACK_FIXTURE) is True
-    with pytest.raises(PackValidationError, match="sha256"):
-        validate(PACK_FIXTURE, MANIFEST_FIXTURE)
+    assert validate(PACK_FIXTURE, MANIFEST_FIXTURE) is True
     conn.close()
+
+
+def test_fixture_manifest_rejects_tampered_pack_copy(tmp_path):
+    tampered = tmp_path / "pack.sample.json"
+    raw = PACK_FIXTURE.read_bytes()
+    tampered.write_bytes(raw.replace(b"\n", b" \n", 1))
+    assert tampered.read_bytes() != raw
+    with pytest.raises(PackValidationError, match="sha256"):
+        validate(tampered, MANIFEST_FIXTURE)
 
 
 def test_build_is_byte_deterministic_for_identical_inputs(tmp_path):

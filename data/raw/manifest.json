@@ -329,38 +329,38 @@
       "source_key": "nk48_directory_api",
       "description": "All 773 NK48 directory rows with normalized district/ownership/level, parsed coordinates and validation flags/exclusion reasons; derived audit CSV, not hand-edited.",
       "rows": 773,
-      "sha256": "3be9e145e593b304e363ae507a78f06f19c6be4eaf6ede1302e1846f316e4eca",
-      "bytes": 207834
+      "sha256": "d1768e361b23bb4a33fbc91d44f850011831ae5b4f4d27fdf37f08e38b6bdf2a",
+      "bytes": 207060
     },
     {
       "path": "data/raw/derived/nk48_excluded_rows.csv",
       "source_key": "nk48_directory_api",
       "description": "All NK48 rows excluded from the active candidate list (invalid coordinate, outside target districts, low precision, shared coordinate, far >45 km from district valid-coordinate median) with reasons.",
       "rows": 653,
-      "sha256": "4811c793f381660e6651df737e253a062ac6d27d829cc5ef687453273d19a49a",
-      "bytes": 174236
+      "sha256": "65c65b6385e1f1285a0e99a9cf1500ad2a5bbc07458ea7e34f0b7e3474f3c54b",
+      "bytes": 173582
     },
     {
       "path": "data/raw/derived/nk48_anomaly_inventory.csv",
       "source_key": "nk48_directory_api",
       "description": "NK48 rows with any validation anomaly (malformed/invalid/out-of-bounds coordinates, district whitespace/case/alias variants, duplicate entity_code H_21147 rows 453/454, shared identical coordinates, low precision, far-from-median, nearby-facility flags).",
-      "sha256": "70eed8707c208aeec6c2699ad0569e54b0404ba903d81169d15e973928f0f77c",
-      "bytes": 54802
+      "sha256": "b2299074feae1be30e41a6f5d627d5df651f44941840d46e08c8d4e356db3c35",
+      "bytes": 54632
     },
     {
       "path": "data/raw/derived/nk48_active_candidates.csv",
       "source_key": "nk48_directory_api",
       "description": "120 active NK48 candidate rows: valid coordinates in target districts, precision >=3 decimals both axes, not shared/identical coordinate, <=45 km from district valid-coordinate median; includes matched Phase 1 ids and new H016-H120 ids, corridor along/offset km, anomaly flags and notes.",
       "rows": 120,
-      "sha256": "8603569036f90e52ce2bb05eb988394b735dfe1ae898baa7638f4ae1250502a9",
-      "bytes": 34177
+      "sha256": "da0c76aec2ac5b4f8e81f88888441acb9f76b83bbc3f266bd22c4408a2b37f34",
+      "bytes": 34056
     },
     {
       "path": "data/raw/derived/nk48_selection_summary.json",
       "source_key": "nk48_directory_api",
       "description": "Selection counts, cleaning rules, match map, held-out rows, invalid-coordinate rows and anomaly/hold inventories for reproducible NK48 curation.",
-      "sha256": "ddae382bbd4705f63629717eadb30b07881c7158b20f85efc8238fcee1de35bc",
-      "bytes": 22806
+      "sha256": "06ee1e3564e1883943cca52509acd9f40b952f2baa24834da6f1e8477a697185",
+      "bytes": 22165
     },
     {
       "path": "data/raw/derived/phase1_hospitals.csv",
@@ -382,8 +382,8 @@
       "path": "data/raw/derived/corridor_provisional_phase1.geojson",
       "source_key": "curated_draft",
       "description": "Exact archive copy of Phase 1 provisional data/curated/corridor.geojson (1,401 points; stored haversine length 97,112.8 m) before calibration.",
-      "sha256": "d2112c9c12b1bb7e7e3829fd7107f9c2803a90a2735828ad9b1ae7ac85d3dc2d",
-      "bytes": 106186
+      "sha256": "4e226b07f440d84e9e77c333236b6d266f9ac25822bebab84674163464807deb",
+      "bytes": 100523
     },
     {
       "path": "data/raw/derived/corridor_osrm_provisional_raw.json",
@@ -403,16 +403,16 @@
       "path": "data/raw/derived/m1_corridor_calibration.json",
       "source_key": "curated_draft",
       "description": "Corridor geometry root-cause investigation: before/after lengths in UTM 44N, independent anchor projections/residuals (PIM, toll plazas, FSR junction, endpoint), rejected synthetic stub record and decisions.",
-      "sha256": "aa4b2495de807ad6a600444b90546bed5ef6446adf7d759f1137532edcdf3cfb",
-      "bytes": 12920
+      "sha256": "eac156650f9575f776dceb515e19af7e372f188dc35018da10e49342c2ef9bf4",
+      "bytes": 12650
     },
     {
       "path": "data/raw/derived/m1_osrm_reachability_phase2.json",
       "source_key": "curated_draft",
       "description": "Local OSRM car reachability evidence for all 120 draft hospitals: nearest 3 integer-km corridor points, route distance/duration; 360 routes requested/succeeded; 30-minute cut-off is an analysis proxy only, not clinical approval.",
       "hospitals": 120,
-      "sha256": "2c7508205137677bf45e406bcb2805334b4ef6f3f599b94f26abfa554d8f3071",
-      "bytes": 134892
+      "sha256": "d7507e54fb32223ed0c7e5e4b5f18be886dacaf4868b95f3705f4b3426ba79a5",
+      "bytes": 129644
     },
     {
       "path": "data/raw/derived/treeval_2024_25_taei_inventory.csv",
@@ -420,16 +420,16 @@
       "source_pages": "46-50",
       "description": "Machine-extracted TAEI centre inventory (111 rows) from TREval 2024-25 Annexure 1; derived artifact, not a hand-edited raw source.",
       "rows": 111,
-      "sha256": "93f453d1986eafd40cf007eca5c236eb9115a3347543dc54822ae35e5c8a89ed",
-      "bytes": 7145
+      "sha256": "b8a7f85c4cc2b4349582e2e2a66f3176f416fa77bee4f1d277796bfa866074c4",
+      "bytes": 7033
     },
     {
       "path": "data/raw/derived/m1_osrm_reachability.json",
       "source_key": "curated_draft",
       "description": "Phase 1 OSRM reachability evidence for the original 15 draft candidate hospitals (45 routes); preserved Phase 1 evidence.",
       "hospitals": 15,
-      "sha256": "2744c9e81e2fcb4f424030d78a83ec0f5e87560651e8e5c56ed62d1571b367ab",
-      "bytes": 12862
+      "sha256": "0ec16de470091fe8eb486530186c8bfea8dd5f6dfb6add1ca8e1f0b7360bb15b",
+      "bytes": 12362
     }
   ],
   "phase2_retrieval_date": "2026-12-19",
@@ -449,20 +449,20 @@
     {
       "path": "data/curated/corridor.geojson",
       "description": "Curated draft OSRM-calibrated corridor geometry (corridor-x; 1,325 points; not official NHAI alignment; no official black-spot data).",
-      "sha256": "e299212e675945a839c8aec36dbe4d738804774cdb2be108bb63a61701829740",
-      "bytes": 34646
+      "sha256": "72a0b52de844ecb969a36a4d06eff37cf86c5d70088aa384d52dc1ce4e29bd3a",
+      "bytes": 34645
     },
     {
       "path": "data/curated/hospitals.csv",
       "description": "Curated draft hospital entities H001-H120 (15 Phase 1 TAEI + 105 new NK48-only); coords_checked=0, phone_verified=0; is_emergency not asserted for NK48-only rows.",
-      "sha256": "949c915e02d7bebbf9b19bee7755d663df32e2e26bb70499b8139d3163c0dedf",
-      "bytes": 62539
+      "sha256": "4467d2e76033c42f507ee1d737a7b09914d906033fc9d24f66485cbae1157395",
+      "bytes": 62418
     },
     {
       "path": "data/curated/designations.csv",
       "description": "Curated draft designations: 15 TAEI + 120 NK48 (separate schemes/levels, not merged); effective_on blank where not stated.",
-      "sha256": "a82f5d301bdf5b3413d872063f9098d482d6efdb0031a836ffb2a0de27030578",
-      "bytes": 79061
+      "sha256": "40af87694052365ff30d417cd00b288d2bd5b42ce314f5c9114fff6150a4a788",
+      "bytes": 78925
     }
   ]
 }
