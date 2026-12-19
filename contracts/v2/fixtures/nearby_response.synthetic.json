@@ -1,0 +1,173 @@
+{
+  "hospitals": [
+    {
+      "hospital_id": "SYN-H-B",
+      "name": {
+        "en": "SYNTHETIC SAMPLE B",
+        "ta": null
+      },
+      "district": "SYNTHETIC DISTRICT",
+      "address": null,
+      "coordinates": {
+        "lat": 13.01,
+        "lon": 80.21
+      },
+      "entrance_coordinates": null,
+      "coordinates_verified": true,
+      "ownership": "gov",
+      "emergency_phone": null,
+      "phone_verified": false,
+      "capabilities": [
+        {
+          "capability_code": "emergency_department",
+          "status": "documented",
+          "quantity": null,
+          "schedule": {
+            "timezone": "Asia/Kolkata",
+            "always_open": false,
+            "weekly_hours": [
+              {
+                "weekday": 1,
+                "opens_at": "20:00",
+                "closes_at": "08:00"
+              }
+            ],
+            "evidence_ids": [
+              "EV-SYN-001"
+            ]
+          },
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        },
+        {
+          "capability_code": "ct",
+          "status": "documented",
+          "quantity": 1,
+          "schedule": null,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        }
+      ],
+      "availability": [],
+      "designations": [
+        {
+          "scheme": "SYNTHETIC-SCHEME",
+          "level": 2,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "EV-SYN-001"
+      ]
+    },
+    {
+      "hospital_id": "SYN-H-G",
+      "name": {
+        "en": "SYNTHETIC SAMPLE G",
+        "ta": null
+      },
+      "district": "SYNTHETIC DISTRICT",
+      "address": null,
+      "coordinates": {
+        "lat": 13.05,
+        "lon": 80.25
+      },
+      "entrance_coordinates": null,
+      "coordinates_verified": true,
+      "ownership": "gov",
+      "emergency_phone": null,
+      "phone_verified": false,
+      "capabilities": [
+        {
+          "capability_code": "emergency_department",
+          "status": "documented",
+          "quantity": null,
+          "schedule": null,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        },
+        {
+          "capability_code": "ct",
+          "status": "documented",
+          "quantity": 1,
+          "schedule": null,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        }
+      ],
+      "availability": [],
+      "designations": [
+        {
+          "scheme": "SYNTHETIC-SCHEME",
+          "level": 2,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "EV-SYN-001"
+      ]
+    },
+    {
+      "hospital_id": "SYN-H-F",
+      "name": {
+        "en": "SYNTHETIC SAMPLE F",
+        "ta": null
+      },
+      "district": "SYNTHETIC DISTRICT",
+      "address": null,
+      "coordinates": null,
+      "entrance_coordinates": null,
+      "coordinates_verified": false,
+      "ownership": "gov",
+      "emergency_phone": null,
+      "phone_verified": false,
+      "capabilities": [
+        {
+          "capability_code": "emergency_department",
+          "status": "documented",
+          "quantity": null,
+          "schedule": null,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        },
+        {
+          "capability_code": "ct",
+          "status": "documented",
+          "quantity": 1,
+          "schedule": null,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        }
+      ],
+      "availability": [],
+      "designations": [
+        {
+          "scheme": "SYNTHETIC-SCHEME",
+          "level": 2,
+          "evidence_ids": [
+            "EV-SYN-001"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "EV-SYN-001"
+      ]
+    }
+  ],
+  "search_complete": true,
+  "dataset_version": "demo-001",
+  "warnings": [
+    "Informational directory search, not a clinical referral",
+    "SYNTHETIC fixture"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "route_id": "RT-SYN-1",
+  "destination_hospital_id": "SYN-H-B",
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        80.2,
+        13.0
+      ],
+      [
+        80.205,
+        13.002
+      ],
+      [
+        80.21,
+        13.01
+      ]
+    ]
+  },
+  "estimate": {
+    "duration_s": 1320,
+    "distance_m": 18400,
+    "calculated_at": "2026-12-19T10:00:00Z",
+    "estimated_arrival_at": "2026-12-19T10:05:00Z",
+    "engine": "osrm",
+    "traffic_aware": false
+  },
+  "maneuvers": [
+    {
+      "instruction_code": "turn_left",
+      "road_name": null,
+      "distance_m": 120,
+      "duration_s": 20,
+      "location": {
+        "lat": 13.002,
+        "lon": 80.205
+      }
+    }
+  ],
+  "generated_at": "2026-12-19T10:00:00Z",
+  "warnings": [
+    "SYNTHETIC fixture: geometry is a placeholder, not a road route"
+  ]
+}

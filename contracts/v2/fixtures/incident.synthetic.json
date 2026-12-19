@@ -1,0 +1,47 @@
+{
+  "incident_id": "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90",
+  "revision": 3,
+  "created_at": "2026-12-19T10:00:00Z",
+  "updated_at": "2026-12-19T10:05:00Z",
+  "language": "tanglish",
+  "incident_location": {
+    "lat": 13.0,
+    "lon": 80.2,
+    "accuracy_m": 12.5,
+    "heading_deg": null,
+    "captured_at": "2026-12-19T10:00:00Z",
+    "source": "gps"
+  },
+  "current_location": {
+    "lat": 13.004,
+    "lon": 80.203,
+    "accuracy_m": 18.0,
+    "heading_deg": 90.0,
+    "captured_at": "2026-12-19T10:05:00Z",
+    "source": "gps"
+  },
+  "patients": [
+    {
+      "patient_id": "P1",
+      "age_group": "adult",
+      "observations": [
+        {
+          "observation_id": "O-1",
+          "code": "breathing_difficulty",
+          "value": true,
+          "status": "reported",
+          "source": "voice",
+          "observed_at": "2026-12-19T10:00:00Z"
+        }
+      ]
+    }
+  ],
+  "patient_count": 1,
+  "transport": {
+    "status": "contact_attempted",
+    "source": "user_reported",
+    "mode": "undecided",
+    "destination_hospital_id": null,
+    "updated_at": "2026-12-19T10:05:00Z"
+  }
+}

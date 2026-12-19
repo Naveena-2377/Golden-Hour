@@ -1,0 +1,207 @@
+[
+  {
+    "protocol_version": "2.0",
+    "type": "session.start",
+    "session_id": null,
+    "turn_id": null,
+    "incident_revision": null,
+    "sequence": 0,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "language": "tanglish",
+      "incident_id": "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90"
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "session.ready",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": null,
+    "sequence": 0,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "supported_input_formats": [
+        "pcm_s16le"
+      ],
+      "supported_output_formats": [
+        "pcm_s16le"
+      ]
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "audio.start",
+    "session_id": "VS-SYN-1",
+    "turn_id": "T-1",
+    "incident_revision": 3,
+    "sequence": 1,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "format": "pcm_s16le",
+      "sample_rate_hz": 16000,
+      "channels": 1
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "transcript.partial",
+    "session_id": "VS-SYN-1",
+    "turn_id": "T-1",
+    "incident_revision": 3,
+    "sequence": 2,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "text": "SYNTHETIC partial"
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "transcript.final",
+    "session_id": "VS-SYN-1",
+    "turn_id": "T-1",
+    "incident_revision": 3,
+    "sequence": 3,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "text": "SYNTHETIC final"
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "audio.commit",
+    "session_id": "VS-SYN-1",
+    "turn_id": "T-1",
+    "incident_revision": 3,
+    "sequence": 4,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {}
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "observation.proposed",
+    "session_id": "VS-SYN-1",
+    "turn_id": "T-1",
+    "incident_revision": 3,
+    "sequence": 5,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "patient_id": "P1",
+      "observations": [
+        {
+          "observation_id": "O-1",
+          "code": "breathing_difficulty",
+          "value": true,
+          "status": "reported",
+          "source": "voice",
+          "observed_at": "2026-12-19T10:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "observation.confirm",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 6,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "patient_id": "P1",
+      "observations": [
+        {
+          "observation_id": "O-1",
+          "code": "breathing_difficulty",
+          "value": true,
+          "status": "confirmed",
+          "source": "voice",
+          "observed_at": "2026-12-19T10:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "assistant.text.delta",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 7,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "response_id": "R-1",
+      "text": "SYNTHETIC reviewed sentence"
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "assistant.text.final",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 8,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "response_id": "R-1",
+      "text": "SYNTHETIC reviewed sentence"
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "audio.output.start",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 9,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "response_id": "R-1",
+      "format": "pcm_s16le",
+      "sample_rate_hz": 16000,
+      "channels": 1
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "audio.output.end",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 10,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "response_id": "R-1"
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "error",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 11,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "error": {
+        "code": "PROVIDER_UNAVAILABLE",
+        "message": "Voice provider unavailable",
+        "retryable": true,
+        "request_id": "req-syn-1"
+      },
+      "recoverable": true
+    }
+  },
+  {
+    "protocol_version": "2.0",
+    "type": "session.closed",
+    "session_id": "VS-SYN-1",
+    "turn_id": null,
+    "incident_revision": 3,
+    "sequence": 12,
+    "timestamp": "2026-12-19T10:00:00Z",
+    "payload": {
+      "reason": "client_ended"
+    }
+  }
+]

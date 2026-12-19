@@ -1,0 +1,118 @@
+{
+  "incident_id": "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90",
+  "incident_revision": 3,
+  "patient_id": "P1",
+  "status": "candidates_found",
+  "primary": {
+    "hospital_id": "SYN-H-B",
+    "hospital_name": {
+      "en": "SYNTHETIC SAMPLE B",
+      "ta": null
+    },
+    "coordinates": {
+      "lat": 13.01,
+      "lon": 80.21
+    },
+    "route": {
+      "duration_s": 1320,
+      "distance_m": 18400,
+      "calculated_at": "2026-12-19T10:00:00Z",
+      "estimated_arrival_at": "2026-12-19T10:05:00Z",
+      "engine": "osrm",
+      "traffic_aware": false
+    },
+    "matched_capabilities": [
+      "emergency_department",
+      "ct"
+    ],
+    "missing_capabilities": [],
+    "unknown_capabilities": [],
+    "availability_status": "unknown",
+    "evidence_ids": [
+      "EV-SYN-001"
+    ],
+    "reason_codes": [
+      "SYN_NEAREST_COMPATIBLE"
+    ],
+    "warnings": [
+      "SYNTHETIC fixture: route values are placeholders"
+    ]
+  },
+  "backups": [
+    {
+      "hospital_id": "SYN-H-G",
+      "hospital_name": {
+        "en": "SYNTHETIC SAMPLE G",
+        "ta": null
+      },
+      "coordinates": {
+        "lat": 13.05,
+        "lon": 80.25
+      },
+      "route": {
+        "duration_s": 1320,
+        "distance_m": 18400,
+        "calculated_at": "2026-12-19T10:00:00Z",
+        "estimated_arrival_at": "2026-12-19T10:05:00Z",
+        "engine": "osrm",
+        "traffic_aware": false
+      },
+      "matched_capabilities": [
+        "emergency_department",
+        "ct"
+      ],
+      "missing_capabilities": [],
+      "unknown_capabilities": [],
+      "availability_status": "unknown",
+      "evidence_ids": [
+        "EV-SYN-001"
+      ],
+      "reason_codes": [
+        "SYN_NEXT_COMPATIBLE"
+      ],
+      "warnings": [
+        "SYNTHETIC fixture: route values are placeholders"
+      ]
+    },
+    {
+      "hospital_id": "SYN-H-C",
+      "hospital_name": {
+        "en": "SYNTHETIC SAMPLE C",
+        "ta": null
+      },
+      "coordinates": {
+        "lat": 13.02,
+        "lon": 80.22
+      },
+      "route": {
+        "duration_s": 1320,
+        "distance_m": 18400,
+        "calculated_at": "2026-12-19T10:00:00Z",
+        "estimated_arrival_at": "2026-12-19T10:05:00Z",
+        "engine": "osrm",
+        "traffic_aware": false
+      },
+      "matched_capabilities": [
+        "emergency_department",
+        "ct"
+      ],
+      "missing_capabilities": [],
+      "unknown_capabilities": [],
+      "availability_status": "unknown",
+      "evidence_ids": [
+        "EV-SYN-001"
+      ],
+      "reason_codes": [
+        "SYN_UNCONFIRMED_READINESS"
+      ],
+      "warnings": [
+        "SYNTHETIC fixture: route values are placeholders"
+      ]
+    }
+  ],
+  "destination_authorized": false,
+  "generated_at": "2026-12-19T10:05:00Z",
+  "dataset_version": "demo-001",
+  "rules_version": "2.0-draft-001",
+  "demo": true
+}
