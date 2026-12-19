@@ -67,12 +67,27 @@ The app serves plain HTTP and WebSocket. It does not terminate TLS. For any shar
 - Put a reverse proxy in front (Caddy or nginx). It terminates HTTPS and proxies WSS for `/v2/ws/voice` with the upgrade headers.
 - Bind the app to `127.0.0.1` or to the Docker network only. Do not publish port 8000 directly.
 - Run uvicorn with `--proxy-headers --forwarded-allow-ips=<proxy address>` if you need the real client IP for the rate limit. Without it, all clients share the proxy address in the rate-limit bucket. Set forwarded-allow-ips only to the proxy address, never to `*`.
-- Note: the repository's `docker-compose.yml` currently publishes `8000:8000` with no proxy. Fix that before any networked trial.
+- `docker-compose.yml` does not publish port 8000. The `api` service is `expose`d on the compose network only. A
+  networked trial needs a TLS reverse proxy service on that network (or a proxy on the host) that forwards to
+  `api:8000`. Example Caddy site for the proxy (replace the host name; Caddy obtains the certificate):
+
+  ```
+  golden.example.test {
+      reverse_proxy api:8000
+  }
+  ```
+
+  Caddy forwards WebSocket upgrades for `/v2/ws/voice` without extra configuration. For nginx, add the
+  `Upgrade` and `Connection` headers on that location.
+- Proxy headers: uvicorn does not trust `X-Forwarded-For` by default. Add
+  `--proxy-headers --forwarded-allow-ips=<proxy address>` to the uvicorn command in the proxied deployment.
+  The rate limit is per client IP, so without this every user shares the proxy's bucket.
 
 ## 6. Database volume and read-only assets
 
 - The active database is the SQLite file in `DATABASE_URL`, by default `data/out/golden-v2.db`. Its folder must be writable by the API user. Keep backups outside the repository.
-- The published release folder `data/statewide/releases/<dataset_version>/` is read-only input. The API serves only files listed in its manifest, with hash checks. The API process should not have write access to it. In compose, mount it read-only (for example `./data/statewide:/app/data/statewide:ro`) when the stack is changed. The current compose file mounts all of `./data` read-write, which is a known gap.
+- The published release folder `data/statewide/releases/<dataset_version>/` is read-only input. The API serves only files listed in its manifest, with hash checks. Compose mounts it read-only (`./data/statewide/releases:/app/data/statewide/releases:ro`). The active database is in the named volume `golden-db` mounted at `/app/data/out`.
+- `GET /v2/dataset/manifest` in mock mode reads `DATASET_DIR/<DATASET_VERSION>/manifest.json` when that file exists (default folder `data/statewide/releases`; a relative `DATASET_DIR` is resolved from the repository root). The release manifest is converted to the contract shape by `api/v2/release_manifest.py`. The synthetic fixture is served only when no release folder is present. A release folder whose manifest cannot be converted stops startup. It does not fall back to the fixture.
 - The database file is about 99 MB for demo-001 and is not committed (see `.gitignore`). Rebuild it from the release with the import command in section 8.
 
 ## 7. OSRM routing
@@ -99,12 +114,19 @@ The active database is built from a verified release with the import CLI. The co
 
 ## 9. Docker (prototype)
 
-`Dockerfile` builds a Python 3.11 image and `docker-compose.yml` runs the API and an OSRM container. Known gaps before this can run:
+`Dockerfile` builds a Python 3.11 image with the v2 code only: `api/`, `core_v2/`, `contracts/v2/`, `db/v2/`, `config/v2/`, `scripts/v2/`, and the demo-001 `manifest.json` and `dataset.schema.json`. The 99 MB database and the CSV and JSON release files are not copied into the image. The container runs as a non-root user. `docker-compose.yml` runs the API and an OSRM container.
 
-- The Dockerfile copies only `pyproject.toml`, `pipeline/` and `api/`. The v2 code also imports `core_v2/` and reads `contracts/v2/` and `scripts/v2/`. The image will not import v2 as written. Fix the Dockerfile before using compose.
-- Compose publishes port 8000 over plain HTTP (section 5).
-- The `./data` mount is read-write (section 6).
+```bash
+docker build -t golden-hour-api .
+docker compose up -d osrm api
+docker compose run --rm api python -I scripts/v2/import_release.py \
+  --release-dir /app/data/statewide/releases/demo-001 --db-path /app/data/out/golden-v2.db
+```
+
+Compose does not publish any host port (section 5). Check the API from inside the network, for example `docker compose exec api python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/v2/health').read())"`.
 
 ## 10. Startup wiring
 
-`validate_startup` runs when `install_security(app, settings)` is called, which must happen in `api/v2/__init__.py` `install()`. A refused start stops the import of `api.main`, so `uvicorn` exits with the `StartupConfigError` message. Until that call is wired, the checks in `security.py` are tested but not enforced at startup.
+`install()` in `api/v2/__init__.py` calls `install_security(app, settings)` before any router is included. That runs `validate_startup`, which refuses unsafe real-mode configuration before anything is wired. A refused start stops the import of `api.main`, so `uvicorn` exits with the `StartupConfigError` message naming the variables (never their values).
+
+Real mode (`SERVICE_MODE=real`) wires only the SQLite hospital repository from `DATABASE_URL`. Routing, voice, assessment, referral, navigation and guidance report `not_configured` and return 503 until their real implementations are wired.
