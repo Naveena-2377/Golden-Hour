@@ -14,14 +14,15 @@ Entry format: task, status, commit, tests run, dependencies, blocker, next hando
 | `.gitattributes`: LF text, binary raw data | Done | `b3a4c13` | `git ls-files --eol` and manifest hash check | Stops CRLF rewrites from breaking raw hashes on Windows |
 | Dataset schema and data contract | Done (self-approved; M2 review pending) | `1f33945` | schema check, 40 TPA flags match CSV exactly | `contracts/v2/dataset.schema.json`, `docs/v2/04_DATA_CONTRACT.md` |
 | `.env.example` as the tracked v2 template | Done | `9cd90e2` | `.env` confirmed ignored | Keys empty. Model IDs filled from the research handoff, pending M1-05 verification. |
-| Domain, voice, and REST contract drafts | Done (self-approved; M2 review pending) | see below | `tests/contracts_v2` (17 tests) | `openapi.yaml`, `domain.schema.json`, `voice.schema.json`, `api.types.ts`, fixtures, negative cases |
+| Domain, voice, and REST contract drafts | Done (self-approved; M2 review pending) | `a60bcb8`, `28f8380` | `tests/contracts_v2` (17 tests) | `openapi.yaml`, `domain.schema.json`, `voice.schema.json`, `api.types.ts`, fixtures, negative cases |
 | v1 Python baseline | Recorded | n/a | **449 passed, exit 0**, 63.7 s, Python 3.11.9, full dependency set | Runs in the local `.venv`. CI installs fewer packages (see CI row). |
-| CI Python job: install real dependencies; remove the exit-5 exemption | Done | see below | — | The old job installed four packages, so collection would fail. |
+| CI Python job: install real dependencies; remove the exit-5 exemption | Done | `3ba6551` | combined run: 466 passed locally | The old job installed four packages, so collection would fail. |
 | `core_v2/interfaces.py` and typed mocks | Not started | — | — | Next in M1-01. |
 | Synthetic release A to H (dataset build) | Not started | — | — | Scenario fixtures A to H exist at contract level only. |
 | v1 manifest and line-ending regeneration (M1-01) | Not started | — | — | Open. Existing manifests were not regenerated. |
 | Node test baseline (engine, helper, dashboard) | Not run | — | — | Open. Needs `pnpm install`. |
 | `v2/integration` base branch | Not created | — | — | Open. Development is on `feature/member-2`. |
+| Voice protocol prose (`05_VOICE_PROTOCOL.md`) and this log | Done | `47a7ed4` | n/a | Self-approved; M2 review pending |
 | Joint contract freeze with M2 | Pending | — | — | Needs M2 review of `contracts/v2/`. |
 
 ## Open items and decisions to revisit
