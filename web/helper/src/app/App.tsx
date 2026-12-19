@@ -1,5 +1,5 @@
 // OWNER: M4. M4-02: state machine drives which screen is shown. Later PRs plug screens into the switch.
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { snapToPoint, triage, type Answers, type PackPoint } from 'engine';
 import { KmEntryScreen } from '../screens/KmEntry';
 import { HandoverScreen } from '../screens/Handover';
@@ -14,7 +14,11 @@ import { track } from '../lib/track';
 import { HomeScreen } from '../screens/Home';
 import { HospitalsScreen } from '../screens/Hospitals';
 import { DetailsScreen } from '../screens/Details';
-import { initialWorkflow, workflowReducer, type ContactStatus } from './workflow';
+import { WayTwoScreen } from '../screens/WayTwo';
+import { LiveNavigationScreen, type NavTarget } from '../screens/LiveNavigation';
+import { initialWorkflow, navigationBlock, workflowReducer, type AdvisorRole, type ContactStatus, type Way } from './workflow';
+import { referralOf } from '../lib/referral';
+import { dataLang } from '../i18n';
 import { LangContext, initialLang, rememberLang, type Lang } from '../i18n';
 import { daysSince } from '../lib/time';
 import { useData, type Data } from '../store/useData';
@@ -58,6 +62,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const gps = useRef<GpsHandle | null>(null);
   const chosenDir = useRef<'F' | 'R' | null>(null);
   const [wf, wfDispatch] = useReducer(workflowReducer, lang, initialWorkflow);
+  const [referralNow] = useState(() => new Date());
 
   const handleFix = useCallback((f: Fix) => {
     const cur = stateRef.current.loc;
@@ -131,10 +136,34 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       case 'OFF_COVERAGE': return <OffCoverageScreen onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onRestart={restart} />;
       case 'RESULT':
         return <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
-          onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }} onHandover={() => { track('handover_view'); dispatch({ type: 'GOTO', screen: 'HANDOVER' }); }} />;
+          onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }}
+          onChooseWay={(w: Way) => wfDispatch({ type: 'CHOOSE_WAY', way: w })} onPick={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })} pickedId={wf.destinationId} />;
       case 'HANDOVER': return <HandoverScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} />;
       default: return null;
     }
+  };
+
+  const referral = useMemo(
+    () => (state.loc.ambiguousWith ? null : referralOf({ pack, exceptions, answers: state.answers, point: state.loc.point, now: referralNow })),
+    [pack, exceptions, state.answers, state.loc.point, state.loc.ambiguousWith, referralNow],
+  );
+  const wayTwo = () => {
+    const candidates = referral?.candidates ?? [];
+    const dest = candidates.find((c) => c.id === wf.destinationId) ?? null;
+    const block = navigationBlock(wf);
+    if (wf.stage === 'nav' && dest) {
+      const toTarget = (c: typeof candidates[number]): NavTarget => ({ id: c.id, name: c.hospital.name[dataLang(lang)], lat: c.hospital.lat, lon: c.hospital.lon, verification: c.hospital.verification });
+      const origin = state.loc.coords ?? (state.loc.point ? { lat: state.loc.point.lat, lon: state.loc.point.lon } : null);
+      return <LiveNavigationScreen destination={toTarget(dest)} origin={origin} advice={wf.advice}
+        backups={candidates.filter((c) => c.id !== dest.id).map(toTarget)}
+        onStop={() => wfDispatch({ type: 'STOP_NAV' })} onReport={() => track('nav_report_tap')} />;
+    }
+    return <WayTwoScreen candidates={candidates} advice={wf.advice} destinationId={wf.destinationId} confirmed={wf.destinationConfirmed} block={block}
+      onRecord={(advisor: AdvisorRole) => wfDispatch({ type: 'RECORD_ADVICE', advisor, at: Date.now() })}
+      onSelect={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })}
+      onConfirm={() => wfDispatch({ type: 'CONFIRM_DESTINATION' })}
+      onStart={() => wfDispatch({ type: 'START_NAV' })}
+      onBack={() => wfDispatch({ type: 'BACK' })} />;
   };
 
   let body;
@@ -143,7 +172,9 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   else if (wf.stage === 'details' && state.screen !== 'KM_ENTRY') {
     body = <DetailsScreen pack={pack} loc={state.loc} contact={wf.contact} onContact={(contact: ContactStatus) => wfDispatch({ type: 'SET_CONTACT', contact })}
       onBack={restart} onChangeLocation={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onContinue={() => wfDispatch({ type: 'CONTINUE_DETAILS' })} />;
-  } else body = assessment();
+  } else if (wf.stage === 'assess') body = assessment();
+  else if (wf.stage === 'way2' || wf.stage === 'nav') body = wayTwo();
+  else body = null;
   return (
     <LangSetContext.Provider value={onLang}>{body}</LangSetContext.Provider>
   );

@@ -1,24 +1,32 @@
-// OWNER: M4. M4-05. Order (PRD 15): 108 button, urgency, hospital, time, reason, verification warning, then actions.
+// Recommended care (spec screen 4). Order: title, urgency, hospital (Recommended badge only for candidates_found),
+// why this hospital (documented items only), other hospitals, transport choice, Call 108 (Emergency).
+// Hospital claims are shown only when the source documents them; everything else reads "Unknown" in grey.
 import { useEffect, useMemo, useState } from 'react';
 import { triage, type ApiException, type Dir, type Pack, type PackPoint } from 'engine';
 import { BigButton } from '../components/BigButton';
-import { useCallSimulation } from '../components/CallSimulation';
 import { HospitalCard } from '../components/HospitalCard';
 import { LocationBlock } from '../components/LocationBlock';
 import { Notice } from '../components/Banner';
-import { MockAlert } from '../components/MockAlert';
-import { Shell } from '../components/Shell';
 import { UrgencyBadge } from '../components/UrgencyBadge';
-import { useLang, useT, dataLang } from '../i18n';
-import { buildResultView, pickSaferPoint } from '../lib/resultView';
+import { PillButton } from '../components/PillButton';
+import { Shell } from '../components/Shell';
+import { Chip } from '../components/Chip';
+import { useCallSimulation } from '../components/CallSimulation';
+import { IconBack, IconCheck, IconChevron, IconAmbulance, IconNavigate } from '../components/Icons';
+import { dataLang, useLang, useT } from '../i18n';
+import { buildResultView, pickSaferPoint, type LegView } from '../lib/resultView';
+import { CLAIMS, documentedFacts } from '../lib/evidence';
+import { etaMinutes, isRoadEta } from '../lib/eta';
 import { track } from '../lib/track';
 import type { State } from '../app/state';
+import type { Way } from '../app/workflow';
 
 const SLOW_MS = 10_000;
 
-export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePoint, onHandover }: {
+export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePoint, onChooseWay, onPick, pickedId }: {
   state: State; pack: Pack; exceptions: ApiException[];
-  onBack: () => void; onKm: () => void; onChoosePoint: (p: PackPoint) => void; onHandover: () => void;
+  onBack: () => void; onKm: () => void; onChoosePoint: (p: PackPoint) => void;
+  onChooseWay: (w: Way) => void; onPick: (hospitalId: string) => void; pickedId: string | null;
 }) {
   const t = useT(); const lang = useLang(); const call = useCallSimulation();
   const tri = triage(state.answers);
@@ -40,29 +48,29 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
-  const backLink = <button type="button" className="btn-link" data-testid="back" onClick={onBack} style={{ alignSelf: 'flex-start' }}>← {t('common.back')}</button>;
-  const call108 = <BigButton variant="danger" big data-testid="result-call-108" onClick={() => call({ kind: '108' })}>{t('common.call_108')}</BigButton>;
+  const backButton = <button type="button" className="gh-icon-button" aria-label={t('common.back')} data-testid="back" onClick={onBack} style={{ alignSelf: 'flex-start' }}><IconBack /></button>;
+  const call108 = <BigButton variant="danger" big data-testid="result-call-108" onClick={() => call({ kind: '108' })}>{t('nav.call108')}</BigButton>;
 
   // 1. waiting for a location
   if (!ready || !tri.colour) {
     return (
-      <Shell screen="RESULT">
-        {backLink}{call108}
+      <Shell screen="RESULT" footer={call108}>
+        {backButton}
         <h1 data-testid="locating">{t('result.locating')}</h1>
-        {slow && <Notice testId="slow-gps"><span>{t('result.locating_slow')}</span><br /><button type="button" className="btn-link" data-testid="enter-km" onClick={onKm}>{t('result.enter_km')}</button></Notice>}
+        {slow && <Notice testId="slow-gps"><span>{t('result.locating_slow')}</span><br /><button type="button" className="gh-link-button" data-testid="enter-km" onClick={onKm}>{t('result.enter_km')}</button></Notice>}
       </Shell>
     );
   }
   // 2. could not tell which side of the road
   if (loc.ambiguousWith) {
     const a = loc.point!, b = loc.ambiguousWith;
-    const pick = (p: PackPoint) => <BigButton key={p.dir} big data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{pack.corridor.dir_labels[p.dir as Dir][dataLang(lang)]}</BigButton>;
+    const pick = (p: PackPoint) => <PillButton key={p.dir} variant="secondary" data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{pack.corridor.dir_labels[p.dir as Dir][dataLang(lang)]}</PillButton>;
     return (
       <Shell screen="RESULT" footer={<>
         {pick(a)}{pick(b)}
-        <BigButton variant="secondary" data-testid="side-unsure" onClick={() => onChoosePoint(pickSaferPoint({ pack, exceptions, colour: tri.colour!, now, p1: a, p2: b }))}>{t('common.not_sure')}</BigButton>
+        <PillButton variant="ink" data-testid="side-unsure" onClick={() => onChoosePoint(pickSaferPoint({ pack, exceptions, colour: tri.colour!, now, p1: a, p2: b }))}>{t('common.not_sure')}</PillButton>
       </>}>
-        {call108}
+        {backButton}
         <h1 data-testid="dir-ask">{t('dir.ask')}</h1>
       </Shell>
     );
@@ -72,64 +80,111 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   // 3. nothing suitable: never an empty or guessed result (FR-11)
   if (view.none) {
     return (
-      <Shell screen="RESULT">
-        {backLink}{call108}
+      <Shell screen="RESULT" footer={call108}>
+        {backButton}
         <UrgencyBadge colour={view.colour} />
         <h1 data-testid="none-title">{t('result.none_title')}</h1>
-        <p>{t('result.none_body')}</p>
+        <p data-testid="none-body">{t('referral.none')}</p>
         <LocationBlock pack={pack} point={loc.point!} coords={loc.coords} />
       </Shell>
     );
   }
 
+  // 4. candidates found: Recommended badge only for the primary candidate of a candidates_found result
   const primary = view.legs[0];
-  const dateStr = (iso: string) => new Date(iso).toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const chosen = [...view.legs, ...view.alternatives].find((l) => l.id === pickedId) ?? primary;
+  const others = view.alternatives;
+  const h = primary.hospital;
+  const facts = documentedFacts(h);
+
   return (
-    <Shell screen="RESULT" footer={<>
-      <a className="gh-pill gh-pill--ink gh-pill--block" data-testid="navigate" href={`https://www.google.com/maps/dir/?api=1&destination=${primary.hospital.lat},${primary.hospital.lon}`}
-        target="_blank" rel="noopener noreferrer" onClick={() => track('tap_navigate', { hospital_id: primary.id })}>{t('action.navigate')}</a>
-      <BigButton variant="secondary" data-testid="handover" onClick={onHandover}>{t('action.handover')}</BigButton>
-    </>}>
-      {backLink}
-      {call108}
+    <Shell screen="RESULT" footer={call108}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        {backButton}
+        <div data-testid="result-colour"><UrgencyBadge colour={view.colour} /></div>
+      </div>
       {tri.reasons.includes('breathing') && <Notice testId="tell-108"><strong>{t('result.tell_108_breathing')}</strong></Notice>}
-      <UrgencyBadge colour={view.colour} />
+      <div className="gh-stack" style={{ gap: 4 }}>
+        <h1 data-testid="recommended-title">{t('referral.title')}</h1>
+        <p className="gh-muted" style={{ fontSize: 15 }}>{t('referral.sub')}</p>
+      </div>
 
       {view.staged ? (
-        <div className="stage" data-testid="staged-plan">
+        <div className="gh-stack" data-testid="staged-plan">
           {view.legs.map((l) => (
-            <div key={l.id} className="stage">
-              <p className="stage__label">{t(l.stage === 1 ? 'result.stage1' : 'result.stage2')}</p>
-              <HospitalCard leg={l} primary={l.stage === 1} />
+            <div key={l.id} className="gh-stack">
+              <p className="gh-small" style={{ fontWeight: 700 }}>{t(l.stage === 1 ? 'result.stage1' : 'result.stage2')}</p>
+              <HospitalCard leg={l} primary={l.stage === 1} recommended={l.stage === 1} />
             </div>
           ))}
         </div>
-      ) : (<><h2 className="sectionlabel">{t('result.go_to')}</h2><HospitalCard leg={primary} primary /></>)}
-
-      <p data-testid="reason"><strong>{t('result.why')}:</strong> {t(`reason.${view.reason}`)}</p>
-      {primary.hospital.phone && (
-        <BigButton variant="secondary" data-testid="call-hospital" onClick={() => call({ kind: 'hospital', name: primary.hospital.name[dataLang(lang)] })}>{t('action.call_hospital')}</BigButton>
+      ) : (
+        <HospitalCard leg={primary} primary recommended />
       )}
-      <p className="small" data-testid="not-availability">{t('result.not_availability')}</p>
 
-      <LocationBlock pack={pack} point={loc.point!} coords={loc.coords} />
-      <MockAlert build={() => ({ case_id: state.caseId, hospital_id: primary.id, colour: view.colour, signs: state.answers.signs ?? [],
-        casualties: state.answers.casualties, eta_min: view.legs.reduce((n, l) => n + l.minutes, 0), plan: view.legs.map((l) => l.id) })} />
+      <section className="gh-why" data-testid="why" aria-label={t('referral.why')}>
+        <h2 className="gh-card__title" style={{ fontSize: 15 }}>{t('referral.why')}</h2>
+        <ul className="gh-check-list">
+          {facts.map((k) => (
+            <li key={k} data-documented="true"><span style={{ color: 'var(--gh-green)' }}><IconCheck size={16} /></span><span>{t(k, { n: h.level })} <span className="gh-small">({t('evidence.documented')}, {t('evidence.notLive')})</span></span></li>
+          ))}
+          {CLAIMS.map((c) => (
+            <li key={c.key} data-unknown="true" className="gh-muted"><span aria-hidden="true">–</span><span>{t(c.labelKey)}: <strong>{t('evidence.unknown')}</strong></span></li>
+          ))}
+        </ul>
+        <p className="gh-small" data-testid="reason"><strong>{t('referral.engineRule')}:</strong> {t(`reason.${view.reason}`)}</p>
+      </section>
 
-      {view.alternatives.length > 0 && (
-        <section className="stack" data-testid="alternatives">
-          <h2 className="sectionlabel">{t('result.alternatives')}</h2>
-          {view.alternatives.map((l) => <HospitalCard key={l.id} leg={l} />)}
+      {others.length > 0 && (
+        <section className="gh-stack" data-testid="alternatives" aria-label={t('referral.others')}>
+          <h2 className="gh-card__title">{t('referral.others')}</h2>
+          {others.map((l) => <AltRow key={l.id} leg={l} selected={chosen.id === l.id} onPick={() => onPick(l.id)} />)}
         </section>
       )}
+
       {view.skipped.length > 0 && (
-        <section className="stack" data-testid="skipped">
-          <h2 className="sectionlabel">{t('result.skipped')}</h2>
+        <section className="gh-stack" data-testid="skipped">
+          <h2 className="gh-card__title">{t('referral.excluded')}</h2>
           {view.skipped.map((s) => (
-            <Notice key={s.hospital_id + s.capability}>{t('result.skipped_reason', { name: pack.hospitals[s.hospital_id].name[dataLang(lang)], cap: t(`cap.${s.capability}`), until: dateStr(s.until_ts) })}</Notice>
+            <Notice key={s.hospital_id + s.capability}>{t('result.skipped_reason', { name: pack.hospitals[s.hospital_id].name[dataLang(lang)], cap: t(`cap.${s.capability}`), until: new Date(s.until_ts).toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' }) })}</Notice>
           ))}
         </section>
       )}
+
+      <section className="gh-stack" aria-label={t('referral.choose')}>
+        <h2 className="gh-card__title">{t('referral.choose')}</h2>
+        <button type="button" className="gh-list-row" data-testid="choose-way1" onClick={() => onChooseWay('way1')}>
+          <IconAmbulance size={24} />
+          <span style={{ flex: 1 }}><span style={{ fontWeight: 600, display: 'block' }}>{t('referral.way1')}</span><span className="gh-small">{t('referral.way1Sub')}</span></span>
+          <IconChevron size={20} />
+        </button>
+        <button type="button" className="gh-list-row" data-testid="choose-way2" onClick={() => onChooseWay('way2')}>
+          <IconNavigate size={24} />
+          <span style={{ flex: 1 }}><span style={{ fontWeight: 600, display: 'block' }}>{t('referral.way2')}</span><span className="gh-small">{t('referral.way2Sub')}</span></span>
+          <IconChevron size={20} />
+        </button>
+      </section>
+
+      <LocationBlock pack={pack} point={loc.point!} coords={loc.coords} />
+      <p className="gh-small" data-testid="not-availability">{t('result.not_availability')}</p>
     </Shell>
+  );
+}
+
+function AltRow({ leg, selected, onPick }: { leg: LegView; selected: boolean; onPick: () => void }) {
+  const t = useT(); const lang = useLang();
+  const road = isRoadEta({ seconds: leg.seconds, metres: leg.metres });
+  return (
+    <button type="button" className="gh-list-row" data-testid={`alt-${leg.id}`} data-hospital={leg.id} aria-pressed={selected} onClick={onPick}>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ fontWeight: 600, display: 'block' }}>{leg.hospital.name[dataLang(lang)]}</span>
+        <span className="gh-small">{t('hospitals.level', { n: leg.hospital.level })} · {t('evidence.documented')}</span>
+      </span>
+      <span style={{ textAlign: 'right', fontSize: 14 }}>
+        <span style={{ display: 'block', fontWeight: 700, color: road ? 'var(--gh-red-text)' : 'var(--gh-grey-600)' }}>{road ? t('result.minutes', { n: etaMinutes(leg.seconds) }) : t('hospitals.eta')}</span>
+        <span className="gh-small">{t('result.km', { n: leg.km })}</span>
+      </span>
+      {selected ? <Chip tone="ok">{t('referral.selected')}</Chip> : <IconChevron size={20} />}
+    </button>
   );
 }

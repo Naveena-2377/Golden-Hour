@@ -6,6 +6,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import { App } from '../src/app/App';
 
+// Leaflet's SVG renderer does not run under jsdom. The map has its own tests (test/nav/NavigationMap.test.tsx); this file checks the flow.
+vi.mock('../src/nav/NavigationMap', () => ({ NavigationMap: () => null }));
+
 const file = (rel: string) => readFileSync(new URL(rel, import.meta.url));
 const FILES: Record<string, Buffer> = {
   '/packs/manifest.json': file('../public/packs/manifest.json'),
@@ -44,14 +47,10 @@ describe('helper app, end to end (jsdom)', () => {
     expect(screen.getByTestId('urgency').getAttribute('data-colour')).toBe('red');
     await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
     const primary = screen.getByTestId('hospital-primary');
-    expect(within(primary).getByTestId('verification').textContent).toMatch(/Designated, not currently verified/);
-    expect(within(primary).getByTestId('verification').textContent).toMatch(/2026-12-16/);
-    for (const v of screen.getAllByTestId('verification')) expect(v.textContent).toMatch(/Designated, not currently verified/);   // alternatives too
-    expect(screen.getByTestId('mock-label').textContent).toMatch(/MOCK: not sent to any hospital/);
+    expect(within(primary).getByTestId('verification').textContent).toMatch(/Not live-verified/);
+    expect(within(primary).getByTestId('data-date').textContent).toMatch(/2026-12-16/);
+    expect(within(primary).getByTestId('recommended-badge').textContent).toBe('Recommended');
     expect(screen.getByTestId('loc-main').textContent).toMatch(/NH-XX/); has108();
-    click('handover'); has108();
-    expect(screen.getByTestId('h-signs').textContent).toMatch(/Hip, pelvis or thigh/);
-    expect(screen.getByTestId('h-count').textContent).toBe('1 person');
   });
   it('2+ hurt stops at Red after one question', async () => {
     await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-two');
@@ -92,5 +91,23 @@ describe('helper app, end to end (jsdom)', () => {
   it('Back from a question clears the later answers and returns Home from Q1', async () => {
     await boot(); click('start'); click('details-continue'); click('answer-one'); click('back');
     expect(screen.getByTestId('progress').textContent).toBe('Question 1'); click('back'); await screen.findByTestId('details-title');
+  });
+});
+
+describe('Way 2 precondition (jsdom)', () => {
+  it('live navigation stays disabled until EMS advice is recorded and the destination is confirmed', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue');
+    await screen.findByTestId('choose-way2'); click('choose-way2');
+    const start = () => screen.getByTestId('way2-start') as HTMLButtonElement;
+    expect(start().disabled).toBe(true);
+    expect(screen.getByTestId('nav-block').textContent).toMatch(/Record EMS advice/);
+    click('advice-ems_control'); click('advice-record');
+    expect(start().disabled).toBe(true);
+    expect(screen.getByTestId('nav-block').textContent).toMatch(/Confirm the destination/);
+    click('dest-H001'); click('destination-confirm');
+    expect(start().disabled).toBe(false);
+    click('way2-start');
+    await screen.findByTestId('nav-sheet'); has108();
   });
 });
