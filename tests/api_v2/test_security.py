@@ -308,9 +308,8 @@ def test_health_contains_no_secret_values(monkeypatch):
     assert set(body["services"]) == {"database", "routing", "voice"}
 
 
-def test_real_mode_refuses_wildcard_cors_at_install():
+def test_real_mode_refuses_wildcard_cors_at_install(monkeypatch):
+    monkeypatch.setenv("OSRM_URL", REAL_OSRM)
     settings = _real(cors_origins=("*",))
-    app = FastAPI()
-    install(app, settings)
-    with pytest.raises(StartupConfigError):
-        install_security(app, settings, _env())
+    with pytest.raises(StartupConfigError, match="CORS_ORIGINS"):
+        install(FastAPI(), settings)

@@ -500,7 +500,11 @@ def test_unexpected_exception_returns_generic_envelope():
     assert "SECRET-DETAIL" not in response.text
 
 
-def test_real_mode_without_services_returns_503_envelope():
+def test_real_mode_without_services_returns_503_envelope(monkeypatch):
+    monkeypatch.setenv("OSRM_URL", "http://osrm.test:5000")
     client = TestClient(make_app(V2Settings(service_mode="real", database_url="sqlite:///unused.db")))
-    response = client.post("/v2/hospitals/nearby", json={"origin": CHENNAI, "limit": 3, "dataset_version": DATASET})
+    # Real mode wires only the hospital repository. Assessment is not wired, so it returns 503.
+    body = {"incident_id": INCIDENT, "incident_revision": 3, "language": "en", "rules_version": RULES,
+            "patient": {"patient_id": "P1", "age_group": "adult", "observations": []}}
+    response = client.post("/v2/assessment", json=body)
     assert_envelope(response, "PROVIDER_UNAVAILABLE", 503, retryable=False)

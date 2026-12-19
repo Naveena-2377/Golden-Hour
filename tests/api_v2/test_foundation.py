@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from api.main import app as main_app
 from api.v2 import install
 from api.v2.config import ConfigError, V2Settings, load_settings
-from api.v2.dependencies import get_hospital_repository
+from api.v2.dependencies import get_assessment_service, get_hospital_repository
 from api.v2.errors import ServiceNotConfigured
 from api.v2.models import (
     ApiError,
@@ -105,18 +105,26 @@ def test_v1_unknown_route_keeps_fastapi_default_shape():
     assert response.json() == {"detail": "Not Found"}
 
 
-def test_real_mode_reports_not_configured_and_never_ready():
+def test_real_mode_reports_database_configured_and_never_ready(monkeypatch):
+    monkeypatch.setenv("OSRM_URL", "http://osrm.test:5000")  # real mode refuses to start without it
     settings = V2Settings(service_mode="real", database_url="sqlite:///unused.db")
     body = TestClient(_app(settings)).get("/v2/health").json()
-    assert body["services"] == {"database": "not_configured", "routing": "not_configured", "voice": "not_configured"}
+    assert body["services"] == {"database": "configured", "routing": "not_configured", "voice": "not_configured"}
     assert body["dataset_version"] is None
     assert body["status"] == "degraded"
     assert "ready" not in body["services"].values()
 
 
-def test_real_mode_dependency_returns_503_not_configured_envelope():
+def test_real_mode_dependency_returns_503_not_configured_envelope(monkeypatch):
+    monkeypatch.setenv("OSRM_URL", "http://osrm.test:5000")
     settings = V2Settings(service_mode="real", database_url="sqlite:///unused.db")
-    response = TestClient(_app(settings)).get("/v2/_test/repo")
+    fresh = _app(settings)
+
+    @fresh.get("/v2/_test/assessment")
+    def needs_assessment(svc=Depends(get_assessment_service)) -> dict:  # noqa: B008
+        return {"ok": True}
+
+    response = TestClient(fresh).get("/v2/_test/assessment")
     assert response.status_code == 503
     error = ApiError.model_validate(response.json())
     assert error.error.code == "PROVIDER_UNAVAILABLE"
@@ -124,7 +132,8 @@ def test_real_mode_dependency_returns_503_not_configured_envelope():
     assert error.error.retryable is False
 
 
-def test_dependency_override_swaps_repository_without_touching_routes():
+def test_dependency_override_swaps_repository_without_touching_routes(monkeypatch):
+    monkeypatch.setenv("OSRM_URL", "http://osrm.test:5000")
     settings = V2Settings(service_mode="real", database_url="sqlite:///unused.db")
     fresh = _app(settings)
     sentinel = object()
