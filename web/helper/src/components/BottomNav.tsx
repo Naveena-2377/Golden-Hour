@@ -1,0 +1,68 @@
+// Floating black pill navigation (spec section 3). The active item sits on a white capsule about 1.6x the item width.
+// The capsule moves with transform only. Hook for the animation agent: the element has class "gh-nav__capsule".
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useT } from '../i18n';
+import { IconHome, IconPin, IconProfile, IconReport } from './Icons';
+
+export type Tab = 'home' | 'map' | 'report' | 'profile';
+const ITEMS: { id: Tab; labelKey: string; testId: string; icon: (p: { size?: number }) => JSX.Element }[] = [
+  { id: 'home', labelKey: 'nav.home', testId: 'nav-home', icon: IconHome },
+  { id: 'map', labelKey: 'nav.map', testId: 'nav-map', icon: IconPin },
+  { id: 'report', labelKey: 'nav.report', testId: 'nav-report', icon: IconReport },
+  { id: 'profile', labelKey: 'nav.profile', testId: 'nav-profile', icon: IconProfile },
+];
+export const CAPSULE_SCALE = 1.6;
+
+export function BottomNav({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
+  const t = useT();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const capsule = useRef<HTMLSpanElement | null>(null);
+  const [, bump] = useState(0);
+  const index = ITEMS.findIndex((i) => i.id === active);
+
+  // Place the capsule over the active item. Measured, so it follows real widths (Tamil labels, text zoom).
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = refs.current[index];
+      const cap = capsule.current;
+      if (!el || !cap) return;
+      const w = el.offsetWidth * CAPSULE_SCALE;
+      cap.style.width = `${w}px`;
+      cap.style.transform = `translateX(${el.offsetLeft + el.offsetWidth / 2 - w / 2}px)`;
+    };
+    place();
+    const onResize = () => { place(); bump((n) => n + 1); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [index]);
+
+  return (
+    <nav className="gh-nav" aria-label={t('nav.label')} data-testid="bottom-nav">
+      <div className="gh-nav__list" role="list">
+        <span ref={capsule} className="gh-nav__capsule" aria-hidden="true" data-testid="nav-capsule" />
+        {ITEMS.map((item, i) => {
+          const Icon = item.icon;
+          const isActive = item.id === active;
+          const label = t(item.labelKey);
+          return (
+            <div role="listitem" key={item.id} style={{ height: '100%' }}>
+              <button
+                ref={(el) => { refs.current[i] = el; }}
+                type="button"
+                className="gh-nav__item"
+                style={{ width: '100%' }}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={label}
+                title={label}
+                data-testid={item.testId}
+                onClick={() => onSelect(item.id)}
+              >
+                <Icon size={24} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

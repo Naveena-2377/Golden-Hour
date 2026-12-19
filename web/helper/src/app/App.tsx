@@ -7,7 +7,8 @@ import { ResultScreen } from '../screens/Result';
 import { OffCoverageScreen } from '../screens/OffCoverage';
 import { accuracyBucket, parseSim, startGps, type Fix, type GpsHandle } from '../geo/gps';
 import { oppositePoint } from '../geo/kmLookup';
-import { ShellCtx } from '../components/Shell';
+import { CallSimulationProvider, useCallSimulation, type CallTarget } from '../components/CallSimulation';
+import { LangSetContext } from '../components/LangSelect';
 import { QuestionScreen } from '../screens/Question';
 import { track } from '../lib/track';
 import { HomeScreen } from '../screens/Home';
@@ -17,17 +18,17 @@ import { useData, type Data } from '../store/useData';
 import { emit, startAutoFlush } from '../store/eventQueue';
 import { setTrackSink } from '../lib/track';
 import { Shell } from '../components/Shell';
-import { BigLink } from '../components/BigButton';
+import { BigButton } from '../components/BigButton';
 import { useT } from '../i18n';
 import { initState, reducer } from './state';
 
 const newCaseId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
 function Boot({ failed }: { failed: boolean }) {
-  const t = useT();
+  const t = useT(); const call = useCallSimulation();
   return (
     <Shell screen="LOADING">
-      {failed ? (<><h1 data-testid="pack-unavailable">{t('pack.unavailable')}</h1><BigLink variant="danger" big href="tel:108">{t('common.call_108')}</BigLink><BigLink variant="danger" big href="tel:112">{t('common.call_112')}</BigLink></>)
+      {failed ? (<><h1 data-testid="pack-unavailable">{t('pack.unavailable')}</h1><BigButton variant="danger" big data-testid="boot-call-108" onClick={() => call({ kind: '108' })}>{t('common.call_108')}</BigButton><BigButton variant="danger" big data-testid="boot-call-112" onClick={() => call({ kind: '112' })}>{t('common.call_112')}</BigButton></>)
         : <p data-testid="loading">{t('common.loading')}</p>}
     </Shell>
   );
@@ -36,13 +37,20 @@ function Boot({ failed }: { failed: boolean }) {
 export function App() {
   const ds = useData();
   const [lang, setLang] = useState<Lang>(initialLang);
-  if (!ds.data) return <LangContext.Provider value={lang}><ShellCtx.Provider value={{ onLang: setLang }}><Boot failed={ds.failed} /></ShellCtx.Provider></LangContext.Provider>;
-  return <Main data={ds.data} hasPending={ds.hasPending} applyPending={ds.applyPending} initialLanguage={lang} />;
+  const onCall = useCallback((target: CallTarget) => track(`tap_call_${target.kind}`), []);
+  const body = ds.data ? <Main data={ds.data} hasPending={ds.hasPending} applyPending={ds.applyPending} lang={lang} setLang={setLang} /> : <Boot failed={ds.failed} />;
+  return (
+    <LangContext.Provider value={lang}>
+      <LangSetContext.Provider value={setLang}>
+        <CallSimulationProvider onCall={onCall}>{body}</CallSimulationProvider>
+      </LangSetContext.Provider>
+    </LangContext.Provider>
+  );
 }
 
-function Main({ data, hasPending, applyPending, initialLanguage }: { data: Data; hasPending: boolean; applyPending: () => void; initialLanguage: Lang }) {
+function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; hasPending: boolean; applyPending: () => void; lang: Lang; setLang: (l: Lang) => void }) {
   const { pack, exceptions } = data;
-  const [state, dispatch] = useReducer(reducer, undefined, () => initState(initialLanguage, newCaseId()));
+  const [state, dispatch] = useReducer(reducer, undefined, () => initState(lang, newCaseId()));
   const stateRef = useRef(state); stateRef.current = state;
   const gps = useRef<GpsHandle | null>(null);
   const chosenDir = useRef<'F' | 'R' | null>(null);
@@ -86,11 +94,11 @@ function Main({ data, hasPending, applyPending, initialLanguage }: { data: Data;
   useEffect(() => { setTrackSink((type, payload) => { void emit(ctx.current, type, payload); }); startAutoFlush(); }, []);
   useEffect(() => { if (state.screen === 'HOME' && hasPending) applyPending(); }, [state.screen, hasPending, applyPending]);
 
-  useEffect(() => { document.documentElement.lang = state.lang; rememberLang(state.lang); }, [state.lang]);
+  useEffect(() => { document.documentElement.lang = lang; rememberLang(lang); }, [lang]);
 
   const age = daysSince(pack.built_at, new Date());
   const staleDays = age > pack.rules.thresholds.stale_data_days ? age : null;
-  const onLang = (lang: Lang) => { track('lang_change', { lang }); dispatch({ type: 'SET_LANG', lang }); };
+  const onLang = (next: Lang) => { track('lang_change', { lang: next }); setLang(next); dispatch({ type: 'SET_LANG', lang: next }); };
 
   const onAnswer = (key: keyof Answers, value: Answers[keyof Answers], q: string) => {
     track('answer', { q, value: value as string | string[] });
@@ -117,8 +125,6 @@ function Main({ data, hasPending, applyPending, initialLanguage }: { data: Data;
     default: body = null;
   }
   return (
-    <LangContext.Provider value={state.lang}>
-      <ShellCtx.Provider value={{ onLang, onCallTap: (n, screen) => track(`tap_call_${n}`, { screen }) }}>{body}</ShellCtx.Provider>
-    </LangContext.Provider>
+    <LangSetContext.Provider value={onLang}>{body}</LangSetContext.Provider>
   );
 }

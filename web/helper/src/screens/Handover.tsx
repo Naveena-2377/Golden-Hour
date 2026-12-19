@@ -5,7 +5,7 @@ import { BigButton } from '../components/BigButton';
 import { LocationBlock } from '../components/LocationBlock';
 import { Shell } from '../components/Shell';
 import { UrgencyBadge } from '../components/UrgencyBadge';
-import { useLang, useT } from '../i18n';
+import { useLang, useT, dataLang } from '../i18n';
 import { countKey, signKeys } from '../lib/handover';
 import { buildResultView } from '../lib/resultView';
 import type { State } from '../app/state';
@@ -30,7 +30,7 @@ export function HandoverScreen({ state, pack, exceptions, onBack }: { state: Sta
         <dt>{t('handover.count')}</dt><dd data-testid="h-count">{t(countKey(state.answers.casualties))}</dd>
         <dt>{t('handover.time')}</dt><dd data-testid="h-time">{time}</dd>
         <dt>{t('handover.hospital')}</dt>
-        <dd data-testid="h-hospital">{hosp ? <>{hosp.hospital.name[lang]} · {t('result.level', { n: hosp.hospital.level })}</> : t('result.none_title')}</dd>
+        <dd data-testid="h-hospital">{hosp ? <>{hosp.hospital.name[dataLang(lang)]} · {t('result.level', { n: hosp.hospital.level })}</> : t('result.none_title')}</dd>
       </dl>
       <LocationBlock pack={pack} point={point} coords={state.loc.coords} />
     </Shell>

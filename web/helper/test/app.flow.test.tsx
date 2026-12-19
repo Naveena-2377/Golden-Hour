@@ -13,7 +13,8 @@ const FILES: Record<string, Buffer> = {
   '/exceptions.json': file('../public/exceptions.json'),
 };
 const click = (id: string) => fireEvent.click(screen.getByTestId(id));
-const has108 = () => { expect(screen.getByTestId('call-108').getAttribute('href')).toBe('tel:108'); expect(screen.getByTestId('call-112').getAttribute('href')).toBe('tel:112'); expect(screen.getByTestId('demo-banner')).toBeTruthy(); };
+const has108 = () => { expect(screen.getByTestId('call-108').tagName).toBe('BUTTON'); expect(screen.getByTestId('call-112')).toBeTruthy(); expect(screen.getByTestId('demo-banner')).toBeTruthy(); expect(document.querySelector('a[href^="tel:"]')).toBeNull(); };
+const setLang = (value: string) => fireEvent.change(screen.getByTestId('lang-select'), { target: { value } });
 
 beforeEach(() => {
   // Node 20 + jsdom: webcrypto rejects ArrayBuffers from another realm, so hash with node:crypto (same SHA-256, realm-agnostic).
@@ -84,9 +85,9 @@ describe('helper app, end to end (jsdom)', () => {
   it('Tamil toggle mid-question keeps the answers and the screen', async () => {
     await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one');
     expect(screen.getByTestId('progress').textContent).toBe('Question 2');
-    click('lang-switch');
+    setLang('ta');
     expect(screen.getByTestId('progress').textContent).toBe('கேள்வி 2'); expect(document.documentElement.lang).toBe('ta'); has108();
-    click('lang-switch'); expect(screen.getByTestId('progress').textContent).toBe('Question 2');
+    setLang('en'); expect(screen.getByTestId('progress').textContent).toBe('Question 2');
   });
   it('Back from a question clears the later answers and returns Home from Q1', async () => {
     await boot(); click('start'); click('answer-one'); click('back');

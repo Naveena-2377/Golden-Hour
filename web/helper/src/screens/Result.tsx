@@ -1,14 +1,15 @@
 // OWNER: M4. M4-05. Order (PRD 15): 108 button, urgency, hospital, time, reason, verification warning, then actions.
 import { useEffect, useMemo, useState } from 'react';
 import { triage, type ApiException, type Dir, type Pack, type PackPoint } from 'engine';
-import { BigButton, BigLink } from '../components/BigButton';
+import { BigButton } from '../components/BigButton';
+import { useCallSimulation } from '../components/CallSimulation';
 import { HospitalCard } from '../components/HospitalCard';
 import { LocationBlock } from '../components/LocationBlock';
 import { Notice } from '../components/Banner';
 import { MockAlert } from '../components/MockAlert';
 import { Shell } from '../components/Shell';
 import { UrgencyBadge } from '../components/UrgencyBadge';
-import { useLang, useT } from '../i18n';
+import { useLang, useT, dataLang } from '../i18n';
 import { buildResultView, pickSaferPoint } from '../lib/resultView';
 import { track } from '../lib/track';
 import type { State } from '../app/state';
@@ -19,7 +20,7 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   state: State; pack: Pack; exceptions: ApiException[];
   onBack: () => void; onKm: () => void; onChoosePoint: (p: PackPoint) => void; onHandover: () => void;
 }) {
-  const t = useT(); const lang = useLang();
+  const t = useT(); const lang = useLang(); const call = useCallSimulation();
   const tri = triage(state.answers);
   const [now] = useState(() => new Date());                       // fixed for the life of this result
   const [slow, setSlow] = useState(false);
@@ -40,7 +41,7 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   }, [view]);
 
   const backLink = <button type="button" className="btn-link" data-testid="back" onClick={onBack} style={{ alignSelf: 'flex-start' }}>← {t('common.back')}</button>;
-  const call108 = <BigLink variant="danger" big href="tel:108" data-testid="result-call-108">{t('common.call_108')}</BigLink>;
+  const call108 = <BigButton variant="danger" big data-testid="result-call-108" onClick={() => call({ kind: '108' })}>{t('common.call_108')}</BigButton>;
 
   // 1. waiting for a location
   if (!ready || !tri.colour) {
@@ -55,7 +56,7 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   // 2. could not tell which side of the road
   if (loc.ambiguousWith) {
     const a = loc.point!, b = loc.ambiguousWith;
-    const pick = (p: PackPoint) => <BigButton key={p.dir} big data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{pack.corridor.dir_labels[p.dir as Dir][lang]}</BigButton>;
+    const pick = (p: PackPoint) => <BigButton key={p.dir} big data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{pack.corridor.dir_labels[p.dir as Dir][dataLang(lang)]}</BigButton>;
     return (
       <Shell screen="RESULT" footer={<>
         {pick(a)}{pick(b)}
@@ -85,8 +86,8 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   const dateStr = (iso: string) => new Date(iso).toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <Shell screen="RESULT" footer={<>
-      <BigLink big data-testid="navigate" href={`https://www.google.com/maps/dir/?api=1&destination=${primary.hospital.lat},${primary.hospital.lon}`}
-        target="_blank" rel="noopener noreferrer" onClick={() => track('tap_navigate', { hospital_id: primary.id })}>{t('action.navigate')}</BigLink>
+      <a className="gh-pill gh-pill--ink gh-pill--block" data-testid="navigate" href={`https://www.google.com/maps/dir/?api=1&destination=${primary.hospital.lat},${primary.hospital.lon}`}
+        target="_blank" rel="noopener noreferrer" onClick={() => track('tap_navigate', { hospital_id: primary.id })}>{t('action.navigate')}</a>
       <BigButton variant="secondary" data-testid="handover" onClick={onHandover}>{t('action.handover')}</BigButton>
     </>}>
       {backLink}
@@ -107,7 +108,7 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
 
       <p data-testid="reason"><strong>{t('result.why')}:</strong> {t(`reason.${view.reason}`)}</p>
       {primary.hospital.phone && (
-        <BigLink variant="secondary" data-testid="call-hospital" href={`tel:${primary.hospital.phone}`} onClick={() => track('tap_call_hospital', { hospital_id: primary.id })}>{t('action.call_hospital')}</BigLink>
+        <BigButton variant="secondary" data-testid="call-hospital" onClick={() => call({ kind: 'hospital', name: primary.hospital.name[dataLang(lang)] })}>{t('action.call_hospital')}</BigButton>
       )}
       <p className="small" data-testid="not-availability">{t('result.not_availability')}</p>
 
@@ -125,7 +126,7 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
         <section className="stack" data-testid="skipped">
           <h2 className="sectionlabel">{t('result.skipped')}</h2>
           {view.skipped.map((s) => (
-            <Notice key={s.hospital_id + s.capability}>{t('result.skipped_reason', { name: pack.hospitals[s.hospital_id].name[lang], cap: t(`cap.${s.capability}`), until: dateStr(s.until_ts) })}</Notice>
+            <Notice key={s.hospital_id + s.capability}>{t('result.skipped_reason', { name: pack.hospitals[s.hospital_id].name[dataLang(lang)], cap: t(`cap.${s.capability}`), until: dateStr(s.until_ts) })}</Notice>
           ))}
         </section>
       )}

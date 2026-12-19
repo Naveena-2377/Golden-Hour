@@ -4,7 +4,7 @@ import type { Dir, Pack, PackPoint } from 'engine';
 import { BigButton } from '../components/BigButton';
 import { Notice } from '../components/Banner';
 import { Shell } from '../components/Shell';
-import { useLang, useT } from '../i18n';
+import { useLang, useT, dataLang } from '../i18n';
 import { lookupKm } from '../geo/kmLookup';
 
 export function KmEntryScreen({ pack, hint, onSubmit, onBack }: {
@@ -34,11 +34,11 @@ export function KmEntryScreen({ pack, hint, onSubmit, onBack }: {
         <legend><strong>{t('km.dir')}</strong></legend>
         {(['F', 'R'] as Dir[]).map((d) => (
           <BigButton key={d} variant="secondary" aria-pressed={dir === d} data-testid={`dir-${d}`} onClick={() => { setDir(d); setErr(false); }}>
-            {pack.corridor.dir_labels[d][lang]}
+            {pack.corridor.dir_labels[d][dataLang(lang)]}
           </BigButton>
         ))}
       </fieldset>
-      {err && <p role="alert" data-testid="km-error" style={{ color: 'var(--red)', fontWeight: 700 }}>{t('km.not_found')}</p>}
+      {err && <p role="alert" data-testid="km-error" style={{ color: 'var(--gh-red)', fontWeight: 700 }}>{t('km.not_found')}</p>}
     </Shell>
   );
 }
