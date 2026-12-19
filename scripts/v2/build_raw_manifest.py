@@ -25,43 +25,43 @@ PDF_BASE = "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2026
 
 # filename -> expected counts and provenance. Counts were verified by hand on 2026-12-19.
 SOURCES = {
-    "nk48-hospitals-2026-12-19.csv": dict(
-        source_id="cmchis_nk48_csv", kind="scheme_directory", records=773,
-        url="https://www.cmchistn.com/nk-48/hospitals", data_period=None,
-        note="NK-48 directory export. Source update timestamp per research handoff: 2026-06-25."),
-    "speciality-wise-hospitals-2026-12-19.csv": dict(
-        source_id="cmchis_speciality_csv", kind="scheme_directory", records=1835,
-        url="https://www.cmchistn.com/empanelment/speciality-wise-hospital-list", data_period=None,
-        note="Speciality-wise listing. Not evidence of equipment, on-duty staff or readiness."),
-    "tpa-hospitals-2026-12-19.csv": dict(
-        source_id="cmchis_empanelment_csv", kind="scheme_directory", records=2168,
-        url="https://cmchistn.com/empanelment", data_period=None,
-        note="Empanelment master with 40 specialty/procedure flags. 14 base columns plus 40 flags."),
-    "tamil page1 data_with date.pdf": dict(
-        source_id="mohfw_ce_part1", kind="official_registry", pages=350, data_period="2025-06",
-        url=PDF_BASE + "tamil%20page1%20data_with%20date.pdf",
-        note="Tamil Nadu clinical establishments registry, part 1. Text extraction reports "
-             "'Bad block header in flate stream' (pdftotext). Re-extract and reconcile row counts before use."),
-    "tamil page2_with_date.pdf": dict(
-        source_id="mohfw_ce_part2", kind="official_registry", pages=367, data_period="2025-06",
-        url=PDF_BASE + "tamil%20page2_with_date.pdf",
-        note="Tamil Nadu clinical establishments registry, part 2."),
-    "tamil page3_with_date.pdf": dict(
-        source_id="mohfw_ce_part3", kind="official_registry", pages=694, data_period="2025-06",
-        url=PDF_BASE + "tamil%20page3_with_date.pdf",
-        note="Tamil Nadu clinical establishments registry, part 3."),
-    "tamil page4_with_date.pdf": dict(
-        source_id="mohfw_ce_part4", kind="official_registry", pages=1027, data_period="2025-06",
-        url=PDF_BASE + "tamil%20page4_with_date.pdf",
-        note="Tamil Nadu clinical establishments registry, part 4."),
-    "tamil page5_with_date.pdf": dict(
-        source_id="mohfw_ce_part5", kind="official_registry", pages=150, data_period="2025-06",
-        url=PDF_BASE + "tamil%20page5_with_date.pdf",
-        note="Tamil Nadu clinical establishments registry, part 5."),
-    "tamil page6_with_date.pdf": dict(
-        source_id="mohfw_ce_part6", kind="official_registry", pages=115, data_period="2025-06",
-        url=PDF_BASE + "tamil%20page6_with_date.pdf",
-        note="Tamil Nadu clinical establishments registry, part 6."),
+    "nk48-hospitals-2026-12-19.csv": {
+        "source_id": "cmchis_nk48_csv", "kind": "scheme_directory", "records": 773,
+        "url": "https://www.cmchistn.com/nk-48/hospitals", "data_period": None,
+        "note": "NK-48 directory export. Source update timestamp per research handoff: 2026-06-25."},
+    "speciality-wise-hospitals-2026-12-19.csv": {
+        "source_id": "cmchis_speciality_csv", "kind": "scheme_directory", "records": 1835,
+        "url": "https://www.cmchistn.com/empanelment/speciality-wise-hospital-list", "data_period": None,
+        "note": "Speciality-wise listing. Not evidence of equipment, on-duty staff or readiness."},
+    "tpa-hospitals-2026-12-19.csv": {
+        "source_id": "cmchis_empanelment_csv", "kind": "scheme_directory", "records": 2168,
+        "url": "https://cmchistn.com/empanelment", "data_period": None,
+        "note": "Empanelment master with 40 specialty/procedure flags. 14 base columns plus 40 flags."},
+    "tamil page1 data_with date.pdf": {
+        "source_id": "mohfw_ce_part1", "kind": "official_registry", "pages": 350, "data_period": "2025-06",
+        "url": PDF_BASE + "tamil%20page1%20data_with%20date.pdf",
+        "note": "Tamil Nadu clinical establishments registry, part 1. Text extraction reports "
+             "'Bad block header in flate stream' (pdftotext). Re-extract and reconcile row counts before use."},
+    "tamil page2_with_date.pdf": {
+        "source_id": "mohfw_ce_part2", "kind": "official_registry", "pages": 367, "data_period": "2025-06",
+        "url": PDF_BASE + "tamil%20page2_with_date.pdf",
+        "note": "Tamil Nadu clinical establishments registry, part 2."},
+    "tamil page3_with_date.pdf": {
+        "source_id": "mohfw_ce_part3", "kind": "official_registry", "pages": 694, "data_period": "2025-06",
+        "url": PDF_BASE + "tamil%20page3_with_date.pdf",
+        "note": "Tamil Nadu clinical establishments registry, part 3."},
+    "tamil page4_with_date.pdf": {
+        "source_id": "mohfw_ce_part4", "kind": "official_registry", "pages": 1027, "data_period": "2025-06",
+        "url": PDF_BASE + "tamil%20page4_with_date.pdf",
+        "note": "Tamil Nadu clinical establishments registry, part 4."},
+    "tamil page5_with_date.pdf": {
+        "source_id": "mohfw_ce_part5", "kind": "official_registry", "pages": 150, "data_period": "2025-06",
+        "url": PDF_BASE + "tamil%20page5_with_date.pdf",
+        "note": "Tamil Nadu clinical establishments registry, part 5."},
+    "tamil page6_with_date.pdf": {
+        "source_id": "mohfw_ce_part6", "kind": "official_registry", "pages": 115, "data_period": "2025-06",
+        "url": PDF_BASE + "tamil%20page6_with_date.pdf",
+        "note": "Tamil Nadu clinical establishments registry, part 6."},
 }
 PDF_TOTAL_PAGES = 2703  # 350+367+694+1027+150+115
 
