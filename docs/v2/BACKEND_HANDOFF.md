@@ -121,7 +121,7 @@ Environment: Windows, Python 3.11 in `.venv`. Counts are from the final runs for
 | `tests/python` (v1 regression) | 449 passed |
 | `tests/contracts_v2`, `tests/core_v2`, `tests/config_v2` | 556 passed in one combined run with `tests/python` (see note) |
 | `tests/api_v2` | 191 passed, 3 failed, 1 skipped. All three failures are the `security.py` replay bug in section 7 (`test_rest_endpoints.py` x2, `test_integration.py::test_every_rest_endpoint_once_with_contract_bodies`) |
-| `tests/data_v2` | 86 passed locally, where the raw CMCHIS and registry inputs are present (about 170 s, including the 60-second release build). CI has no raw inputs, so the `requires_raw` tests skip |
+| `tests/data_v2` | 86 passed locally (about 170 s, including the release build from the tracked raw inputs). CI runs the full folder in its own `data` job. The python job deselects the 8 release-build tests (78 pass there) to stay under 10 minutes |
 | `tests/api_v2/test_voice_gateway.py`, repeated 5 times | 19 passed each time |
 
 Note: the 556 figure is one combined run of `tests/python`, `tests/contracts_v2`, `tests/core_v2` and `tests/config_v2`. `tests/python` alone is 449 passed.

@@ -28,9 +28,32 @@ jobs:
           pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml
       - name: v1 regression and v2 contract, core, API and config tests
         run: PYTHONPATH=. pytest tests/python tests/contracts_v2 tests/core_v2 tests/api_v2 tests/config_v2 -q -p no:cacheprovider
-      - name: v2 data unit tests (raw inputs absent in CI, so the raw-dependent release build is skipped)
-        run: PYTHONPATH=. pytest tests/data_v2 -q -p no:cacheprovider
+      - name: v2 data unit tests (the 8 release-build tests run in the data job, so this job stays under 10 minutes)
+        run: >
+          PYTHONPATH=. pytest tests/data_v2 -q -p no:cacheprovider
+          --deselect tests/data_v2/test_release.py::test_export_validates_against_schema
+          --deselect tests/data_v2/test_release.py::test_references_evidence_sources_and_hospitals_resolve
+          --deselect tests/data_v2/test_release.py::test_database_has_required_indexes_and_districts
+          --deselect tests/data_v2/test_release.py::test_district_coverage_has_38_rows
+          --deselect tests/data_v2/test_release.py::test_no_contact_leakage_in_any_output
+          --deselect tests/data_v2/test_release.py::test_no_registry_contact_columns_in_database
+          --deselect tests/data_v2/test_release.py::test_csv_projection_one_row_per_hospital
+          --deselect tests/data_v2/test_release.py::test_manifest_hashes_match_files
       - name: v2 vocabulary check
         run: python scripts/v2/validate_vocab.py
       - name: ruff on v2 paths
         run: ruff check api/v2 core_v2 scripts/v2/import_release.py tests/api_v2 tests/core_v2 tests/contracts_v2 tests/config_v2 tests/data_v2
+  data:
+    # Release build from the tracked raw inputs (data/statewide/raw). Runs in parallel with the python job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml
+      - name: v2 data tests including the release build
+        run: PYTHONPATH=. pytest tests/data_v2 -q -p no:cacheprovider
