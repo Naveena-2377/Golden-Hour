@@ -116,9 +116,14 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const staleDays = age > pack.rules.thresholds.stale_data_days ? age : null;
   const onLang = (next: Lang) => { track('lang_change', { lang: next }); setLang(next); dispatch({ type: 'SET_LANG', lang: next }); };
 
-  const onAnswer = (key: keyof Answers, value: Answers[keyof Answers], q: string) => {
+  // An answer or a correction. Both are a new revision of the observation (workflow step 8). A view that names an
+  // older revision is stale and its change is rejected, so the answer and its revision never disagree.
+  const onAnswer = (key: keyof Answers, value: Answers[keyof Answers], q: string, baseRevision?: number) => {
+    const current = wf.revisions[key] ?? 0;
+    if (baseRevision !== undefined && baseRevision !== current) return;
     track('answer', { q, value: value as string | string[] });
     dispatch({ type: 'ANSWER', key, value });
+    wfDispatch({ type: 'OBS_SET', key, baseRevision: current });
   };
   const answered = Object.values(state.answers).filter((v) => v !== undefined).length;
 
@@ -133,7 +138,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       case 'HOME':
       case 'ASKING': {
         const next = triage(state.answers).next ?? 'Q1';
-        return <QuestionScreen key={next} q={next} n={answered + 1} onAnswer={onAnswer} locationProblem={locProblem}
+        return <QuestionScreen key={next} q={next} n={answered + 1} onAnswer={onAnswer} locationProblem={locProblem} answers={state.answers} revisions={wf.revisions}
           onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onBack={onAssessBack} />;
       }
       case 'KM_ENTRY':
@@ -192,6 +197,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
     body = <WayOneScreen wf={wf} referral={referral} onMockBuild={onMockBuild}
       onStatus={(status) => wfDispatch({ type: 'SET_AMBULANCE', status, at: Date.now() })}
       onSelect={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })}
+      onOverride={(id, advisor) => wfDispatch({ type: 'OVERRIDE_DESTINATION', hospitalId: id, advisor, at: Date.now() })}
       onOpenHandover={() => wfDispatch({ type: 'OPEN_HANDOVER' })} onBack={() => wfDispatch({ type: 'BACK' })} />;
   }
   else if (wf.stage === 'handover') {

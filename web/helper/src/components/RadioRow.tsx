@@ -2,11 +2,12 @@
 import type { ReactNode } from 'react';
 import { IconCheck } from './Icons';
 
-export function RadioRow({ label, sub, selected, onSelect, testId, disabled }: {
-  label: ReactNode; sub?: ReactNode; selected: boolean; onSelect: () => void; testId?: string; disabled?: boolean;
+// tone "red" is for emergency choices only (contact status). Every other choice uses "ink" (DESIGN_SPEC section 2).
+export function RadioRow({ label, sub, selected, onSelect, testId, disabled, tone = 'red' }: {
+  label: ReactNode; sub?: ReactNode; selected: boolean; onSelect: () => void; testId?: string; disabled?: boolean; tone?: 'red' | 'ink';
 }) {
   return (
-    <button type="button" role="radio" aria-checked={selected} className="gh-radio" data-testid={testId} disabled={disabled} onClick={onSelect}>
+    <button type="button" role="radio" aria-checked={selected} className={tone === 'ink' ? 'gh-radio gh-radio--ink' : 'gh-radio'} data-testid={testId} disabled={disabled} onClick={onSelect}>
       <span>
         <span style={{ fontWeight: 600 }}>{label}</span>
         {sub && <span className="gh-radio__sub">{sub}</span>}

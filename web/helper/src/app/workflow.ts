@@ -17,6 +17,8 @@ export type Way = 'way1' | 'way2';
 
 export interface Incident { id: string; createdAt: number; datasetVersion: string; rulesVersion: string }
 export interface Advice { advisor: AdvisorRole; at: number }
+/** A destination changed after one was chosen. Only a recorded EMS or professional instruction does this (step 18). */
+export interface DestinationOverride { hospitalId: string; advisor: AdvisorRole; at: number }
 
 export interface WorkflowState {
   tab: Tab;
@@ -33,6 +35,10 @@ export interface WorkflowState {
   advice: Advice | null;
   handoverView: HandoverView;
   closeReason: string | null;
+  /** Current revision per observation key (answers). A correction is a new revision; stale revisions are rejected (step 8). */
+  revisions: Record<string, number>;
+  /** Destination instructions given after a destination was chosen (step 18). Never written by the engine. */
+  overrides: DestinationOverride[];
   /** Event names only. No coordinates, no names (NFR-08). */
   record: string[];
 }
@@ -57,12 +63,15 @@ export type WorkflowAction =
   | { type: 'BACK' }
   | { type: 'OPEN_CLOSE' }
   | { type: 'CLOSE_INCIDENT'; reason: string }
+  | { type: 'OBS_SET'; key: string; baseRevision: number }
+  | { type: 'OVERRIDE_DESTINATION'; hospitalId: string; advisor: AdvisorRole; at: number }
   | { type: 'RESET' };
 
 export function initialWorkflow(lang: Lang): WorkflowState {
   return {
     tab: 'home', stage: 'landing', incident: null, contact: 'with_patient', lang, way: null, ambulance: null,
-    destinationId: null, destinationConfirmed: false, advice: null, handoverView: 'ambulance', closeReason: null, record: [],
+    destinationId: null, destinationConfirmed: false, advice: null, handoverView: 'ambulance', closeReason: null,
+    revisions: {}, overrides: [], record: [],
   };
 }
 
@@ -81,6 +90,20 @@ export function workflowReducer(s: WorkflowState, a: WorkflowAction): WorkflowSt
   switch (a.type) {
     case 'TAB':
       return { ...s, tab: a.tab };
+    case 'OBS_SET': {
+      // The caller names the revision its change is based on. A mismatch means the view was stale: rejected unchanged.
+      const cur = s.revisions[a.key] ?? 0;
+      if (cur !== a.baseRevision) return s;
+      return { ...s, revisions: { ...s.revisions, [a.key]: cur + 1 }, record: log(s, `observation_revision:${a.key}:${cur + 1}`) };
+    }
+    case 'OVERRIDE_DESTINATION':
+      // Only in Way 1, and only to change a destination that was already chosen. The engine never does this.
+      if (s.stage !== 'way1' || s.destinationId === null || s.destinationId === a.hospitalId) return s;
+      return {
+        ...s, destinationId: a.hospitalId, destinationConfirmed: false,
+        overrides: [...s.overrides, { hospitalId: a.hospitalId, advisor: a.advisor, at: a.at }],
+        record: log(s, `destination_overridden:${a.advisor}`),
+      };
     case 'START':
       if (s.stage !== 'landing') return s;
       return { ...s, tab: 'home', stage: 'details', incident: a.incident, record: log(s, 'incident_started') };

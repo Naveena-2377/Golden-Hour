@@ -11,7 +11,7 @@ export function ReportScreen({ wf, onStart, onResume }: { wf: WorkflowState; onS
   return (
     <Shell screen="REPORT" footer={open
       ? <PillButton variant="secondary" data-testid="report-resume" onClick={onResume}>{t('report.resume')}</PillButton>
-      : <PillButton variant="red" data-testid="report-start" onClick={onStart}>{t('report.start')}</PillButton>}>
+      : <PillButton variant="ink" data-testid="report-start" onClick={onStart}>{t('report.start')}</PillButton>}>
       <h1 data-testid="report-title">{t('report.title')}</h1>
       {!open && wf.stage !== 'closed' && <p className="gh-muted" data-testid="report-none">{t('report.none')}</p>}
       {wf.incident && (

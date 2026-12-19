@@ -6,6 +6,7 @@ import { PillButton } from '../components/PillButton';
 import { Shell } from '../components/Shell';
 import { LocationBlock } from '../components/LocationBlock';
 import { UrgencyBadge } from '../components/UrgencyBadge';
+import { Chip } from '../components/Chip';
 import { useCallSimulation } from '../components/CallSimulation';
 import { IconBack } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
@@ -78,6 +79,7 @@ export function HandoverScreen({ state, pack, wf, referral, onView, onBack, onCl
               {o.known
                 ? <span>{o.value} <span className="gh-small">({t('ho.reported')})</span></span>
                 : <span className="gh-muted">{t('ho.unknown')}</span>}
+              {(wf.revisions[o.key] ?? 0) > 0 && <Chip tone="neutral" testId={`ho-rev-${o.key}`}>{t('obs.revision', { n: wf.revisions[o.key] })}</Chip>}
             </li>
           ))}
         </ul>

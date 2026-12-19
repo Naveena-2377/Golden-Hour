@@ -17,18 +17,58 @@ import { transcriptPillKey } from '../voice/provider';
 type Q = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Q5';
 interface Opt { value: string; label: string }
 
-export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, locationText }: {
+// Answers that can be corrected here. Sign tiles (Q4) are not correctable in this build: go back to change them.
+const CORRECTABLE: { key: keyof Answers; q: Exclude<Q, 'Q4'> }[] = [
+  { key: 'casualties', q: 'Q1' }, { key: 'awake', q: 'Q2' }, { key: 'breathing', q: 'Q3' }, { key: 'canWalk', q: 'Q5' },
+];
+
+export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, locationText, answers = {}, revisions = {} }: {
   q: Q; n: number; locationProblem?: 'DENIED' | 'INACCURATE'; onKm?: () => void; locationText?: string;
-  onAnswer: (key: keyof Answers, value: Answers[keyof Answers], q: Q) => void; onBack: () => void;
+  answers?: Answers; revisions?: Record<string, number>;
+  onAnswer: (key: keyof Answers, value: Answers[keyof Answers], q: Q, baseRevision?: number) => void; onBack: () => void;
 }) {
   const t = useT();
   const [signs, setSigns] = useState<string[]>([]);
   const [showLocation, setShowLocation] = useState(false);
   const [micOn, setMicOn] = useState(false);
+  const [editing, setEditing] = useState<keyof Answers | null>(null);
   const meter = useMicLevel(micOn);
   const yn: Opt[] = [{ value: 'yes', label: t('common.yes') }, { value: 'no', label: t('common.no') }, { value: 'unsure', label: t('common.not_sure') }];
   const Q1: Opt[] = [{ value: 'one', label: t('q1.one') }, { value: 'two', label: t('q1.two') }, { value: 'three_plus', label: t('q1.three_plus') }, { value: 'unsure', label: t('common.not_sure') }];
   const key: Record<Exclude<Q, 'Q4'>, keyof Answers> = { Q1: 'casualties', Q2: 'awake', Q3: 'breathing', Q5: 'canWalk' };
+  const optionsFor = (k: keyof Answers): Opt[] => (k === 'casualties' ? Q1 : yn);
+  const valueLabel = (k: keyof Answers, v: unknown): string => optionsFor(k).find((o) => o.value === v)?.label ?? String(v);
+
+  // Each recorded answer shows its revision. A correction is a new revision; the view names the revision it saw,
+  // so a stale change is rejected in App.tsx (workflow step 8).
+  const recorded = CORRECTABLE.some((c) => answers[c.key] !== undefined) ? (
+    <section className="gh-card" aria-label={t('obs.recorded')} data-testid="recorded-obs">
+      <h2 className="gh-card__title">{t('obs.recorded')}</h2>
+      <p className="gh-small">{t('obs.revisionHint')}</p>
+      {CORRECTABLE.filter((c) => answers[c.key] !== undefined).map((c) => {
+        const rev = revisions[c.key] ?? 0;
+        return (
+          <div key={c.key} className="gh-stack" data-testid={`obs-${c.key}`}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 600 }}>{valueLabel(c.key, answers[c.key])}</span>
+              <Chip tone="neutral" testId={`rev-${c.key}`}>{t('obs.revision', { n: rev })}</Chip>
+            </div>
+            {editing === c.key ? (
+              <div className="gh-stack" data-testid={`correct-options-${c.key}`}>
+                {optionsFor(c.key).map((o) => (
+                  <PillButton key={o.value} variant="secondary" small data-testid={`correct-${c.key}-${o.value}`}
+                    onClick={() => { onAnswer(c.key, o.value as never, c.q, rev); setEditing(null); }}>{o.label}</PillButton>
+                ))}
+                <button type="button" className="gh-link-button" style={{ alignSelf: 'flex-start', padding: 0 }} data-testid={`correct-cancel-${c.key}`} onClick={() => setEditing(null)}>{t('obs.cancel')}</button>
+              </div>
+            ) : (
+              <button type="button" className="gh-link-button" style={{ alignSelf: 'flex-start', padding: 0 }} data-testid={`correct-${c.key}`} onClick={() => setEditing(c.key)}>{t('obs.correct')}</button>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  ) : null;
   const stop = (
     <button type="button" className="gh-stop" disabled={!micOn} onClick={() => setMicOn(false)} aria-label={t('voice.stop')} data-testid="voice-stop">
       <span style={{ width: 20, height: 20, borderRadius: 4, background: '#FFFFFF' }} />
@@ -88,7 +128,7 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
         <PillButton data-testid="q4-continue" disabled={signs.length === 0} onClick={() => onAnswer('signs', signs, q)}>{t('common.continue')}</PillButton>
         <PillButton variant="secondary" data-testid="q4-none" onClick={() => onAnswer('signs', [], q)}>{t('q4.none')}</PillButton>
       </>}>
-        {header}{mic}{caption}{transcript}{quick}
+        {header}{mic}{caption}{transcript}{recorded}{quick}
         <h1 data-testid="question-title" id="answers" style={{ fontSize: 22 }}>{t(`${q.toLowerCase()}.title`)}</h1>
         <TileGrid selected={signs} onToggle={toggle} />
         <div style={{ display: 'flex', justifyContent: 'center' }}>{stop}</div>
@@ -98,7 +138,7 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
   const opts = q === 'Q1' ? Q1 : yn;
   return (
     <Shell screen="ASKING" footer={<PillButton variant="secondary" data-testid="back-bottom" onClick={onBack}>{t('voice.back')}</PillButton>}>
-      {header}{mic}{caption}{transcript}{quick}
+      {header}{mic}{caption}{transcript}{recorded}{quick}
       <section id="answers" className="gh-stack" aria-label={t('voice.answer')}>
         <h1 data-testid="question-title" style={{ fontSize: 22 }}>{t(`${q.toLowerCase()}.title`)}</h1>
         {opts.map((o) => (

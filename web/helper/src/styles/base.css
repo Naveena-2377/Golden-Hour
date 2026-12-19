@@ -58,6 +58,9 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
 .gh-radio__mark { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--gh-line); display: inline-flex; align-items: center; justify-content: center; }
 .gh-radio[aria-checked="true"] .gh-radio__mark { border-color: var(--gh-red); color: var(--gh-red); }
 .gh-radio__sub { display: block; font-size: var(--gh-fs-small); color: var(--gh-grey-600); }
+/* Non-emergency choices: ink selection, not red (red is for emergency actions only). */
+.gh-radio--ink[aria-checked="true"] { border-color: var(--gh-ink); background: var(--gh-surface); }
+.gh-radio--ink[aria-checked="true"] .gh-radio__mark { border-color: var(--gh-ink); background: var(--gh-ink); color: #FFFFFF; }
 
 /* Inputs */
 .gh-field { width: 100%; min-height: var(--gh-target); padding: 10px 14px; border-radius: var(--gh-radius-input); border: 1px solid var(--gh-line); background: var(--gh-surface-2); font-size: 18px; }

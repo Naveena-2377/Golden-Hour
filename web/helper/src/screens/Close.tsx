@@ -17,7 +17,7 @@ export function CloseScreen({ onClose, onBack }: { onClose: (reason: string) => 
       <h1>{t('close.title')}</h1>
       <p className="gh-muted">{t('close.sub')}</p>
       <div role="radiogroup" aria-label={t('close.title')} className="gh-radio-group">
-        {REASONS.map((k) => <RadioRow key={k} testId={`close-${k}`} label={t(k)} selected={picked === k} onSelect={() => setPicked(k)} />)}
+        {REASONS.map((k) => <RadioRow key={k} tone="ink" testId={`close-${k}`} label={t(k)} selected={picked === k} onSelect={() => setPicked(k)} />)}
       </div>
     </Shell>
   );
