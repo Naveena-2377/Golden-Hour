@@ -15,6 +15,8 @@ from api.v2.config import V2Settings, load_settings
 from api.v2.dependencies import build_services
 from api.v2.errors import register_exception_handlers
 from api.v2.router import router
+from api.v2.security import install_security
+from api.v2.voice_gateway import voice_router
 
 V2_PREFIX = "/v2"
 
@@ -52,9 +54,12 @@ class PathScopedCORS:
 
 def install(app: FastAPI, settings: V2Settings | None = None) -> V2Settings:
     cfg = settings if settings is not None else load_settings()
+    # Startup validation first: an unsafe real-mode config stops here, before anything is wired.
+    install_security(app, cfg)
     app.state.v2_settings = cfg
     app.state.v2_services = build_services(cfg)
     app.include_router(router)
+    app.include_router(voice_router)  # /v2/ws/voice
     app.add_middleware(
         PathScopedCORS,
         origins=cfg.cors_origins,

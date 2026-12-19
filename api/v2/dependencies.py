@@ -4,18 +4,29 @@ Services live on app.state.v2_services, built once per app by api.v2.build_servi
 depend on the get_* functions below, so a test or M2-02 can swap an implementation with
 app.dependency_overrides[get_hospital_repository] = ... without touching routes.
 
-In real mode nothing is wired yet (M2-02 adds the SQLite repository), so each getter raises a 503
-with state not_configured.
+Real mode wires only the SQLite hospital repository (DATABASE_URL). Routing, voice and the rules services are
+not wired in real mode, so their getters raise a 503 with state not_configured.
+In mock mode, a release folder at DATASET_DIR/<DATASET_VERSION> (default data/statewide/releases) replaces the
+synthetic manifest with the release manifest, converted by api.v2.release_manifest.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from fastapi import Request
 
 from api.v2.config import V2Settings
 from api.v2.errors import ServiceNotConfigured
+from api.v2.release_manifest import (
+    RELEASES_ROOT,
+    REPO_ROOT,
+    ManifestOverlayRepository,
+    load_release_manifest,
+)
+from api.v2.repository import SqliteHospitalRepository
 from core_v2.mocks import (
     MockAssessmentService,
     MockGuidanceService,
@@ -41,12 +52,37 @@ class V2Services:
     states: dict[str, str] = field(default_factory=dict)
 
 
+def _sqlite_path(database_url: str) -> Path:
+    prefix = "sqlite:///"
+    return Path(database_url.removeprefix(prefix))
+
+
+def _dataset_dir() -> Path:
+    raw = (os.environ.get("DATASET_DIR") or "").strip()
+    if not raw:
+        return RELEASES_ROOT
+    path = Path(raw)
+    return path if path.is_absolute() else REPO_ROOT / path
+
+
 def build_services(settings: V2Settings) -> V2Services:
-    """Mock mode: one set of core_v2 mocks, created once. Real mode: nothing wired yet."""
+    """Mock mode: core_v2 mocks, created once, with the release manifest when a release is present.
+    Real mode: the SQLite hospital repository when DATABASE_URL is set. Other services stay not_configured."""
     if not settings.is_mock:
-        return V2Services(states={"database": "not_configured", "routing": "not_configured", "voice": "not_configured"})
+        repo = SqliteHospitalRepository(_sqlite_path(settings.database_url)) if settings.database_url else None
+        return V2Services(
+            hospital_repository=repo,
+            states={
+                "database": "configured" if repo is not None else "not_configured",
+                "routing": "not_configured",
+                "voice": "not_configured",
+            },
+        )
 
     repo = MockHospitalRepository()
+    release = load_release_manifest(_dataset_dir(), settings.dataset_version)
+    if release is not None:
+        repo = ManifestOverlayRepository(repo, release)
     routing = MockRoutingClient()
     assessment = MockAssessmentService()
     return V2Services(

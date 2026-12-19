@@ -61,6 +61,7 @@ CLOSE_INTERNAL = 1011
 INVALID_REQUEST = "INVALID_REQUEST"
 PROVIDER_UNAVAILABLE = "PROVIDER_UNAVAILABLE"
 INTERNAL_ERROR = "INTERNAL_ERROR"
+RATE_LIMITED = "RATE_LIMITED"
 
 _CONTRACT_DIR = Path(__file__).resolve().parents[2] / "contracts" / "v2"
 _AUDIO_LIFECYCLE = frozenset({"audio.output.start", "audio.output.end"})
@@ -291,6 +292,8 @@ class _VoiceConnection:
         except Exception as exc:  # noqa: BLE001 - never leak a traceback to the socket
             _LOG.error("voice gateway internal error type=%s", type(exc).__name__)
             await self._fail(_Terminate(INTERNAL_ERROR, "internal error", close_code=CLOSE_INTERNAL))
+        finally:
+            self._forget_rate_limit()
 
     async def _handshake(self, session_deadline: float) -> None:
         message = await self._receive(session_deadline)
@@ -325,6 +328,7 @@ class _VoiceConnection:
     async def _serve(self, session_deadline: float) -> None:
         while True:
             message = await self._receive(session_deadline)
+            self._charge_rate_limit()
             data = message.get("bytes")
             if data is not None:
                 await self._on_audio(bytes(data))
@@ -332,6 +336,27 @@ class _VoiceConnection:
             text = message.get("text")
             if text is not None and await self._on_event(text):
                 return
+
+    # ---- rate limit ------------------------------------------------------
+
+    def _ws_limiter(self) -> Any | None:
+        """The per-session limiter installed by api.v2.security.install_security, or None when absent."""
+        return getattr(self._ws.app.state, "v2_ws_limiter", None)
+
+    def _charge_rate_limit(self) -> None:
+        """One token per client message. Over the limit: RATE_LIMITED (retryable), then the session closes."""
+        limiter = self._ws_limiter()
+        if limiter is None or self._session is None:
+            return
+        if limiter.try_take(self._session.session_id) > 0:
+            _LOG.info("voice rate limit reached session_id=%s", self._session.session_id)
+            raise _Terminate(RATE_LIMITED, "too many messages; retry later", close_code=CLOSE_POLICY,
+                             retryable=True, recoverable=False)
+
+    def _forget_rate_limit(self) -> None:
+        limiter = self._ws_limiter()
+        if limiter is not None and self._session is not None:
+            limiter.forget(self._session.session_id)
 
     # ---- inbound ---------------------------------------------------------
 
