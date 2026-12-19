@@ -13,6 +13,8 @@ import { QuestionScreen } from '../screens/Question';
 import { track } from '../lib/track';
 import { HomeScreen } from '../screens/Home';
 import { HospitalsScreen } from '../screens/Hospitals';
+import { DetailsScreen } from '../screens/Details';
+import { initialWorkflow, workflowReducer, type ContactStatus } from './workflow';
 import { LangContext, initialLang, rememberLang, type Lang } from '../i18n';
 import { daysSince } from '../lib/time';
 import { useData, type Data } from '../store/useData';
@@ -55,7 +57,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const stateRef = useRef(state); stateRef.current = state;
   const gps = useRef<GpsHandle | null>(null);
   const chosenDir = useRef<'F' | 'R' | null>(null);
-  const [tab, setTab] = useState<'home' | 'map'>('home');
+  const [wf, wfDispatch] = useReducer(workflowReducer, lang, initialWorkflow);
 
   const handleFix = useCallback((f: Fix) => {
     const cur = stateRef.current.loc;
@@ -74,6 +76,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const onStart = () => {
     gps.current?.stop(); chosenDir.current = null;
     dispatch({ type: 'START', now: Date.now() });
+    wfDispatch({ type: 'START', incident: { id: state.caseId, createdAt: Date.now(), datasetVersion: pack.version, rulesVersion: pack.rules_version } });
     track('session_start', { lang: state.lang });
     gps.current = startGps({
       sim: pack.demo ? parseSim(window.location.search) : null,           // simulated GPS only while the pack is a demo pack
@@ -81,7 +84,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       onError: (e) => { if (e === 'denied') track('gps_denied'); dispatch({ type: 'LOC_STATUS', status: e === 'denied' ? 'DENIED' : 'INACCURATE' }); },
     });
   };
-  const restart = () => { gps.current?.stop(); dispatch({ type: 'RESET', caseId: newCaseId() }); };
+  const restart = () => { gps.current?.stop(); dispatch({ type: 'RESET', caseId: newCaseId() }); wfDispatch({ type: 'RESET' }); };
   useEffect(() => () => gps.current?.stop(), []);
 
   // Result needs a usable location: route to km entry / off-coverage instead of guessing.
@@ -108,24 +111,39 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   };
   const answered = Object.values(state.answers).filter((v) => v !== undefined).length;
 
-  let body;
-  switch (state.screen) {
-    case 'HOME': body = tab === 'map' ? <HospitalsScreen pack={pack} onBack={() => setTab('home')} /> : <HomeScreen staleDays={staleDays} onStart={onStart} onFindHospitals={() => setTab('map')} />; break;
-    case 'ASKING': {
-      const next = triage(state.answers).next ?? 'Q1';
-      body = <QuestionScreen key={next} q={next} n={answered + 1} onAnswer={onAnswer}
-        locationProblem={state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' ? state.loc.status : undefined} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onBack={() => dispatch({ type: 'BACK' })} />; break;
+  const onAssessBack = () => {
+    // Back from the first question returns to the details step; it does not clear the incident.
+    if (state.screen === 'ASKING' && answered === 0) wfDispatch({ type: 'BACK_TO_DETAILS' });
+    else dispatch({ type: 'BACK' });
+  };
+  const locProblem = state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' ? state.loc.status : undefined;
+  const assessment = () => {
+    switch (state.screen) {
+      case 'HOME':
+      case 'ASKING': {
+        const next = triage(state.answers).next ?? 'Q1';
+        return <QuestionScreen key={next} q={next} n={answered + 1} onAnswer={onAnswer} locationProblem={locProblem}
+          onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onBack={onAssessBack} />;
+      }
+      case 'KM_ENTRY':
+        return <KmEntryScreen pack={pack} hint={locProblem} onBack={() => dispatch({ type: 'BACK' })}
+          onSubmit={(p) => { chosenDir.current = p.dir; track('location_manual', { point_id: p.id }); dispatch({ type: 'LOC_MANUAL', point: p }); }} />;
+      case 'OFF_COVERAGE': return <OffCoverageScreen onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onRestart={restart} />;
+      case 'RESULT':
+        return <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
+          onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }} onHandover={() => { track('handover_view'); dispatch({ type: 'GOTO', screen: 'HANDOVER' }); }} />;
+      case 'HANDOVER': return <HandoverScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} />;
+      default: return null;
     }
-    case 'KM_ENTRY':
-      body = <KmEntryScreen pack={pack} hint={state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' ? state.loc.status : undefined}
-        onBack={() => dispatch({ type: 'BACK' })} onSubmit={(p) => { chosenDir.current = p.dir; track('location_manual', { point_id: p.id }); dispatch({ type: 'LOC_MANUAL', point: p }); }} />; break;
-    case 'OFF_COVERAGE': body = <OffCoverageScreen onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onRestart={restart} />; break;
-    case 'RESULT':
-      body = <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
-        onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }} onHandover={() => { track('handover_view'); dispatch({ type: 'GOTO', screen: 'HANDOVER' }); }} />; break;
-    case 'HANDOVER': body = <HandoverScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} />; break;
-    default: body = null;
-  }
+  };
+
+  let body;
+  if (wf.tab === 'map') body = <HospitalsScreen pack={pack} onBack={() => wfDispatch({ type: 'TAB', tab: 'home' })} />;
+  else if (wf.stage === 'landing') body = <HomeScreen staleDays={staleDays} onStart={onStart} onFindHospitals={() => wfDispatch({ type: 'TAB', tab: 'map' })} />;
+  else if (wf.stage === 'details' && state.screen !== 'KM_ENTRY') {
+    body = <DetailsScreen pack={pack} loc={state.loc} contact={wf.contact} onContact={(contact: ContactStatus) => wfDispatch({ type: 'SET_CONTACT', contact })}
+      onBack={restart} onChangeLocation={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onContinue={() => wfDispatch({ type: 'CONTINUE_DETAILS' })} />;
+  } else body = assessment();
   return (
     <LangSetContext.Provider value={onLang}>{body}</LangSetContext.Provider>
   );

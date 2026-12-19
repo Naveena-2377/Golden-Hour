@@ -36,7 +36,7 @@ describe('helper app, end to end (jsdom)', () => {
   });
   it('Red flow from a simulated GPS point: 1 hurt, awake, hip/thigh -> RED, nearest Level 1, verification + data date, handover card', async () => {
     await boot('?lat=12.945&lon=80.065&acc=20');
-    click('start'); has108();
+    click('start'); click('details-continue'); has108();
     click('answer-one'); has108();
     click('answer-yes'); has108();
     click('tile-T07'); click('q4-continue'); has108();
@@ -54,21 +54,21 @@ describe('helper app, end to end (jsdom)', () => {
     expect(screen.getByTestId('h-count').textContent).toBe('1 person');
   });
   it('2+ hurt stops at Red after one question', async () => {
-    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-two');
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-two');
     await screen.findByTestId('urgency'); expect(screen.queryByTestId('question-title')).toBeNull();
   });
   it('not breathing shows "Tell 108 now"', async () => {
-    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one'); click('answer-no'); click('answer-unsure');
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-one'); click('answer-no'); click('answer-unsure');
     await screen.findByTestId('tell-108');
   });
   it('Red at km 80 shows the staged plan (stabilise, then Level 1)', async () => {
-    await boot('?lat=12.99&lon=80.01&acc=20'); click('start'); click('answer-two');
+    await boot('?lat=12.99&lon=80.01&acc=20'); click('start'); click('details-continue'); click('answer-two');
     const plan = await screen.findByTestId('staged-plan');
     await waitFor(() => expect(within(plan).getAllByRole('article').map((a) => a.getAttribute('data-hospital'))).toEqual(['H002', 'H001']));
   });
   it('GPS denied -> kilometre entry -> result; bad km is refused, never guessed', async () => {
     vi.stubGlobal('navigator', { ...navigator, onLine: true, geolocation: { watchPosition: (_ok: unknown, err: (e: { code: number }) => void) => { setTimeout(() => err({ code: 1 }), 10); return 1; }, clearWatch: () => {} } });
-    await boot(); click('start');
+    await boot(); click('start'); click('details-continue');
     await screen.findByTestId('loc-problem'); has108();
     click('answer-two');
     await screen.findByTestId('km-input'); expect(screen.getByTestId('gps-hint')).toBeTruthy(); has108();
@@ -79,18 +79,18 @@ describe('helper app, end to end (jsdom)', () => {
     await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
   });
   it('outside the corridor -> off-coverage screen, 108/112 kept, no hospital guessed', async () => {
-    await boot('?lat=13.5&lon=80.5&acc=20'); click('start'); click('answer-two');
+    await boot('?lat=13.5&lon=80.5&acc=20'); click('start'); click('details-continue'); click('answer-two');
     await screen.findByTestId('offcoverage-title'); has108(); expect(screen.queryByTestId('hospital-primary')).toBeNull();
   });
   it('Tamil toggle mid-question keeps the answers and the screen', async () => {
-    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one');
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-one');
     expect(screen.getByTestId('progress').textContent).toBe('Question 2');
     setLang('ta');
     expect(screen.getByTestId('progress').textContent).toBe('கேள்வி 2'); expect(document.documentElement.lang).toBe('ta'); has108();
     setLang('en'); expect(screen.getByTestId('progress').textContent).toBe('Question 2');
   });
   it('Back from a question clears the later answers and returns Home from Q1', async () => {
-    await boot(); click('start'); click('answer-one'); click('back');
-    expect(screen.getByTestId('progress').textContent).toBe('Question 1'); click('back'); await screen.findByTestId('start');
+    await boot(); click('start'); click('details-continue'); click('answer-one'); click('back');
+    expect(screen.getByTestId('progress').textContent).toBe('Question 1'); click('back'); await screen.findByTestId('details-title');
   });
 });

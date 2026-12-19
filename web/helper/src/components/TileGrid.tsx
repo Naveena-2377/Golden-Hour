@@ -1,4 +1,4 @@
-// OWNER: M4. Q4 tile grid. Icons support the label, never replace it (emoji = zero bundle cost; swap for SVG if device coverage is poor).
+// Q4 symptom tiles. Icons support the label, never replace it.
 import { useT } from '../i18n';
 
 export const TILES: { id: string; icon: string }[] = [
@@ -10,14 +10,14 @@ export const TILES: { id: string; icon: string }[] = [
 export function TileGrid({ selected, onToggle }: { selected: string[]; onToggle: (id: string) => void }) {
   const t = useT();
   return (
-    <div className="tiles" role="group" aria-label={t('q4.title')}>
+    <div className="gh-tiles" role="group" aria-label={t('q4.title')}>
       {TILES.map(({ id, icon }) => {
         const on = selected.includes(id);
         return (
-          <button key={id} type="button" className="tile" aria-pressed={on} data-testid={`tile-${id}`} onClick={() => onToggle(id)}>
-            <span className="tile__icon" aria-hidden="true">{icon}</span>
-            <span className="tile__label">{t(`tile.${id}`)}</span>
-            {on && <span className="tile__tick" aria-hidden="true">✓</span>}
+          <button key={id} type="button" className="gh-tile" aria-pressed={on} data-testid={`tile-${id}`} onClick={() => onToggle(id)}>
+            <span aria-hidden="true" style={{ fontSize: 22, width: 28, textAlign: 'center' }}>{icon}</span>
+            <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{t(`tile.${id}`)}</span>
+            {on && <span aria-hidden="true" style={{ fontWeight: 800 }}>✓</span>}
           </button>
         );
       })}
