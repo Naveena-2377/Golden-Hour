@@ -16,15 +16,15 @@ const wrap = (ui: ReactElement) => render(<LangContext.Provider value="en">{ui}<
 const css = readFileSync(join(process.cwd(), 'src/styles/base.css'), 'utf8');
 
 describe('EtaText', () => {
-  it('a pack-derived time shows in grey with the estimate label, never as a road ETA', () => {
+  it('a pack-derived time is NOT shown as an ETA (strict rule): it reads ETA unavailable', () => {
     wrap(<EtaText seconds={1320} />);
     const el = screen.getByTestId('eta');
-    expect(el.getAttribute('data-source')).toBe('pack');
+    expect(el.getAttribute('data-source')).toBe('none');
     expect(el.getAttribute('data-road')).toBe('false');
-    expect(el.className).toContain('gh-eta--pack');
+    expect(el.className).not.toContain('gh-eta--pack');
     expect(el.className).not.toContain('gh-eta--road');
-    expect(el.textContent).toContain('22 min');
-    expect(el.textContent).toContain('Estimate from pack, not live routing');
+    expect(el.textContent).toContain('ETA unavailable');
+    expect(el.textContent).not.toContain('22 min');
   });
 
   it('a routing-service road estimate (road: true) is the only red ETA', () => {
@@ -42,30 +42,11 @@ describe('EtaText', () => {
     expect(screen.getByTestId('eta').className).toContain('gh-eta--unavailable');
   });
 
-  it('compact rows render spans inside a button without red for pack times', () => {
+  it('compact rows show ETA unavailable, not minutes, for pack times, and never red', () => {
     wrap(<button type="button"><EtaText seconds={1320} compact testId="row-eta" /></button>);
     const el = screen.getByTestId('row-eta');
     expect(el.tagName).toBe('SPAN');
-    expect(el.className).toContain('gh-eta-inline--pack');
     expect(el.className).not.toContain('gh-eta-inline--road');
-  });
-});
-
-describe('CSS keeps pack times grey', () => {
-  it('the pack ETA class sets grey, and only the road class uses the red text token', () => {
-    const pack = css.match(/\.gh-eta--pack \{[^}]*\}/)?.[0] ?? '';
-    expect(pack).toContain('var(--gh-grey-600)');
-    expect(pack).not.toContain('red');
-    const road = css.match(/\.gh-eta--road[^{]*\{[^}]*\}/)?.[0] ?? '';
-    expect(road).toContain('var(--gh-red-text)');
-    expect(css).not.toMatch(/gh-eta-inline--pack[^{]*\{[^}]*red/);
-  });
-});
-
-describe('copy for the pack estimate', () => {
-  it('has English, Tamil and Tanglish strings', () => {
-    expect(V2.en['eta.pack']).toBe('Estimate from pack, not live routing');
-    expect(V2.ta['eta.pack']).toBeTruthy();
-    expect(V2.tg['eta.pack']).toBeTruthy();
+    expect(el.textContent).toContain('ETA unavailable');
   });
 });
