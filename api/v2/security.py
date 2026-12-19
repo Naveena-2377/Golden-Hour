@@ -313,17 +313,23 @@ class RestRateLimitMiddleware:
 
 
 class _Replay:
-    """Serves an already-read request body once, then reports a disconnect."""
+    """Serves an already-read request body once.
+
+    After the body it waits without returning, so that streaming responses such as
+    FileResponse keep sending. Returning http.disconnect here would make them stop
+    early and send an empty body. The wait ends when the response task is cancelled.
+    """
 
     def __init__(self, body: bytes) -> None:
         self._body = body
         self._sent = False
+        self._never = asyncio.Event()
 
     async def __call__(self) -> Message:
         if not self._sent:
             self._sent = True
             return {"type": "http.request", "body": self._body, "more_body": False}
-        await asyncio.sleep(0)
+        await self._never.wait()
         return {"type": "http.disconnect"}
 
 
