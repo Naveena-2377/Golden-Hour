@@ -1,0 +1,76 @@
+/* OWNER: M4. Reset + layout primitives. Hand-written CSS, no UI kit. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: var(--fs-body)/var(--lh) var(--font-en); }
+html[lang="ta"] body { font-family: var(--font-ta); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 5px #000; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+.app { min-height: 100dvh; display: flex; flex-direction: column; padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); }
+h1 { font-size: var(--fs-heading); line-height: 1.25; margin: 0 0 var(--s-3); }
+p { margin: 0 0 var(--s-3); }
+.small { font-size: var(--fs-small); color: var(--muted); }
+.main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-4); }
+.stack { display: flex; flex-direction: column; gap: var(--s-3); }
+.footer-actions { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom, 0px)); }
+.footer-actions .inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s-2); }
+
+/* Emergency bar: fixed, high contrast, always on top of everything */
+.eb { position: fixed; inset: 0 0 auto 0; z-index: 1000; height: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
+  display: flex; gap: 2px; background: #000; }
+.eb a { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--target);
+  background: var(--emergency); color: var(--emergency-fg); font-weight: 700; text-decoration: none; font-size: var(--fs-body); padding: 0 var(--s-2); text-align: center; }
+.eb a:focus-visible { outline-offset: -4px; }
+
+/* Banners */
+.banner { padding: var(--s-2) var(--s-4); font-size: var(--fs-small); font-weight: 600; text-align: center; border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); }
+.banner--demo { background: #000; color: #fff; border: 0; letter-spacing: .02em; }
+.notice { padding: var(--s-3); border-radius: var(--radius); background: var(--warn-bg); color: var(--warn-fg); border: 2px solid var(--warn-line); font-size: var(--fs-small); }
+
+/* Buttons */
+.btn { display: flex; align-items: center; justify-content: center; gap: var(--s-2); width: 100%; min-height: var(--target); padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius); border: 2px solid var(--accent); background: var(--accent); color: var(--accent-fg); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn--secondary { background: var(--bg); color: var(--accent); }
+.btn--danger { background: var(--emergency); border-color: var(--emergency); color: var(--emergency-fg); min-height: 64px; font-size: 20px; }
+.btn--big { min-height: 72px; font-size: 22px; }
+.btn[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; min-height: var(--target); padding: 0 var(--s-2); text-decoration: underline; cursor: pointer; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+
+/* Urgency badge: colour + shape + word */
+.urgency { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--radius); font-weight: 800; font-size: 22px; }
+.urgency svg { flex: none; width: 36px; height: 36px; }
+.urgency--red { background: var(--red); color: var(--red-fg); }
+.urgency--yellow { background: var(--yellow); color: var(--yellow-fg); }
+.urgency--green { background: var(--green); color: var(--green-fg); }
+.card { border: 2px solid var(--line); border-radius: var(--radius); padding: var(--s-4); background: var(--surface); }
+
+/* Q4 tiles: 1 column on narrow phones (and Tamil), 2 from 400px */
+.tiles { display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
+@media (min-width: 400px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.tile { position: relative; display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-2) var(--s-3); text-align: left;
+  border: 2px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.tile__icon { font-size: 28px; flex: none; width: 36px; text-align: center; }
+.tile__label { flex: 1; overflow-wrap: anywhere; }
+.tile__tick { font-weight: 800; font-size: 22px; }
+.tile[aria-pressed="true"] { border-color: var(--accent); background: #e6efff; box-shadow: inset 0 0 0 2px var(--accent); }
+.progress { font-size: var(--fs-small); color: var(--muted); font-weight: 600; }
+
+.field { width: 100%; min-height: var(--target); padding: var(--s-3); font: inherit; font-size: 24px; border: 2px solid var(--fg); border-radius: var(--radius); background: var(--bg); color: var(--fg); }
+.field[aria-invalid="true"] { border-color: var(--red); }
+
+.hname { font-size: var(--fs-body); margin: 0; font-weight: 800; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.chip { padding: var(--s-1) var(--s-3); border: 2px solid var(--line); border-radius: 999px; background: var(--bg); font-size: var(--fs-small); font-weight: 600; }
+.chip--strong { border-color: var(--fg); font-weight: 800; }
+.bigtext { font-size: var(--fs-heading); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.bigtext--sub { font-size: var(--fs-body); font-weight: 700; }
+.stage { display: flex; flex-direction: column; gap: var(--s-2); }
+.stage__label { font-weight: 800; }
+.sectionlabel { font-weight: 800; margin: 0; }
+
+.dl { margin: 0; display: grid; gap: var(--s-1); }
+.dl dt { font-size: var(--fs-small); color: var(--muted); font-weight: 700; margin-top: var(--s-3); }
+.dl dd { margin: 0; font-size: var(--fs-body); font-weight: 700; }
+.dl ul { margin: 0; padding-left: 1.2em; }
