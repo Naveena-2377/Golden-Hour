@@ -16,7 +16,7 @@ import { IconBack, IconCheck, IconChevron, IconAmbulance, IconNavigate } from '.
 import { dataLang, useLang, useT } from '../i18n';
 import { buildResultView, pickSaferPoint, type LegView } from '../lib/resultView';
 import { CLAIMS, documentedFacts } from '../lib/evidence';
-import { etaMinutes, isRoadEta } from '../lib/eta';
+import { EtaText } from '../components/EtaText';
 import { track } from '../lib/track';
 import type { State } from '../app/state';
 import type { Way } from '../app/workflow';
@@ -173,7 +173,6 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
 
 function AltRow({ leg, selected, onPick }: { leg: LegView; selected: boolean; onPick: () => void }) {
   const t = useT(); const lang = useLang();
-  const road = isRoadEta({ seconds: leg.seconds, metres: leg.metres });
   return (
     <button type="button" className="gh-list-row" data-testid={`alt-${leg.id}`} data-hospital={leg.id} aria-pressed={selected} onClick={onPick}>
       <span style={{ flex: 1, minWidth: 0 }}>
@@ -181,7 +180,7 @@ function AltRow({ leg, selected, onPick }: { leg: LegView; selected: boolean; on
         <span className="gh-small">{t('hospitals.level', { n: leg.hospital.level })} · {t('evidence.documented')}</span>
       </span>
       <span style={{ textAlign: 'right', fontSize: 14 }}>
-        <span style={{ display: 'block', fontWeight: 700, color: road ? 'var(--gh-red-text)' : 'var(--gh-grey-600)' }}>{road ? t('result.minutes', { n: etaMinutes(leg.seconds) }) : t('hospitals.eta')}</span>
+        <EtaText seconds={leg.seconds} compact testId="alt-eta" />
         <span className="gh-small">{t('result.km', { n: leg.km })}</span>
       </span>
       {selected ? <Chip tone="ok">{t('referral.selected')}</Chip> : <IconChevron size={20} />}

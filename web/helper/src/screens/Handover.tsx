@@ -10,7 +10,7 @@ import { useCallSimulation } from '../components/CallSimulation';
 import { IconBack } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
 import { countKey, signKeys } from '../lib/handover';
-import { etaMinutes, isRoadEta } from '../lib/eta';
+import { etaMinutes, hasSeconds } from '../lib/eta';
 import { formatTime } from '../lib/time';
 import type { Referral } from '../lib/referral';
 import type { HandoverView, WorkflowState } from '../app/workflow';
@@ -29,8 +29,8 @@ export function HandoverScreen({ state, pack, wf, referral, onView, onBack, onCl
   const tri = triage(state.answers);
   const point = state.loc.point;
   const dest = referral?.candidates.find((c) => c.id === wf.destinationId) ?? referral?.candidates[0] ?? null;
-  const road = dest ? isRoadEta({ seconds: dest.seconds, metres: dest.metres }) : false;
-  const etaText = dest && road ? t('result.minutes', { n: etaMinutes(dest.seconds) }) : t('hospitals.eta');
+  // The handover has no routing result in this build: a pack time is labelled as an estimate, never as a road ETA.
+  const etaText = dest && hasSeconds(dest.seconds) ? `${t('result.minutes', { n: etaMinutes(dest.seconds) })} (${t('eta.pack')})` : t('hospitals.eta');
   const a = state.answers;
   const observations = [
     { key: 'casualties', value: t(countKey(a.casualties)), known: a.casualties !== undefined && a.casualties !== 'unsure' },

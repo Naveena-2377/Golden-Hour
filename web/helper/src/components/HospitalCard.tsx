@@ -2,14 +2,13 @@
 // The Recommended badge is passed in by the caller, which decides it from the referral status.
 import { useLang, useT, dataLang } from '../i18n';
 import type { LegView } from '../lib/resultView';
-import { etaMinutes, isRoadEta } from '../lib/eta';
+import { EtaText } from './EtaText';
 import { evidenceForVerification } from '../lib/evidence';
 import { EvidenceChip } from './Evidence';
 import { IconHospital } from './Icons';
 
 export function HospitalCard({ leg, primary, recommended, dataDate }: { leg: LegView; primary?: boolean; recommended?: boolean; dataDate?: string }) {
   const t = useT(); const lang = useLang(); const h = leg.hospital;
-  const road = isRoadEta({ seconds: leg.seconds, metres: leg.metres });
   const ev = evidenceForVerification(h.verification);
   return (
     <article className="gh-hcard" data-testid={primary ? 'hospital-primary' : `hospital-${leg.id}`} data-hospital={leg.id}>
@@ -23,9 +22,7 @@ export function HospitalCard({ leg, primary, recommended, dataDate }: { leg: Leg
       </div>
       <div className="gh-facts">
         <div>
-          {road
-            ? <div className="gh-eta gh-eta--road" data-testid="eta" data-road="true">{t('result.minutes', { n: etaMinutes(leg.seconds) })}</div>
-            : <div className="gh-eta gh-eta--unavailable" data-testid="eta" data-road="false">{t('hospitals.eta')}</div>}
+          <EtaText seconds={leg.seconds} />{/* pack-derived: grey estimate, never red (DESIGN_SPEC section 6) */}
           <div className="gh-small">{t('referral.eta')}</div>
         </div>
         <div>

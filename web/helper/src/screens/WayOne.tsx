@@ -10,7 +10,7 @@ import { MockAlert } from '../components/MockAlert';
 import { IconBack } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
 import { evidenceForVerification } from '../lib/evidence';
-import { etaMinutes, isRoadEta } from '../lib/eta';
+import { EtaText } from '../components/EtaText';
 import { formatTime } from '../lib/time';
 import type { Referral } from '../lib/referral';
 import type { AmbulanceStatus, WorkflowState } from '../app/workflow';
@@ -45,7 +45,6 @@ export function WayOneScreen({ wf, referral, onStatus, onSelect, onOpenHandover,
         <h2 className="gh-card__title">{t('way1.candidates')}</h2>
         {candidates.length === 0 && <p className="gh-small">{t('referral.none')}</p>}
         {candidates.map((c, i) => {
-          const road = isRoadEta({ seconds: c.seconds, metres: c.metres });
           const selected = (wf.destinationId ?? candidates[0]?.id) === c.id;
           return (
             <button key={c.id} type="button" className="gh-list-row" aria-pressed={selected} data-testid={`way1-cand-${c.id}`} onClick={() => onSelect(c.id)}>
@@ -57,7 +56,7 @@ export function WayOneScreen({ wf, referral, onStatus, onSelect, onOpenHandover,
                 </span>
               </span>
               <span style={{ textAlign: 'right', fontSize: 14 }}>
-                <span style={{ display: 'block', fontWeight: 700, color: road ? 'var(--gh-red-text)' : 'var(--gh-grey-600)' }}>{road ? t('result.minutes', { n: etaMinutes(c.seconds) }) : t('hospitals.eta')}</span>
+                <EtaText seconds={c.seconds} compact testId="way1-eta" />
                 <span className="gh-small">{t('result.km', { n: c.km })}</span>
               </span>
             </button>

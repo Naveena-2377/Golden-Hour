@@ -41,6 +41,7 @@ const en = {
   'hospitals.title': 'Hospitals',
   'hospitals.sub': 'Listed from the demo pack. Each entry shows what the source documents.',
   'hospitals.eta': 'ETA unavailable',
+  'eta.pack': 'Estimate from pack, not live routing',
   'hospitals.level': 'Level {n}',
   'hospitals.gov': 'Government',
   'hospitals.private': 'Private',
@@ -246,6 +247,8 @@ const ta: Record<Keys, string> = {
   'hospitals.title': 'மருத்துவமனைகள்',
   'hospitals.sub': 'டெமோ தொகுப்பிலிருந்து. ஒவ்வொன்றிலும் மூலம் ஆவணப்படுத்துவதைக் காட்டுகிறது.',
   'hospitals.eta': 'வரும் நேரம் கிடைக்கவில்லை',
+  // DRAFT, UNREVIEWED
+  'eta.pack': 'தொகுப்பிலிருந்து மதிப்பீடு, நேரடி வழித்தடம் அல்ல',
   'hospitals.level': 'நிலை {n}',
   'hospitals.gov': 'அரசு',
   'hospitals.private': 'தனியார்',
@@ -450,6 +453,8 @@ const tg: Record<Keys, string> = {
   'hospitals.title': 'Hospitals',
   'hospitals.sub': 'Demo pack-la irundhu. Source enna document pannirukku-nu kaattum.',
   'hospitals.eta': 'ETA kidaikkala',
+  // DRAFT, UNREVIEWED
+  'eta.pack': 'Pack-la irundhu estimate, live routing illa',
   'hospitals.level': 'Level {n}',
   'hospitals.gov': 'Government',
   'hospitals.private': 'Private',

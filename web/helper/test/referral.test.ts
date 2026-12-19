@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import type { Answers, Pack, PackPoint } from 'engine';
 import { referralOf, recommendedFor } from '../src/lib/referral';
-import { isRoadEta, etaMinutes } from '../src/lib/eta';
+import { isRoadEta, isPackEta, etaMinutes } from '../src/lib/eta';
 import { documentedFacts, CLAIMS, evidenceForVerification } from '../src/lib/evidence';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -40,9 +40,14 @@ describe('Recommended badge', () => {
 });
 
 describe('ETA label rules', () => {
-  it('a road estimate in seconds is red-eligible', () => {
-    expect(isRoadEta({ seconds: 1320, metres: 9000 })).toBe(true);
+  it('a pack-derived time is an estimate, never a red road ETA (DESIGN_SPEC section 6)', () => {
+    expect(isRoadEta({ seconds: 1320, metres: 9000 })).toBe(false);
+    expect(isPackEta({ seconds: 1320, metres: 9000 })).toBe(true);
     expect(etaMinutes(1320)).toBe(22);
+  });
+  it('only a routing-service road estimate (road: true) is red-eligible', () => {
+    expect(isRoadEta({ seconds: 1320, road: true })).toBe(true);
+    expect(isPackEta({ seconds: 1320, road: true })).toBe(false);
   });
   it('missing, zero or non-finite seconds read "ETA unavailable"', () => {
     expect(isRoadEta({ seconds: null })).toBe(false);
