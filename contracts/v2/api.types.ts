@@ -136,7 +136,7 @@ export interface RouteEstimate {
   distance_m: number;
   calculated_at: Timestamp;
   estimated_arrival_at: Timestamp;
-  engine: "osrm";
+  engine: "osrm" | "mock"; // "mock" is for core_v2 mocks only
   traffic_aware: false;
 }
 

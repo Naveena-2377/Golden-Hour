@@ -24,6 +24,8 @@ Shared between M1 and M2. Canonical: `openapi.yaml`, `domain.schema.json`, `data
 5. `GET /v2/hospitals/{id}` takes an optional `dataset_version` query. It defaults to the active release. This resolves the open item in the plan's section 4.3.
 6. Requests cannot carry care requirements. `referralRequest` rejects extra properties, so the server recomputes the care profile.
 7. Voice binary frames are at most 32,000 bytes. Idle timeout is 60 seconds. Both are in `docs/v2/05_VOICE_PROTOCOL.md`.
+8. `routeEstimate.engine` is `"osrm" | "mock"`. A mock route must never claim OSRM. (Changed from `const "osrm"` in the uncommitted revision, so the mock service can report honestly.)
+9. Observation events carry `incident_revision`. The voice service must receive `context.update` before it can propose observations. Without it, the service raises `VoiceProtocolError`. The schema requires an integer, so `null` is never sent.
 
 ## Open items for the joint M1/M2 freeze
 
