@@ -97,8 +97,10 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
 .gh-halo { position: absolute; border-radius: 50%; background: rgba(227, 44, 53, .08); top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .gh-halo--1 { width: 176px; height: 176px; }
 .gh-halo--2 { width: 230px; height: 230px; background: rgba(227, 44, 53, .05); }
+.gh-voice { display: flex; flex-direction: column; gap: var(--gh-s-3); }
 .gh-wave { display: flex; align-items: center; gap: 6px; height: 40px; }
-.gh-wave span { display: block; width: 4px; height: 8px; border-radius: 2px; background: #C9CACA; }
+.gh-wave span { display: block; width: 4px; height: 28px; border-radius: 2px; background: #C9CACA; transform: scaleY(0.15); }
+.gh-wave[data-live="true"] span { background: #6B6B6B; }
 .gh-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gh-s-2); }
 .gh-quick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border: 0; border-radius: var(--gh-radius-input); background: var(--gh-surface); font-size: var(--gh-fs-small); font-weight: 600; text-align: center; cursor: pointer; }
 .gh-quick button:disabled { opacity: .5; cursor: not-allowed; }

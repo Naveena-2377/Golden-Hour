@@ -1,19 +1,21 @@
-// Voice assistant (spec screen 3) wrapped around the existing question flow. Voice is not connected in this build:
-// the mic is disabled, the transcript is labelled MOCK VOICE, and the answer buttons are the voice-free input.
-// The animation agent wires the waveform and halos later (they are static here, as the spec requires when the mic is off).
+// Voice assistant (spec screen 3) wrapped around the existing question flow. No voice provider is connected in this
+// build (voice/provider.ts), so the transcript reads MOCK VOICE. The mic shows the real microphone level only while
+// the user has turned it on; the stream is released when this screen unmounts (question change or leaving).
+// The answer buttons remain the always-available input (workflow step 7).
 import { useState } from 'react';
 import type { Answers } from 'engine';
 import { PillButton } from '../components/PillButton';
 import { Shell } from '../components/Shell';
 import { TileGrid } from '../components/TileGrid';
 import { Chip } from '../components/Chip';
-import { IconBack, IconCamera, IconMic, IconNote, IconShare } from '../components/Icons';
+import { IconBack, IconCamera, IconNote, IconShare } from '../components/Icons';
 import { useT } from '../i18n';
+import { useMicLevel } from '../voice/useMicLevel';
+import { VoiceMicStage } from '../voice/Waveform';
+import { transcriptPillKey } from '../voice/provider';
 
 type Q = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Q5';
 interface Opt { value: string; label: string }
-
-const WAVE = [6, 10, 16, 10, 6];
 
 export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, locationText }: {
   q: Q; n: number; locationProblem?: 'DENIED' | 'INACCURATE'; onKm?: () => void; locationText?: string;
@@ -22,10 +24,16 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
   const t = useT();
   const [signs, setSigns] = useState<string[]>([]);
   const [showLocation, setShowLocation] = useState(false);
+  const [micOn, setMicOn] = useState(false);
+  const meter = useMicLevel(micOn);
   const yn: Opt[] = [{ value: 'yes', label: t('common.yes') }, { value: 'no', label: t('common.no') }, { value: 'unsure', label: t('common.not_sure') }];
   const Q1: Opt[] = [{ value: 'one', label: t('q1.one') }, { value: 'two', label: t('q1.two') }, { value: 'three_plus', label: t('q1.three_plus') }, { value: 'unsure', label: t('common.not_sure') }];
   const key: Record<Exclude<Q, 'Q4'>, keyof Answers> = { Q1: 'casualties', Q2: 'awake', Q3: 'breathing', Q5: 'canWalk' };
-  const stop = <button type="button" className="gh-stop" disabled aria-label={t('voice.stop')} data-testid="voice-stop"><span style={{ width: 20, height: 20, borderRadius: 4, background: '#FFFFFF' }} /></button>;
+  const stop = (
+    <button type="button" className="gh-stop" disabled={!micOn} onClick={() => setMicOn(false)} aria-label={t('voice.stop')} data-testid="voice-stop">
+      <span style={{ width: 20, height: 20, borderRadius: 4, background: '#FFFFFF' }} />
+    </button>
+  );
 
   const header = (
     <>
@@ -39,26 +47,16 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
   );
 
   const mic = (
-    <div className="gh-mic-stage" aria-hidden="false">
-      <span className="gh-halo gh-halo--2" aria-hidden="true" />
-      <span className="gh-halo gh-halo--1" aria-hidden="true" />
-      <div className="gh-wave" style={{ position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)' }} aria-hidden="true">
-        {WAVE.map((h, i) => <span key={`l${i}`} style={{ height: h }} />)}
-      </div>
-      <button type="button" className="gh-mic" disabled aria-label={t('voice.mic')} data-testid="voice-mic"><IconMic size={36} /></button>
-      <div className="gh-wave" style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)' }} aria-hidden="true">
-        {[...WAVE].reverse().map((h, i) => <span key={`r${i}`} style={{ height: h }} />)}
-      </div>
-    </div>
+    <VoiceMicStage on={micOn} status={meter.status} level={meter.level} onToggle={() => setMicOn((v) => !v)} />
   );
 
-  const caption = <p className="gh-muted" style={{ textAlign: 'center', fontSize: 15 }} data-testid="voice-caption">{t('voice.caption')}</p>;
+  const caption = <p className="gh-muted" style={{ textAlign: 'center', fontSize: 15 }} data-testid="voice-note">{t('voice.caption')}</p>;
 
   const transcript = (
     <section className="gh-card" aria-label={t('voice.transcript')} data-testid="transcript">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <span className="gh-card__title">{t('voice.transcript')}</span>
-        <Chip tone="neutral" testId="voice-mock-pill">{t('voice.mockPill')}</Chip>
+        <Chip tone="neutral" testId="voice-mock-pill">{t(transcriptPillKey())}</Chip>
       </div>
       <p data-testid="voice-quote" style={{ fontSize: 16 }}>“{t(`${q.toLowerCase()}.title`)}”</p>
       <p className="gh-small">{t('voice.waiting')}</p>
