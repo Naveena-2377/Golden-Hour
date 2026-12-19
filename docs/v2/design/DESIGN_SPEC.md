@@ -14,6 +14,8 @@ Status: prototype. No clinical or operational reviewer exists for this build. Ev
   - Display: 40–44 px, weight 700, line-height 1.05, tracking -0.02em (e.g. "Every second matters.").
   - Title: 24–28 px, weight 700. Card title: 17–18 px, weight 600. Body: 15–16 px, weight 400, grey-600 secondary text.
 
+- Do not reproduce the phone chrome shown in the reference mockups: no status bar, clock (e.g. 9:41), signal, Wi-Fi, battery, notch or device frame. The app is the web page content only; the browser or OS draws its own status bar.
+
 ## 2. Colour tokens (sampled from the reference)
 
 | Token | Value | Use |
