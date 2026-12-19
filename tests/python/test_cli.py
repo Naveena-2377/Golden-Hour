@@ -423,17 +423,33 @@ def test_database_url_environment_is_used_when_db_flag_is_omitted(tmp_path, caps
     assert not (tmp_path / "gaps").exists()
 
 
-def test_m1_ingest_and_corridor_stubs_report_not_implemented(tmp_path, capsys, monkeypatch):
+def test_m1_ingest_and_corridor_entry_points_populate_temporary_database(
+    tmp_path, capsys, monkeypatch
+):
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    database = tmp_path / "stub.db"
-    for stage in ("ingest", "corridor"):
-        code, out, err = _invoke(capsys, [stage, "--db", str(database)])
-        assert code == 1
-        assert out == ""
-        assert f"{stage} stage is not available" in err
-        assert "not implemented" in err
-        assert "Traceback" not in err
-        assert "DATABASE_URL" not in os.environ
+    database = tmp_path / "m1-cli.db"
+
+    code, out, err = _invoke(capsys, ["ingest", "--db", str(database)])
+    assert code == 0 and err == ""
+    assert "ingest:" in out and "sources=13" in out
+    assert "hospitals=120" in out and "designations=135" in out
+    assert "rule_set=0.1-demo(inserted)" in out
+
+    code, out, err = _invoke(capsys, ["corridor", "--db", str(database)])
+    assert code == 0 and err == ""
+    assert "corridor: corridor-x" in out
+    assert "demand_points=188" in out
+    assert "black_spot=NULL" in out
+    assert "Traceback" not in err
+    assert "DATABASE_URL" not in os.environ
+
+    assert _query(database, "SELECT COUNT(*) AS n FROM hospital")[0]["n"] == 120
+    assert _query(database, "SELECT COUNT(*) AS n FROM designation")[0]["n"] == 135
+    assert (
+        _query(database, "SELECT COUNT(*) AS n FROM demand_point")[0]["n"] == 188
+    )
+    rule = _query(database, "SELECT status FROM rule_set WHERE version='0.1-demo'")
+    assert [row["status"] for row in rule] == ["draft"]
 
 
 def test_m1_stages_call_existing_entry_points_with_db_environment(tmp_path, capsys, monkeypatch):

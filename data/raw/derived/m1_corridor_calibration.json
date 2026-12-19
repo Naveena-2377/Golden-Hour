@@ -1,0 +1,270 @@
+{
+  "schema": "golden-hour-m1-corridor-calibration/1",
+  "generated_on": "2026-12-19",
+  "corridor_id": "corridor-x",
+  "official_chainage": {
+    "start_km": 13.8,
+    "end_km": 107.091,
+    "span_km": 93.291,
+    "source": "NHAI RFP NHAI/PIU-Kancheepuram/O&M-NH-48/2022-23/01 pp.1-2 (incident management Maduravoyal-Walajapet Km 13/800-107/091)",
+    "supporting_dates": {
+      "fsr_phase1_2011": "Feasibility Study Report, RITES/HW/6682-30/FSR/Executive Summary R3, February 2011: Poonamallee 13.800 km to Walajapet 106.800 km, 93 km; existing tolls Km 37.800 and 104.900",
+      "eoi_2018": "NHAI RO Chennai 4th call EOI, bid submission 11.05.2018, Annexure-A/E p.12/p.18: toll plazas Km 37/8 and 104/990",
+      "rfp_2022_23": "NHAI RFP: Km 13/800-107/091, span 93.291 km (predates FSR span by 0.291 km)"
+    }
+  },
+  "inputs": {
+    "provisional_geojson": {
+      "path": "data/raw/derived/corridor_provisional_phase1.geojson",
+      "sha256": "d2112c9c12b1bb7e7e3829fd7107f9c2803a90a2735828ad9b1ae7ac85d3dc2d",
+      "source": "Phase 1 provisional OSRM car route between approximate geocoded endpoints"
+    },
+    "calibrated_osrm_route": {
+      "path": "data/raw/derived/corridor_osrm_calibrated_raw.json",
+      "sha256": "45487b6c59699d27f0dd152f09baf9690a47fab841ef24cc569402cba3830754",
+      "osrm_distance_m": 93208,
+      "osrm_duration_s": 4020.5,
+      "osrm_waypoints": [
+        {
+          "name": "Chennai Bangalore Highway",
+          "location": [
+            80.160504,
+            13.061303
+          ]
+        },
+        {
+          "name": "",
+          "location": [
+            79.38316,
+            12.915398
+          ]
+        }
+      ],
+      "source": "Local OSRM v5.26.0 MLD / OSM Geofabrik Southern Zone snapshot 2026-12-16; car route between NH-48 mainline start and Walajapet off-ramp/mainline end"
+    }
+  },
+  "root_cause": {
+    "finding": "Phase 1 geometry length error (+3,821.8 m) and PIM anchor mismatch (-713.9 m vs uniform mapping) were caused mainly by start/end connector and off-ramp deviation on the old geocoded route, not only by ordinary NH-48 mainline distortion.",
+    "old_route_breakdown": "Old 97.14 km OSRM route: 0-0.51 km EVR Periyar Salai (SHU86), 0.51-4.39 km Chennai Bengaluru Highway (SHU86), 4.39-5.70 km Mumbai Highway (NH48), 5.70-93.04 km NH48 mainline, 93.04-97.07 km off-ramp/NH40/local connectors, 97.07-97.14 km Vannivedu Road.",
+    "evidence": "Local OSRM route steps for the Phase 1 endpoint pair; calibrated NH-48 mainline endpoints remove the ~3.9 km start approach and ~4.0 km end connector."
+  },
+  "phase1_stored_properties_summary": {
+    "note": "Values stored by Phase 1 in the provisional corridor.geojson (haversine length method); recomputed UTM values are in before_phase1_provisional.",
+    "geometry_length_m": 97112.8,
+    "length_difference_m": 3821.8,
+    "length_difference_pct": 4.1,
+    "pim_projected_along_geometry_m": 37801.9,
+    "pim_difference_from_uniform_m": -713.9
+  },
+  "before_phase1_provisional": {
+    "point_count": 1401,
+    "start_lon_lat": [
+      80.167006,
+      13.062993
+    ],
+    "end_lon_lat": [
+      79.356815,
+      12.924798
+    ],
+    "utm_length_m": 97119.9,
+    "haversine_length_m": 97112.8,
+    "official_span_m": 93291.0,
+    "length_difference_m": 3828.9,
+    "length_difference_pct": 4.104,
+    "mean_spacing_per_official_km_m": 1041.0,
+    "anchor_residuals_m": {
+      "nhai_pim_wayside_site": {
+        "name": "NHAI wayside amenity site, NH-48 Km 50+800 LHS",
+        "lat": 12.9219,
+        "lon": 79.8744,
+        "official_relative_km": 37.0,
+        "official_relative_m": 37000.0,
+        "reference": "NHAI WSA PIM South Zone p.2/p.10: NH48/50+800/LHS/Kancheepuram; coordinates 12.921900, 79.874400",
+        "off_geometry_m": 46.0,
+        "along_geometry_m": 37776.5,
+        "residual_m": 776.5,
+        "linear_map_position_m": 38518.6,
+        "linear_map_error_vs_anchor_m": 742.1
+      },
+      "nemili_toll_plaza": {
+        "name": "Nemili/Sriperumbudur toll plaza (existing)",
+        "lat": 12.9818087,
+        "lon": 79.9692083,
+        "official_relative_km": 24.0,
+        "official_relative_m": 24000.0,
+        "reference": "OSM node/256215709 'Nemili Toll Plaza'; FSR (Feb 2011) p.30/p.32 existing toll plaza at Km 37.800 (37.800-13.800=24.000)",
+        "off_geometry_m": 16.7,
+        "along_geometry_m": 24702.8,
+        "residual_m": 702.8,
+        "linear_map_position_m": 24985.0,
+        "linear_map_error_vs_anchor_m": 282.2
+      },
+      "walajapet_toll_plaza": {
+        "name": "Chennasamudram/Walajapet toll plaza (existing)",
+        "lat": 12.9108435,
+        "lon": 79.4010784,
+        "official_relative_km": 91.1,
+        "official_relative_m": 91100.0,
+        "reference": "OSM node/2288704055 'Walajapet Toll'; FSR p.30/p.32 existing toll plaza at Km 104.900 (104.900-13.800=91.100); EOI p.12/p.18 Annexure lists Km 104/990 (104.990-13.800=91.190)",
+        "off_geometry_m": 0.0,
+        "along_geometry_m": 91820.1,
+        "residual_m": 720.1,
+        "linear_map_position_m": 94839.0,
+        "linear_map_error_vs_anchor_m": 3018.9,
+        "alternate_relative_km": 91.19,
+        "residual_vs_alternate_m": 630.1
+      },
+      "fsr_walajapet_nh46_junction": {
+        "name": "FSR Walajapet end: bypass intersection with NH-46",
+        "lat": 12.916794,
+        "lon": 79.386562,
+        "official_relative_km": 93.0,
+        "official_relative_m": 93000.0,
+        "reference": "OSM junction coordinate near NH-40/NH-46 Walajapet; FSR Executive Summary p.5/p.23/p.26 end Km 106.800 (106.800-13.800=93.000); FSR predates the RFP span 13.800-107.091",
+        "off_geometry_m": 0.0,
+        "along_geometry_m": 93560.9,
+        "residual_m": 560.9,
+        "linear_map_position_m": 96817.0,
+        "linear_map_error_vs_anchor_m": 3256.1
+      },
+      "endpoint_rfp_end": {
+        "name": "End of geometry vs NHAI RFP incident-management end",
+        "lat": 12.924798,
+        "lon": 79.356815,
+        "official_relative_km": 93.291,
+        "official_relative_m": 93291.0,
+        "reference": "NHAI RFP NHAI/PIU-Kancheepuram/O&M-NH-48/2022-23/01 pp.1-2: Km 13/800-107/091 span 93.291 km",
+        "off_geometry_m": 0.0,
+        "along_geometry_m": 97119.9,
+        "residual_m": 3828.9,
+        "linear_map_position_m": 97119.9,
+        "linear_map_error_vs_anchor_m": 0.0
+      }
+    },
+    "max_abs_anchor_residual_m_excluding_endpoint": 776.5,
+    "max_abs_anchor_residual_reference": "PIM, Nemili toll, Walajapet toll (FSR 104.900 basis), FSR NH46 junction; endpoint separately listed"
+  },
+  "after_calibrated_raw_osrm": {
+    "point_count": 1325,
+    "start_lon_lat": [
+      80.160504,
+      13.061303
+    ],
+    "end_lon_lat": [
+      79.38316,
+      12.915398
+    ],
+    "utm_length_m": 93187.8,
+    "haversine_length_m": 93181.7,
+    "official_span_m": 93291.0,
+    "length_difference_m": -103.2,
+    "length_difference_pct": -0.111,
+    "mean_spacing_per_official_km_m": 998.9,
+    "anchor_residuals_m": {
+      "nhai_pim_wayside_site": {
+        "name": "NHAI wayside amenity site, NH-48 Km 50+800 LHS",
+        "lat": 12.9219,
+        "lon": 79.8744,
+        "official_relative_km": 37.0,
+        "official_relative_m": 37000.0,
+        "reference": "NHAI WSA PIM South Zone p.2/p.10: NH48/50+800/LHS/Kancheepuram; coordinates 12.921900, 79.874400",
+        "off_geometry_m": 46.0,
+        "along_geometry_m": 37001.8,
+        "residual_m": 1.8,
+        "linear_map_position_m": 36959.1,
+        "linear_map_error_vs_anchor_m": -42.7
+      },
+      "nemili_toll_plaza": {
+        "name": "Nemili/Sriperumbudur toll plaza (existing)",
+        "lat": 12.9818087,
+        "lon": 79.9692083,
+        "official_relative_km": 24.0,
+        "official_relative_m": 24000.0,
+        "reference": "OSM node/256215709 'Nemili Toll Plaza'; FSR (Feb 2011) p.30/p.32 existing toll plaza at Km 37.800 (37.800-13.800=24.000)",
+        "off_geometry_m": 16.7,
+        "along_geometry_m": 23928.1,
+        "residual_m": -71.9,
+        "linear_map_position_m": 23973.5,
+        "linear_map_error_vs_anchor_m": 45.4
+      },
+      "walajapet_toll_plaza": {
+        "name": "Chennasamudram/Walajapet toll plaza (existing)",
+        "lat": 12.9108435,
+        "lon": 79.4010784,
+        "official_relative_km": 91.1,
+        "official_relative_m": 91100.0,
+        "reference": "OSM node/2288704055 'Walajapet Toll'; FSR p.30/p.32 existing toll plaza at Km 104.900 (104.900-13.800=91.100); EOI p.12/p.18 Annexure lists Km 104/990 (104.990-13.800=91.190)",
+        "off_geometry_m": 0.0,
+        "along_geometry_m": 91045.4,
+        "residual_m": -54.6,
+        "linear_map_position_m": 90999.2,
+        "linear_map_error_vs_anchor_m": -46.2,
+        "alternate_relative_km": 91.19,
+        "residual_vs_alternate_m": -144.6
+      },
+      "fsr_walajapet_nh46_junction": {
+        "name": "FSR Walajapet end: bypass intersection with NH-46",
+        "lat": 12.916794,
+        "lon": 79.386562,
+        "official_relative_km": 93.0,
+        "official_relative_m": 93000.0,
+        "reference": "OSM junction coordinate near NH-40/NH-46 Walajapet; FSR Executive Summary p.5/p.23/p.26 end Km 106.800 (106.800-13.800=93.000); FSR predates the RFP span 13.800-107.091",
+        "off_geometry_m": 0.0,
+        "along_geometry_m": 92786.2,
+        "residual_m": -213.8,
+        "linear_map_position_m": 92897.1,
+        "linear_map_error_vs_anchor_m": 110.9
+      },
+      "endpoint_rfp_end": {
+        "name": "End of geometry vs NHAI RFP incident-management end",
+        "lat": 12.915398,
+        "lon": 79.38316,
+        "official_relative_km": 93.291,
+        "official_relative_m": 93291.0,
+        "reference": "NHAI RFP NHAI/PIU-Kancheepuram/O&M-NH-48/2022-23/01 pp.1-2: Km 13/800-107/091 span 93.291 km",
+        "off_geometry_m": 0.0,
+        "along_geometry_m": 93187.8,
+        "residual_m": -103.2,
+        "linear_map_position_m": 93187.8,
+        "linear_map_error_vs_anchor_m": 0.0
+      }
+    },
+    "max_abs_anchor_residual_m_excluding_endpoint": 213.8,
+    "max_abs_anchor_residual_reference": "PIM, Nemili toll, Walajapet toll (FSR 104.900 basis), FSR NH46 junction; endpoint separately listed"
+  },
+  "rejected_synthetic_stub_variant": {
+    "stub_lon_lat": [
+      80.16115,
+      13.061286
+    ],
+    "note": "Unsourced ~70 m start stub explored earlier; produces length close to official span (93257.9 m) and small toll anchor residuals, but no official chainage marker or source supports the coordinate. Rejected for curated geometry to avoid fitting geometry to chainage.",
+    "summary": {
+      "point_count": 1326,
+      "utm_length_m": 93257.9,
+      "length_difference_m": -33.1,
+      "anchor_residuals_m": {
+        "nhai_pim_wayside_site": 71.8,
+        "nemili_toll_plaza": -1.8,
+        "walajapet_toll_plaza": 15.5,
+        "fsr_walajapet_nh46_junction": -143.7,
+        "endpoint_rfp_end": -33.1
+      }
+    }
+  },
+  "decision": {
+    "regenerate_geometry": true,
+    "regenerate_demand_points": true,
+    "basis": "Raw OSRM mainline-to-mainline geometry reduces length difference from +3,821.8 m (+4.1%, Phase 1 stored haversine; +3,828.9 m UTM recomputation) to -103.2 m (-0.11%). Independent anchor residuals (UTM recomputation) fall from +560.9 to +776.5 m before to -213.8 to +1.8 m after; the PIM linear-mapping discrepancy falls from 713.9 m (stored; 742.1 m UTM recomputation) to 42.7 m. The unsourced stub is rejected.",
+    "piecewise_calibration": "Not applied to demand points. Anchor residuals are near-uniform enough that piecewise knots would mostly absorb uncertain old/revised chainage bases (FSR 104.900/106.800 vs EOI 104.990 vs RFP 107.091) and OSM anchor offsets; demand points keep documented linear official-chainage mapping in UTM 44N.",
+    "not_claimed": "Not an official NHAI alignment; not exact official chainage; no official chainage markers supplied.",
+    "geometry_status": "osrm_calibrated_draft"
+  },
+  "preserved_provisional_artifact": "data/raw/derived/corridor_provisional_phase1.geojson",
+  "assumptions_and_limits": [
+    "Geometry is an OSRM car snapshot (OSM 2026-12-16), not an official NHAI design/alignment drawing.",
+    "OSRM snaps start/end waypoints to the road network; snapped coordinates are recorded in the route waypoints.",
+    "Anchor coordinates are independent OSM/PIM point locations; OSM nodes can be offset from exact plaza centres.",
+    "FSR (2011) and EOI (2018) chainages predate the RFP (2022-23) span; residuals against old chainage bases are reported separately and not reconciled as official.",
+    "No official black-spot dataset; black_spot remains NULL."
+  ]
+}

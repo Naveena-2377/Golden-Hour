@@ -1,10 +1,12 @@
-# M1: fill in on Day 0 after the team picks the corridor (FD-1)
+# M1: corridor configuration (FD-1); id stays `corridor-x` (contract unchanged).
+# Geometry is curated draft: OSRM-calibrated mainline geometry (M1 Phase 2),
+# not an official NHAI alignment and not exact official chainage.
 id: corridor-x
-name: TODO corridor name
-highway: NH-XX
-km_min: 0
-km_max: 100
+name: "NH-48 Maduravoyal–Walajapet (OSRM-calibrated draft)"
+highway: NH-48
+km_min: 13.8
+km_max: 107.091
 geometry_file: data/curated/corridor.geojson
 dir_labels:
-  F: { en: "Towards TODO", ta: "" }
-  R: { en: "Towards TODO", ta: "" }
+  F: { en: "Towards Walajapet (increasing km)", ta: "" }
+  R: { en: "Towards Maduravoyal (decreasing km)", ta: "" }

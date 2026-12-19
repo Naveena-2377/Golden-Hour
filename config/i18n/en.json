@@ -1,5 +1,5 @@
 {
-  "_status": "starter keys only; M1 completes, M4 adds keys as needed. Clinical text stays 'draft' until approved.",
+  "_status": "M1 starter keys complete for the prototype (19 content keys + _status). Tamil translation is a draft pending Tamil/native review (M1-12/M4). All clinical/triage wording stays DRAFT until named clinician approval (LR-01); demo mode remains until approval.",
   "app.demo_banner": "DEMO: not for real emergencies",
   "common.call_108": "Call 108",
   "common.call_112": "Call 112",

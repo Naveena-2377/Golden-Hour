@@ -1,0 +1,468 @@
+{
+  "schema": "golden-hour-m1-raw-manifest/1",
+  "generated_on": "2026-12-19",
+  "retrieval_date": "2026-12-18",
+  "notes": [
+    "Raw PDF copies and the NK48 JSON snapshot preserve exact source bytes (SHA-256 verified); originals remain untouched in the user Downloads directory or API source.",
+    "Phase 1 user-supplied PDFs were recorded retrieved_on 2026-12-18; the three Phase 2 official PDFs and NK48 API snapshot were retrieved_on 2026-12-19 (see date_semantics).",
+    "data/raw/osm is pre-existing OSM data and was not edited by M1.",
+    "Derived CSV/JSON/GeoJSON files are machine extractions for audit and are not hand-edited raw sources.",
+    "Source URLs are recorded in each document entry; Phase 1 source_url null means no URL was supplied at retrieval."
+  ],
+  "documents": [
+    {
+      "key": "treeval_2024_25",
+      "source_id": 1,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/TREval-Report-220425.pdf",
+      "original_filename": "TREval-Report-220425.pdf",
+      "title": "Evaluation of Trauma Registry in Government Health Facilities in Tamil Nadu, India 2024-2025: A mixed-method study (Final Project Report)",
+      "publisher": "ICMR-National Institute of Epidemiology, Chennai; IIT Madras; SCARF; Madras Medical College; submitted to TNHSRP",
+      "reference": "Research Project Report, Operational Research Program, TNHSRP & IIT Madras (2024-25)",
+      "document_date": "2025-04 (cover 2024-25; PDF metadata 2025-04-25)",
+      "pdf_creation_date": "D:20250425130210+02'00'",
+      "pdf_author": "Aswini Nachiyar",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-18",
+      "bytes": 1261810,
+      "pages": 68,
+      "sha256": "564168d924048ce1ee83289ab6418e68ba15dc0de75e0bf73fa57bf67e9596aa",
+      "relevant_pages": [
+        "pp.1-2 title/team",
+        "pp.6-8 summary",
+        "pp.46-50 Annexure 1 TAEI centre inventory (111 rows: 13 Level I, 31 Level II, 67 Level III)",
+        "p.50 Annexure 2 Trauma Registry Modules"
+      ],
+      "extraction_and_ocr": "Text/table layer extracted with PyMuPDF; Annexure 1 rows audited and saved as derived CSV data/raw/derived/treeval_2024_25_taei_inventory.csv (not hand-edited source).",
+      "source_url": null,
+      "db_source_name": "Evaluation of Trauma Registry in Government Health Facilities in Tamil Nadu, India 2024-2025: A mixed-method study (Final Project Report) [Research Project Report, Operational Research Program, TNHSRP & IIT Madras (2024-25)]"
+    },
+    {
+      "key": "go443_2020",
+      "source_id": 2,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/G.O.443_UpgradationandStrengtheningoftraumacarecenters0.pdf",
+      "original_filename": "G.O.443_UpgradationandStrengtheningoftraumacarecenters0.pdf",
+      "title": "G.O.(Ms) No.443 - Upgradation and Strengthening of Trauma Care Centres (second year TNHSRP activities)",
+      "publisher": "Health and Family Welfare (EAP-I-1) Department, Government of Tamil Nadu",
+      "reference": "G.O.(Ms) No.443 dated 02.11.2020",
+      "document_date": "2020-11-02",
+      "pdf_creation_date": "D:20250922063910Z00'00'",
+      "pdf_author": "",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-18",
+      "bytes": 2450029,
+      "pages": 15,
+      "sha256": "e781351208d3c11e7790f7d251f90a94ce5fb44f5f27e0aa08fa7c690a746618",
+      "relevant_pages": [
+        "pp.1-5 order text and references",
+        "pp.7-8 Annexure I: 13 Level-I institutions",
+        "pp.9-10 Annexure II: 29 Level-II institutions (corrected OCR page numbering: PDF pages 7-10)"
+      ],
+      "extraction_and_ocr": "Scanned/rotated PDF; OCR at 400 dpi with Tesseract after 270-degree rotation for Annexure tables; ambiguous Kilpauk/&Royapettah wording checked against page image.",
+      "source_url": null,
+      "db_source_name": "G.O.(Ms) No.443 - Upgradation and Strengthening of Trauma Care Centres (second year TNHSRP activities) [G.O.(Ms) No.443 dated 02.11.2020]"
+    },
+    {
+      "key": "go41_2020",
+      "source_id": 3,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/TAEI-G.O.No_.41-HR-dt5.2.20-4.pdf",
+      "original_filename": "TAEI-G.O.No_.41-HR-dt5.2.20-4.pdf",
+      "title": "G.O.(Ms) No.41 - TAEI posts / HR sanction for 39 trauma care centres and SPMU",
+      "publisher": "Health and Family Welfare Department, Government of Tamil Nadu",
+      "reference": "G.O.(Ms) No.41 dated 05.02.2020 (references G.O.231 dated 22.06.2017 and G.O.179 dated 14.05.2018)",
+      "document_date": "2020-02-05",
+      "pdf_creation_date": "D:20260624130625+05'30'",
+      "pdf_author": "",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-18",
+      "bytes": 995988,
+      "pages": 14,
+      "sha256": "f07d20ce7550388e1e6a748863958cacbf5954b296cddea742b4015826a7248f",
+      "relevant_pages": [
+        "pp.1-5 order text",
+        "pp.6-9 Annexure I list of 39 TAEI centres (9 MCH, 27 DHQH, 3 TK)"
+      ],
+      "extraction_and_ocr": "Scanned PDF; OCR with Tesseract (Tesseract paths set to C:\\Program Files\\Tesseract-OCR\\tesseract.exe); page images retained in temp workspace for audit. Not a level-designation order.",
+      "source_url": null,
+      "db_source_name": "G.O.(Ms) No.41 - TAEI posts / HR sanction for 39 trauma care centres and SPMU [G.O.(Ms) No.41 dated 05.02.2020 (references G.O.231 dated 22.06.2017 and G.O.179 dated 14.05.2018)]"
+    },
+    {
+      "key": "go32_2021",
+      "source_id": 4,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/G.O.(Ms)No.32_20210.pdf",
+      "original_filename": "G.O.(Ms)No.32_20210.pdf",
+      "title": "G.O.(Ms) No.32 - Amendment to G.O.(Ms) No.443 (civil modification cost reallocation)",
+      "publisher": "Health and Family Welfare Department, Government of Tamil Nadu",
+      "reference": "G.O.(Ms) No.32 dated 27.01.2021 amending G.O.(Ms) No.443 dated 02.11.2020",
+      "document_date": "2021-01-27",
+      "pdf_creation_date": "",
+      "pdf_author": "",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-18",
+      "bytes": 47403,
+      "pages": 2,
+      "sha256": "fb7f3420c9a9d9430be070526a3216c236a5a9818f70d6a5fe30eb0f40e98413",
+      "relevant_pages": [
+        "p.1 order text",
+        "p.2 continuation/signature"
+      ],
+      "extraction_and_ocr": "Scanned PDF; OCR with Tesseract; content verified against page image (deletes Rs.10,00,000 civil modification from Pudukottai Annexure II Sl.7 and adds to Thiruvarur Sl.6).",
+      "source_url": null,
+      "db_source_name": "G.O.(Ms) No.32 - Amendment to G.O.(Ms) No.443 (civil modification cost reallocation) [G.O.(Ms) No.32 dated 27.01.2021 amending G.O.(Ms) No.443 dated 02.11.2020]"
+    },
+    {
+      "key": "go410_2021",
+      "source_id": 5,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/GO_410_(AMENDMENT_GO_443)0.pdf",
+      "original_filename": "GO_410_(AMENDMENT_GO_443)0.pdf",
+      "title": "G.O.(Ms) No.410 - Amendment to G.O.(Ms) No.443 (budget, HR annexure, training funds)",
+      "publisher": "Health and Family Welfare Department, Government of Tamil Nadu",
+      "reference": "G.O.(Ms) No.410 dated 20.09.2021 amending G.O.(Ms) No.443 dated 02.11.2020",
+      "document_date": "2021-09-20",
+      "pdf_creation_date": "D:20210922172330-08'00'",
+      "pdf_author": "",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-18",
+      "bytes": 162006,
+      "pages": 6,
+      "sha256": "ddd5ae156f950323437dbc866e6d754b72e0ea5ae18b19d7fefd40635039335b",
+      "relevant_pages": [
+        "pp.1-6 order text, para 5(x)/6 substitutions, HR Annexure, budget heads"
+      ],
+      "extraction_and_ocr": "Scanned PDF; OCR with Tesseract; page images checked for pay-band/amount extraction. No institution level changes identified.",
+      "source_url": null,
+      "db_source_name": "G.O.(Ms) No.410 - Amendment to G.O.(Ms) No.443 (budget, HR annexure, training funds) [G.O.(Ms) No.410 dated 20.09.2021 amending G.O.(Ms) No.443 dated 02.11.2020]"
+    },
+    {
+      "key": "go55_2023",
+      "source_id": 6,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/G.O-No-55--083.pdf",
+      "original_filename": "G.O-No-55--083.pdf",
+      "title": "G.O.(Ms) No.55 - Recurring operational cost for trauma care centres (Year 4, 2022-23)",
+      "publisher": "Health and Family Welfare Department, Government of Tamil Nadu",
+      "reference": "G.O.(Ms) No.55 dated 21.02.2023",
+      "document_date": "2023-02-21",
+      "pdf_creation_date": "D:20250920112139Z00'00'",
+      "pdf_author": "",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-18",
+      "bytes": 1306287,
+      "pages": 8,
+      "sha256": "bff0d39c319b78a4d61df703412addc3a46a736cbef144937111f6d093ee68b0",
+      "relevant_pages": [
+        "pp.1-6 order text",
+        "pp.7-8 Annexure II operational cost list (RGGGH Rs.10,00,000; 37 institutions Rs.3,00,000; DHQH Erode/Kancheepuram/Cuddalore/Perambalur Rs.1,50,000 each; Pattukottai Rs.1,50,000 under G.O.(Ms).No.442 dated 11.10.2021)"
+      ],
+      "extraction_and_ocr": "Scanned PDF; OCR with Tesseract at 300 dpi/psm 6 (pp.7-8 clean); referenced G.O.442 is not supplied.",
+      "source_url": null,
+      "db_source_name": "G.O.(Ms) No.55 - Recurring operational cost for trauma care centres (Year 4, 2022-23) [G.O.(Ms) No.55 dated 21.02.2023]"
+    },
+    {
+      "key": "rfp_nh48_om",
+      "source_id": 7,
+      "category": "nhai_corridor_evidence",
+      "raw_path": "data/raw/nhai/RFP_Volume-II_NH-48_OM.pdf",
+      "original_filename": "RFP_Volume-II_NH-48_OM.pdf",
+      "title": "RFP Volume-II: Routine Maintenance of Maduravoyal-Sriperumbudur section and Incident Management of Maduravoyal-Walajapet (NH-48)",
+      "publisher": "National Highways Authority of India (NHAI), PIU-Kancheepuram",
+      "reference": "NHAI/PIU-Kancheepuram/O&M-NH-48/2022-23/01",
+      "document_date": "2022 (RFP 2022-23; PDF metadata 2022-11-14)",
+      "pdf_creation_date": "D:20221114164054+05'30'",
+      "pdf_author": "dell",
+      "pdf_title": "Microsoft Word - Bid Doc Vol-II",
+      "retrieved_on": "2026-12-18",
+      "bytes": 179513,
+      "pages": 8,
+      "sha256": "fed1e2691b213b5dda1fa88bb68a04e36aa52a660250819b512a8e610ae749c7",
+      "relevant_pages": [
+        "pp.1-2 RFP/BOQ references: routine maintenance Maduravoyal-Sriperumbudur Km 13/800-37/000; incident management Maduravoyal-Walajapet Km 13/800-107/091; span 93.291 km; BOQ Rs.1,27,63,068 excl GST"
+      ],
+      "extraction_and_ocr": "Digital text extraction with PyMuPDF; no alignment map/geometry in document.",
+      "source_url": null,
+      "db_source_name": "RFP Volume-II: Routine Maintenance of Maduravoyal-Sriperumbudur section and Incident Management of Maduravoyal-Walajapet (NH-48) [NHAI/PIU-Kancheepuram/O&M-NH-48/2022-23/01]"
+    },
+    {
+      "key": "pim_south_zone",
+      "source_id": 8,
+      "category": "nhai_corridor_evidence",
+      "raw_path": "data/raw/nhai/NHAI_WSA_Sites_PIM_SOUTH_ZONE.pdf",
+      "original_filename": "NHAI_WSA_Sites_PIM_SOUTH_ZONE.pdf",
+      "title": "Wayside Amenity South Zone Project Information Memorandum (PIM) - NH-48 site at Km 50+800 LHS, Kancheepuram",
+      "publisher": "NHAI / consultant PIM (JLL author metadata)",
+      "reference": "NHAI Wayside Amenity PIM South Zone; site p.2/p.10 \"Chennai to Vellore/NH48/50+800/LHS/Kancheepuram/Tamil Nadu\"",
+      "document_date": "2021-02-26 (PDF metadata; document otherwise undated)",
+      "pdf_creation_date": "D:20210226150234+05'30'",
+      "pdf_author": "Rohan.Chinni@ap.jll.com",
+      "pdf_title": "Property Name city",
+      "retrieved_on": "2026-12-18",
+      "bytes": 10167218,
+      "pages": 47,
+      "sha256": "39bdd25bf68bdfaeaed9722cc3bcb624b84328da19d93c4f0f0138b66fc4a685",
+      "relevant_pages": [
+        "p.2 NH-48 site table entry",
+        "p.10 NH-48 site details: coordinates 12.921900, 79.874400; chainage 50+800 (L.H.S); area 3.15 Ha; road distances 51 km Chennai, 87 km Vellore, 204 km Krishnagiri, 297 km Bangalore; Nemili Toll Plaza 13.0 km"
+      ],
+      "extraction_and_ocr": "Digital text extraction with PyMuPDF; site anchor used only for calibration check, not as corridor geometry.",
+      "source_url": null,
+      "db_source_name": "Wayside Amenity South Zone Project Information Memorandum (PIM) - NH-48 site at Km 50+800 LHS, Kancheepuram [NHAI Wayside Amenity PIM South Zone; site p.2/p.10 \"Chennai to Vellore/NH48/50+800/LHS/Kancheepuram/Tamil Nadu\"]"
+    },
+    {
+      "key": "go46_2022",
+      "source_id": 10,
+      "category": "trauma_registry_and_orders",
+      "raw_path": "data/raw/trauma_orders/hfw_e_46_2022.pdf",
+      "original_filename": "hfw_e_46_2022.pdf",
+      "title": "G.O.(Ms) No.46 - Nammai Kaakkum 48 (NK48) process flow, guidelines, logo and boards for Nammai Kaakkum 48 empanelled hospitals",
+      "publisher": "Health and Family Welfare (EAPI-1) Department, Government of Tamil Nadu",
+      "reference": "G.O.(Ms)No.46 dated 03.02.2022 (Thiruvalluvar Aandu 2053, Pilava, Thai-21)",
+      "document_date": "2022-02-03",
+      "pdf_creation_date": "",
+      "pdf_author": "",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-19",
+      "bytes": 687458,
+      "pages": 13,
+      "sha256": "966e91e1751afb04219e1229701a46bbe152d7dac60c40df159a9fb0d3c0a945",
+      "relevant_pages": [
+        "pp.1-3 order/abstract and scheme context (Innuyir Kappom Thittam - Nammai Kaakkum 48)",
+        "pp.4-13 process flow/guidelines/logo-and-board orders; includes aggregate empanelled-hospital counts by level and directorate from OCR (does not individually list every facility)"
+      ],
+      "extraction_and_ocr": "PDF copied byte-for-byte (SHA-256 verified). Text/OCR inspected; scheme/process/guidelines confirmed, empanelled counts are aggregate (IK-NK48 total 609: Level 1 21 Govt + 45 Pvt; Level 2 39 Govt + 146 Pvt; Level 3 147 Govt + 211 Pvt per OCR), not a facility roster. Scheme membership is not proof of current emergency capability or availability.",
+      "source_url": "https://cms.tn.gov.in/cms_migrated/document/GO/hfw_e_46_2022.pdf",
+      "db_source_name": "G.O.(Ms) No.46 - Nammai Kaakkum 48 (NK48) process flow, guidelines, logo and boards for Nammai Kaakkum 48 empanelled hospitals [G.O.(Ms)No.46 dated 03.02.2022]"
+    },
+    {
+      "key": "fsr_nh4_2011",
+      "source_id": 11,
+      "category": "nhai_corridor_evidence",
+      "raw_path": "data/raw/nhai/Feasibility_Report_1.pdf",
+      "original_filename": "Feasibility Report (1).pdf",
+      "title": "Feasibility Study Report: Six-laning of Poonamallee-Walajapet section of NH-4 (Executive Summary and report)",
+      "publisher": "RITES Ltd for NHAI (RITES/HW/6682-30/FSR/Executive Summary, Revision 3)",
+      "reference": "RITES/HW/6682-30/FSR/Executive Summary R3, February 2011; NH-4 Poonamallee-Walajapet six-laning Km 13.800-106.800 (93 km)",
+      "document_date": "2011-02 (PDF metadata 2011-03-09/10)",
+      "pdf_creation_date": "D:20110309181909-08'00'",
+      "pdf_author": "Rawat",
+      "pdf_title": "Microsoft Word - Seperators .doc",
+      "retrieved_on": "2026-12-19",
+      "bytes": 7132907,
+      "pages": 242,
+      "sha256": "72b55959f38df5ff39068a1788c4ecd8995ea3944761b9b4ddea54857834c298",
+      "relevant_pages": [
+        "Executive Summary pp.8-9: bypass lengths L42 26.40 km and L43 32.00 km",
+        "p.26: chainage table 13.80-48.40, 48.40-74.80, 74.80-106.80 km (93 km total)",
+        "pp.30-32: existing toll plazas at Km 37.800 and Km 104.900 (p.32 also notes 107.000)"
+      ],
+      "extraction_and_ocr": "Digital text extraction with PyMuPDF. Historical February 2011 feasibility report predating the RFP 2022-23 span (Km 13/800-107/091, 93.291 km); used as chainage-context evidence only, not as official current alignment or chainage.",
+      "source_url": "https://nhai.gov.in/nhai/Doc/10Mar11/Feasibility%20Report.pdf",
+      "db_source_name": "Feasibility Study Report: Six-laning of Poonamallee-Walajapet section of NH-4 (Executive Summary and report) [RITES/HW/6682-30/FSR/Executive Summary R3, February 2011]"
+    },
+    {
+      "key": "eoi_ro_chennai_2018",
+      "source_id": 12,
+      "category": "nhai_corridor_evidence",
+      "raw_path": "data/raw/nhai/2_EOI-HWNMini_Toilet_ROChennai__1_.pdf",
+      "original_filename": "2_EOI-HWNMini_Toilet_ROChennai__1_.pdf",
+      "title": "Expression of Interest (EOI)/Bid for Operation and Maintenance of facilities/amenities at toll plazas under Highway Nest (Mini) including toilets constructed under Swachh Bharat Mission, RO Chennai",
+      "publisher": "National Highways Authority of India, Regional Office Chennai",
+      "reference": "EOI 4th call dated/bid submission 11.05.2018; Annexure-A and Annexure-E toll plazas Poonamallee-Walajahapet Km 37/8 Sriperumbudur and Km 104/990 Chennasamudram",
+      "document_date": "2018-05-11 (PDF metadata 2018-04-27)",
+      "pdf_creation_date": "D:20180427123050",
+      "pdf_author": "acer",
+      "pdf_title": "",
+      "retrieved_on": "2026-12-19",
+      "bytes": 433264,
+      "pages": 23,
+      "sha256": "b7f4b6e521aaeec2f3e67e20b87ebf797307e0e1d4d2b979790ae939d9ab4125",
+      "relevant_pages": [
+        "p.12 Annexure-A",
+        "p.18 Annexure-E: toll plazas Km 37/8 Sriperumbudur and Km 104/990 Chennasamudram"
+      ],
+      "extraction_and_ocr": "Digital text extraction with PyMuPDF. Historical 2018 EOI toll-plaza chainage (104.990) differs slightly from FSR (104.900) and RFP span; used as chainage-context evidence only, not as official current alignment or chainage.",
+      "source_url": "https://nhai.gov.in/nhai/sites/default/files/tender/OtherDocuments/2_EOI-HWNMini_Toilet_ROChennai__1_.pdf",
+      "db_source_name": "Expression of Interest (EOI)/Bid for O&M of facilities/amenities at toll plazas under Highway Nest (Mini), RO Chennai [EOI 4th call 11.05.2018; Annexure-A/E toll plazas Km 37/8 and Km 104/990]"
+    },
+    {
+      "key": "nk48_directory_api",
+      "source_id": 13,
+      "category": "government_scheme_directory",
+      "raw_path": "data/raw/nk48/nk48_hospitals_api_2026-12-19.json",
+      "original_filename": "nk48_hospitals_api_2026-12-19.json",
+      "title": "Tamil Nadu official NK48 (Nammai Kaakkum 48) empanelled hospitals directory API snapshot",
+      "publisher": "Tamil Nadu Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS) / NK48 portal API",
+      "reference": "GET https://chtn.cmchistn.com/api/v1/nk48-hospitals/?json=true (HTTP 200); top-level count=773, table_headers, results; all rows created_on/updated_on 2026-06-25 12:31:23",
+      "document_date": "API record created_on/updated_on 2026-06-25 12:31:23; snapshot retrieved 2026-12-19",
+      "pdf_creation_date": null,
+      "pdf_author": null,
+      "pdf_title": null,
+      "retrieved_on": "2026-12-19",
+      "bytes": 243897,
+      "pages": null,
+      "records": 773,
+      "sha256": "3099582bb13c6d0f33d192292da560d89539ebb13d0038568e6138ffba9a05e3",
+      "relevant_pages": [
+        "JSON results array: 773 rows (fields: id, s_no, tpa, entity_code, hospital_name, district, directorate, level, latitude, longitude, distance, created_on, updated_on)"
+      ],
+      "extraction_and_ocr": "Raw JSON API response preserved byte-for-byte (SHA-256 verified). Machine-derived audit files: data/raw/derived/nk48_hospitals_clean.csv (all 773 rows), nk48_excluded_rows.csv (rows excluded from active), nk48_anomaly_inventory.csv (flagged rows), nk48_active_candidates.csv (120 selected rows), nk48_selection_summary.json. Directory membership does not establish current emergency capability, availability, phone or clinical readiness.",
+      "source_url": "https://chtn.cmchistn.com/api/v1/nk48-hospitals/?json=true",
+      "db_source_name": "Tamil Nadu official NK48 (Nammai Kaakkum 48) empanelled hospitals directory API snapshot [773 rows; API created_on/updated_on 2026-06-25 12:31:23; retrieved 2026-12-19]"
+    }
+  ],
+  "curated_sources": [
+    {
+      "key": "curated_draft",
+      "source_id": 9,
+      "name": "Golden Hour M1 curated draft: Phase 1 TREval 2024-25 Annexure 1 + G.O.(Ms) No.443/55 (2020-2023) designations + OSM candidate coordinates (2026-12-18) expanded with Phase 2 official NK48 directory candidates and linked NK48 designations (retrieved 2026-12-19); UNVERIFIED draft (coords_checked=0, phone_verified=0)",
+      "url": null,
+      "retrieved_on": "2026-12-18",
+      "notes": "source_id 9 remains the curated_draft row used by ingest; row-level source_date and designation source fields carry the per-record evidence and retrieval dates."
+    }
+  ],
+  "derived_artifacts": [
+    {
+      "path": "data/raw/derived/nk48_hospitals_clean.csv",
+      "source_key": "nk48_directory_api",
+      "description": "All 773 NK48 directory rows with normalized district/ownership/level, parsed coordinates and validation flags/exclusion reasons; derived audit CSV, not hand-edited.",
+      "rows": 773,
+      "sha256": "3be9e145e593b304e363ae507a78f06f19c6be4eaf6ede1302e1846f316e4eca",
+      "bytes": 207834
+    },
+    {
+      "path": "data/raw/derived/nk48_excluded_rows.csv",
+      "source_key": "nk48_directory_api",
+      "description": "All NK48 rows excluded from the active candidate list (invalid coordinate, outside target districts, low precision, shared coordinate, far >45 km from district valid-coordinate median) with reasons.",
+      "rows": 653,
+      "sha256": "4811c793f381660e6651df737e253a062ac6d27d829cc5ef687453273d19a49a",
+      "bytes": 174236
+    },
+    {
+      "path": "data/raw/derived/nk48_anomaly_inventory.csv",
+      "source_key": "nk48_directory_api",
+      "description": "NK48 rows with any validation anomaly (malformed/invalid/out-of-bounds coordinates, district whitespace/case/alias variants, duplicate entity_code H_21147 rows 453/454, shared identical coordinates, low precision, far-from-median, nearby-facility flags).",
+      "sha256": "70eed8707c208aeec6c2699ad0569e54b0404ba903d81169d15e973928f0f77c",
+      "bytes": 54802
+    },
+    {
+      "path": "data/raw/derived/nk48_active_candidates.csv",
+      "source_key": "nk48_directory_api",
+      "description": "120 active NK48 candidate rows: valid coordinates in target districts, precision >=3 decimals both axes, not shared/identical coordinate, <=45 km from district valid-coordinate median; includes matched Phase 1 ids and new H016-H120 ids, corridor along/offset km, anomaly flags and notes.",
+      "rows": 120,
+      "sha256": "8603569036f90e52ce2bb05eb988394b735dfe1ae898baa7638f4ae1250502a9",
+      "bytes": 34177
+    },
+    {
+      "path": "data/raw/derived/nk48_selection_summary.json",
+      "source_key": "nk48_directory_api",
+      "description": "Selection counts, cleaning rules, match map, held-out rows, invalid-coordinate rows and anomaly/hold inventories for reproducible NK48 curation.",
+      "sha256": "ddae382bbd4705f63629717eadb30b07881c7158b20f85efc8238fcee1de35bc",
+      "bytes": 22806
+    },
+    {
+      "path": "data/raw/derived/phase1_hospitals.csv",
+      "source_key": "curated_draft",
+      "description": "Exact archive copy of Phase 1 data/curated/hospitals.csv (15 TAEI entities H001-H015) preserved before Phase 2 expansion.",
+      "rows": 15,
+      "sha256": "dd184e00cf92e7f463619d5fc141f2eb055361f8987f5dc964430385cb7ea191",
+      "bytes": 5648
+    },
+    {
+      "path": "data/raw/derived/phase1_designations.csv",
+      "source_key": "curated_draft",
+      "description": "Exact archive copy of Phase 1 data/curated/designations.csv (15 TAEI designations) preserved before Phase 2 expansion.",
+      "rows": 15,
+      "sha256": "027d90f5a844f902d2ad1ca520a2b9a737eecf4d1cfa53e9f888b49803b71775",
+      "bytes": 3611
+    },
+    {
+      "path": "data/raw/derived/corridor_provisional_phase1.geojson",
+      "source_key": "curated_draft",
+      "description": "Exact archive copy of Phase 1 provisional data/curated/corridor.geojson (1,401 points; stored haversine length 97,112.8 m) before calibration.",
+      "sha256": "d2112c9c12b1bb7e7e3829fd7107f9c2803a90a2735828ad9b1ae7ac85d3dc2d",
+      "bytes": 106186
+    },
+    {
+      "path": "data/raw/derived/corridor_osrm_provisional_raw.json",
+      "source_key": "curated_draft",
+      "description": "Cached Phase 1 OSRM route JSON between approximate geocoded endpoints used for the provisional geometry (root-cause evidence).",
+      "sha256": "5854165149f829e4efde657ec5665d4d5478b2215e53ee4434e7a3cbfb4e0e61",
+      "bytes": 34031
+    },
+    {
+      "path": "data/raw/derived/corridor_osrm_calibrated_raw.json",
+      "source_key": "curated_draft",
+      "description": "Cached local OSRM v5.26.0 MLD route JSON between NH-48 mainline endpoints near Maduravoyal and Walajapet (OSM Geofabrik Southern Zone 2026-12-16) used for calibrated draft corridor geometry; raw route not an official NHAI alignment.",
+      "sha256": "45487b6c59699d27f0dd152f09baf9690a47fab841ef24cc569402cba3830754",
+      "bytes": 92063
+    },
+    {
+      "path": "data/raw/derived/m1_corridor_calibration.json",
+      "source_key": "curated_draft",
+      "description": "Corridor geometry root-cause investigation: before/after lengths in UTM 44N, independent anchor projections/residuals (PIM, toll plazas, FSR junction, endpoint), rejected synthetic stub record and decisions.",
+      "sha256": "aa4b2495de807ad6a600444b90546bed5ef6446adf7d759f1137532edcdf3cfb",
+      "bytes": 12920
+    },
+    {
+      "path": "data/raw/derived/m1_osrm_reachability_phase2.json",
+      "source_key": "curated_draft",
+      "description": "Local OSRM car reachability evidence for all 120 draft hospitals: nearest 3 integer-km corridor points, route distance/duration; 360 routes requested/succeeded; 30-minute cut-off is an analysis proxy only, not clinical approval.",
+      "hospitals": 120,
+      "sha256": "2c7508205137677bf45e406bcb2805334b4ef6f3f599b94f26abfa554d8f3071",
+      "bytes": 134892
+    },
+    {
+      "path": "data/raw/derived/treeval_2024_25_taei_inventory.csv",
+      "source_key": "treeval_2024_25",
+      "source_pages": "46-50",
+      "description": "Machine-extracted TAEI centre inventory (111 rows) from TREval 2024-25 Annexure 1; derived artifact, not a hand-edited raw source.",
+      "rows": 111,
+      "sha256": "93f453d1986eafd40cf007eca5c236eb9115a3347543dc54822ae35e5c8a89ed",
+      "bytes": 7145
+    },
+    {
+      "path": "data/raw/derived/m1_osrm_reachability.json",
+      "source_key": "curated_draft",
+      "description": "Phase 1 OSRM reachability evidence for the original 15 draft candidate hospitals (45 routes); preserved Phase 1 evidence.",
+      "hospitals": 15,
+      "sha256": "2744c9e81e2fcb4f424030d78a83ec0f5e87560651e8e5c56ed62d1571b367ab",
+      "bytes": 12862
+    }
+  ],
+  "phase2_retrieval_date": "2026-12-19",
+  "date_semantics": {
+    "retrieval_date": "2026-12-18: date Phase 1 user-supplied PDFs were recorded into data/raw (default for Phase 1 entries).",
+    "phase2_retrieval_date": "2026-12-19: date the three additional official PDFs and the NK48 official directory API snapshot were retrieved/copied for M1 Phase 2.",
+    "document_date": "Publication/issue date or issue reference of the source document (not retrieval or verification date).",
+    "retrieved_on": "Date the raw copy/snapshot was saved into data/raw/.",
+    "pdf_creation_date": "PDF file metadata creation timestamp where present; not necessarily publication date.",
+    "source_date (hospitals.csv)": "Retrieval date of the primary evidence used for that draft row: 2026-12-18 for Phase 1 entities H001-H015, 2026-12-19 for new NK48-only rows H016-H120. It is NOT publication date, effective date or manual verification date; coordinate/phone verification remains pending (coords_checked=0, phone_verified=0).",
+    "effective_on (designations.csv)": "Effective date of designation where stated by the source; left blank when the extracted source does not state it. Not a verification date.",
+    "generated_on/built_on": "Date a derived artifact or curated draft was generated, not source publication or human verification.",
+    "manual_verification_date": "Not recorded yet; human verification is pending and must be entered only after an actual map/phone check.",
+    "note": "No publication date, effective date, retrieval date or verification date is fabricated or substituted for another."
+  },
+  "curated_artifacts": [
+    {
+      "path": "data/curated/corridor.geojson",
+      "description": "Curated draft OSRM-calibrated corridor geometry (corridor-x; 1,325 points; not official NHAI alignment; no official black-spot data).",
+      "sha256": "e299212e675945a839c8aec36dbe4d738804774cdb2be108bb63a61701829740",
+      "bytes": 34646
+    },
+    {
+      "path": "data/curated/hospitals.csv",
+      "description": "Curated draft hospital entities H001-H120 (15 Phase 1 TAEI + 105 new NK48-only); coords_checked=0, phone_verified=0; is_emergency not asserted for NK48-only rows.",
+      "sha256": "949c915e02d7bebbf9b19bee7755d663df32e2e26bb70499b8139d3163c0dedf",
+      "bytes": 62539
+    },
+    {
+      "path": "data/curated/designations.csv",
+      "description": "Curated draft designations: 15 TAEI + 120 NK48 (separate schemes/levels, not merged); effective_on blank where not stated.",
+      "sha256": "a82f5d301bdf5b3413d872063f9098d482d6efdb0031a836ffb2a0de27030578",
+      "bytes": 79061
+    }
+  ]
+}

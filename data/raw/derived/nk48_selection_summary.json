@@ -1,0 +1,641 @@
+{
+  "schema": "golden-hour-m1-nk48-selection/1",
+  "generated_on": "2026-12-19",
+  "raw_snapshot": {
+    "path": "data/raw/nk48/nk48_hospitals_api_2026-12-19.json",
+    "sha256": "3099582bb13c6d0f33d192292da560d89539ebb13d0038568e6138ffba9a05e3",
+    "bytes": 243897,
+    "url": "https://chtn.cmchistn.com/api/v1/nk48-hospitals/?json=true",
+    "retrieved_on": "2026-12-19",
+    "count_field": 773,
+    "rows": 773,
+    "table_headers": [
+      {
+        "field": "id",
+        "header": "id"
+      },
+      {
+        "field": "s_no",
+        "header": "s_no"
+      },
+      {
+        "field": "tpa",
+        "header": "TPA"
+      },
+      {
+        "field": "entity_code",
+        "header": "entity_code"
+      },
+      {
+        "field": "hospital_name",
+        "header": "Entity Name"
+      },
+      {
+        "field": "district",
+        "header": "District"
+      },
+      {
+        "field": "directorate",
+        "header": "Directrate"
+      },
+      {
+        "field": "level",
+        "header": "Level"
+      },
+      {
+        "field": "latitude",
+        "header": "latitude"
+      },
+      {
+        "field": "longitude",
+        "header": "longitude"
+      },
+      {
+        "field": "distance",
+        "header": "distance"
+      },
+      {
+        "field": "created_on",
+        "header": "created_on"
+      },
+      {
+        "field": "updated_on",
+        "header": "updated_on"
+      }
+    ],
+    "api_timestamps": [
+      "2026-06-25 12:31:23"
+    ]
+  },
+  "cleaning_rules": {
+    "district_normalisation": "trim whitespace + case-insensitive aliases (Chengalpet->Chengalpattu, Kanchipuram->Kancheepuram, Thiruvallur->Tiruvallur, Thiruvannamalai->Tiruvannamalai, Thirupattur->Tirupattur)",
+    "ownership": "directorate Govt/GOVT -> gov; Pvt/PVT -> private",
+    "level": "Level 1/2/3 -> integer 1/2/3",
+    "target_districts": [
+      "Chengalpattu",
+      "Chennai",
+      "Kancheepuram",
+      "Ranipet",
+      "Tirupattur",
+      "Tiruvallur",
+      "Tiruvannamalai",
+      "Vellore"
+    ],
+    "active_candidate": "valid Tamil Nadu coordinate AND target district AND coordinate precision >=3 decimals on both axes AND not a shared/identical coordinate with another row AND <=45 km from district valid-coordinate median",
+    "excluded_from_active": "invalid/out-of-bounds/non-decimal coordinate; outside target districts; low precision (<3 decimal places); shared identical coordinate; far from district median (>45 km)",
+    "no_capability_inference": "NK48 directory membership only records scheme/level; no emergency capability, trauma readiness, phone or current availability is inferred. NK48-only hospital rows keep is_emergency=0 (not asserted).",
+    "dedupe": "NK48 rows 227,222,223,220,221,225,704,198,244,247,246,572,417,168,169 linked as separate NK48 designations to existing Phase 1 H001-H015; all other active rows get new H016+ entities. Omandurar row 224, IOG row 226 and other nearby facilities are not merged without human check."
+  },
+  "counts": {
+    "raw_rows": 773,
+    "valid_coords": 744,
+    "invalid_coords": 29,
+    "target_district_valid": 138,
+    "target_district_valid_excluded_anomaly": 18,
+    "active_nk48_rows": 120,
+    "matched_to_phase1": 15,
+    "new_hospitals": 105,
+    "total_curated_hospitals": 120,
+    "total_designations": 135,
+    "active_by_district_ownership_level": {
+      "Chengalpattu/gov/L1": 1,
+      "Chengalpattu/gov/L2": 1,
+      "Chengalpattu/gov/L3": 2,
+      "Chengalpattu/private/L1": 9,
+      "Chengalpattu/private/L2": 4,
+      "Chengalpattu/private/L3": 2,
+      "Chennai/gov/L1": 8,
+      "Chennai/gov/L3": 2,
+      "Chennai/private/L1": 8,
+      "Chennai/private/L2": 6,
+      "Chennai/private/L3": 1,
+      "Kancheepuram/gov/L2": 1,
+      "Kancheepuram/gov/L3": 2,
+      "Kancheepuram/private/L1": 1,
+      "Kancheepuram/private/L2": 10,
+      "Ranipet/gov/L3": 5,
+      "Ranipet/private/L2": 1,
+      "Ranipet/private/L3": 2,
+      "Tirupattur/gov/L3": 4,
+      "Tirupattur/private/L3": 4,
+      "Tiruvallur/gov/L1": 1,
+      "Tiruvallur/gov/L3": 6,
+      "Tiruvallur/private/L1": 1,
+      "Tiruvallur/private/L2": 14,
+      "Tiruvallur/private/L3": 3,
+      "Tiruvannamalai/gov/L2": 1,
+      "Tiruvannamalai/gov/L3": 5,
+      "Tiruvannamalai/private/L1": 1,
+      "Tiruvannamalai/private/L2": 1,
+      "Tiruvannamalai/private/L3": 1,
+      "Vellore/gov/L1": 1,
+      "Vellore/gov/L3": 3,
+      "Vellore/private/L1": 3,
+      "Vellore/private/L3": 5
+    },
+    "exclusions_among_target_district_valid": {
+      "far_from_district_median_gt_45km": 14,
+      "invalid_coordinate": 29,
+      "low_coordinate_precision_lt_3dp": 4,
+      "outside_target_districts": 606,
+      "shared_identical_coordinate": 3
+    }
+  },
+  "duplicate_entity_codes_in_raw": {
+    "H_21147": [
+      453,
+      454
+    ]
+  },
+  "shared_coordinates_in_raw_target_and_elsewhere_count": 11,
+  "match_map": {
+    "227": "H001",
+    "222": "H002",
+    "223": "H003",
+    "220": "H004",
+    "221": "H005",
+    "225": "H006",
+    "704": "H007",
+    "198": "H008",
+    "244": "H009",
+    "247": "H010",
+    "246": "H011",
+    "572": "H012",
+    "417": "H013",
+    "168": "H014",
+    "169": "H015"
+  },
+  "hold_or_excluded_target_district_valid_rows": [
+    {
+      "raw_row": 210,
+      "entity_code": "H_18400",
+      "hospital_name_raw": "Melmaruvathur Adhiparsakthi Inst, Chengalpet TN.",
+      "district_norm": "Chengalpattu",
+      "latitude_raw": "12.429532",
+      "longitude_raw": "79.831233",
+      "level": "Level 1",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:60.1km"
+    },
+    {
+      "raw_row": 252,
+      "entity_code": "H_18406",
+      "hospital_name_raw": "Miot Hospital, Kancheepuram TN.",
+      "district_norm": "Kancheepuram",
+      "latitude_raw": "13.02",
+      "longitude_raw": "80.19",
+      "level": "Level 1",
+      "exclusion_reasons": "low_coordinate_precision_lt_3dp",
+      "validation_flags": "low_coordinate_precision:2/2dp"
+    },
+    {
+      "raw_row": 204,
+      "entity_code": "H_18866",
+      "hospital_name_raw": "Govt Head Qrtrs Hospital, Tambaram, Chengalpet TN.",
+      "district_norm": "Chengalpattu",
+      "latitude_raw": "12.91",
+      "longitude_raw": "80.13",
+      "level": "Level 2",
+      "exclusion_reasons": "low_coordinate_precision_lt_3dp",
+      "validation_flags": "district_normalized:'chengalpattu'->Chengalpattu; low_coordinate_precision:2/2dp"
+    },
+    {
+      "raw_row": 248,
+      "entity_code": "H_22958",
+      "hospital_name_raw": "Govt Hospital, Thiruporur, Chengalpet TN.",
+      "district_norm": "Chengalpattu",
+      "latitude_raw": "12",
+      "longitude_raw": "79",
+      "level": "Level 2",
+      "exclusion_reasons": "far_from_district_median_gt_45km; low_coordinate_precision_lt_3dp",
+      "validation_flags": "far_from_district_median:157.2km; low_coordinate_precision:0/0dp"
+    },
+    {
+      "raw_row": 294,
+      "entity_code": "H_23464",
+      "hospital_name_raw": "Peacock Hospital Pvt Ltd ,Tiruvallur TN.",
+      "district_norm": "Tiruvallur",
+      "latitude_raw": "13.1673163",
+      "longitude_raw": "79.6127889",
+      "level": "Level 2",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:54.6km"
+    },
+    {
+      "raw_row": 202,
+      "entity_code": "H_20057",
+      "hospital_name_raw": "Govt Hospital, Cheyyur, Chengalpet TN.",
+      "district_norm": "Chengalpattu",
+      "latitude_raw": "12.352037",
+      "longitude_raw": "80.002505",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:60.8km"
+    },
+    {
+      "raw_row": 203,
+      "entity_code": "H_18864",
+      "hospital_name_raw": "Govt Hospital, Madhurandaham Chengalpet TN.",
+      "district_norm": "Chengalpattu",
+      "latitude_raw": "12.509036",
+      "longitude_raw": "79.890056",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:49.2km"
+    },
+    {
+      "raw_row": 575,
+      "entity_code": "H_22431",
+      "hospital_name_raw": "Sundaram Health centre,Sholinghur, Ranipet TN.",
+      "district_norm": "Ranipet",
+      "latitude_raw": "11.600601",
+      "longitude_raw": "78.592575",
+      "level": "Level 3",
+      "exclusion_reasons": "shared_identical_coordinate; far_from_district_median_gt_45km",
+      "validation_flags": "shared_coordinate:575,120; far_from_district_median:168.1km"
+    },
+    {
+      "raw_row": 276,
+      "entity_code": "H_22151",
+      "hospital_name_raw": "Govt Hospital Thiruvotriyur, Thiruvallur TN.",
+      "district_norm": "Tiruvallur",
+      "latitude_raw": "10.7759883",
+      "longitude_raw": "79.6011089",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:266.8km"
+    },
+    {
+      "raw_row": 279,
+      "entity_code": "H_19733",
+      "hospital_name_raw": "Govt Hospital, Tiruthani, Thiruvallur, TN.",
+      "district_norm": "Tiruvallur",
+      "latitude_raw": "13.1768745",
+      "longitude_raw": "79.6131524",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:54.7km"
+    },
+    {
+      "raw_row": 347,
+      "entity_code": "H_25602",
+      "hospital_name_raw": "Govt Hospital,Podadurpet,Tiruvallur NK.",
+      "district_norm": "Tiruvallur",
+      "latitude_raw": "13.28",
+      "longitude_raw": "79.48",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km; low_coordinate_precision_lt_3dp",
+      "validation_flags": "far_from_district_median:71.0km; low_coordinate_precision:2/2dp"
+    },
+    {
+      "raw_row": 282,
+      "entity_code": "H_22093",
+      "hospital_name_raw": "Govt. Hospital, Avadi, Tiruvallur TN.",
+      "district_norm": "Tiruvallur",
+      "latitude_raw": "13.1103456",
+      "longitude_raw": "80.0904855",
+      "level": "Level 3",
+      "exclusion_reasons": "shared_identical_coordinate",
+      "validation_flags": "shared_coordinate:282,283"
+    },
+    {
+      "raw_row": 283,
+      "entity_code": "H_22094",
+      "hospital_name_raw": "Govt. Hospital, Madhavaram, Tiruvallur TN.",
+      "district_norm": "Tiruvallur",
+      "latitude_raw": "13.1103456",
+      "longitude_raw": "80.0904855",
+      "level": "Level 3",
+      "exclusion_reasons": "shared_identical_coordinate",
+      "validation_flags": "shared_coordinate:282,283"
+    },
+    {
+      "raw_row": 360,
+      "entity_code": "H_18871",
+      "hospital_name_raw": "Govt. Cheyyar Hospital, Tiruvannmalai TN.",
+      "district_norm": "Tiruvannamalai",
+      "latitude_raw": "12.66431",
+      "longitude_raw": "79.5407",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "district_whitespace; district_normalized:'Tiruvannamalai'->Tiruvannamalai; far_from_district_median:51.8km"
+    },
+    {
+      "raw_row": 361,
+      "entity_code": "H_19493",
+      "hospital_name_raw": "Govt. Hospital Vandavasi Thiruvannamalai,TN.",
+      "district_norm": "Tiruvannamalai",
+      "latitude_raw": "12.50486",
+      "longitude_raw": "79.61336",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "district_whitespace; district_normalized:'Tiruvannamalai'->Tiruvannamalai; far_from_district_median:54.9km"
+    },
+    {
+      "raw_row": 398,
+      "entity_code": "H_26276",
+      "hospital_name_raw": "Govt. Hospital, Thanipadi, Thiruvannamalai TN.",
+      "district_norm": "Tiruvannamalai",
+      "latitude_raw": "12.108256",
+      "longitude_raw": "78.837139",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "district_whitespace; district_normalized:'Tiruvannamalai'->Tiruvannamalai; far_from_district_median:49.6km"
+    },
+    {
+      "raw_row": 722,
+      "entity_code": "H_26106",
+      "hospital_name_raw": "Govt. Hospital, Vembakkam, Thiruvannamalai TN.",
+      "district_norm": "Tiruvannamalai",
+      "latitude_raw": "12.787313",
+      "longitude_raw": "79.586474",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "district_whitespace; district_normalized:'Tiruvannamalai'->Tiruvannamalai; far_from_district_median:62.9km"
+    },
+    {
+      "raw_row": 418,
+      "entity_code": "H_21371",
+      "hospital_name_raw": "Government Hospital,Pernambut,Vellore TN.",
+      "district_norm": "Vellore",
+      "latitude_raw": "12.93186 N",
+      "longitude_raw": "78.71582 E",
+      "level": "Level 3",
+      "exclusion_reasons": "far_from_district_median_gt_45km",
+      "validation_flags": "far_from_district_median:45.4km"
+    }
+  ],
+  "invalid_coordinate_rows": [
+    {
+      "raw_row": 216,
+      "entity_code": "H_23134",
+      "hospital_name_raw": "Sugam Hospital, Chengalpet TN.",
+      "district_raw": "Chengalpattu",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 232,
+      "entity_code": "H_22860",
+      "hospital_name_raw": "Chennai Urology And Robotics Inst, OMR, Chengalpet  TN.",
+      "district_raw": "Chennai",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 34,
+      "entity_code": "H_25427",
+      "hospital_name_raw": "KG Hospital,Coimbatore TN.",
+      "district_raw": "Coimbatore",
+      "latitude_raw": "11.0002 .N",
+      "longitude_raw": "76.9716",
+      "coord_parse_note": "non_decimal_coordinate"
+    },
+    {
+      "raw_row": 267,
+      "entity_code": "H_18551",
+      "hospital_name_raw": "CM Best Hospitals,Namakkal TN.",
+      "district_raw": "Namakkal",
+      "latitude_raw": "28.608537",
+      "longitude_raw": "80.603999",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 265,
+      "entity_code": "H_18486",
+      "hospital_name_raw": "Govt Medical College and Hospital,Namakkal NK.",
+      "district_raw": "Namakkal",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 268,
+      "entity_code": "H_18899",
+      "hospital_name_raw": "Maharaja Speciality Hosp Mohanur Road,Namakkal TN.",
+      "district_raw": "Namakkal",
+      "latitude_raw": "28.38",
+      "longitude_raw": "77.12",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 368,
+      "entity_code": "H_25085",
+      "hospital_name_raw": "Govt Pudukottai MCH, Pudukottai TN.",
+      "district_raw": "Pudukottai",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 758,
+      "entity_code": "H_26366",
+      "hospital_name_raw": "SALEM POLYCLINIC, SALEM, TN.",
+      "district_raw": "Salem",
+      "latitude_raw": "-",
+      "longitude_raw": "-",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 164,
+      "entity_code": "H_18459",
+      "hospital_name_raw": "Ashwini Gudalur Tribal Hospital,Nilgiris TN.",
+      "district_raw": "The Nilgiris",
+      "latitude_raw": "19.877171",
+      "longitude_raw": "75.320297",
+      "coord_parse_note": "outside_tamil_nadu_bounds;outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 310,
+      "entity_code": "H_18990",
+      "hospital_name_raw": "Dayal Nursing Home,Manaparai,Trichy TN.",
+      "district_raw": "Tiruchirapalli",
+      "latitude_raw": "10.61",
+      "longitude_raw": "10.61",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 300,
+      "entity_code": "H_22141",
+      "hospital_name_raw": "Govt Hospital Thuraiyur,Trichy TN.",
+      "district_raw": "Tiruchirapalli",
+      "latitude_raw": "11.152589 C'",
+      "longitude_raw": "78.612819 C'",
+      "coord_parse_note": "non_decimal_coordinate;non_decimal_coordinate"
+    },
+    {
+      "raw_row": 322,
+      "entity_code": "H_22647",
+      "hospital_name_raw": "SRI KUMARAN HOSPITAL,TRICHY,TN",
+      "district_raw": "Tiruchirapalli",
+      "latitude_raw": "11.129",
+      "longitude_raw": "11.129",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 90,
+      "entity_code": "H_25526",
+      "hospital_name_raw": "Aresta Medical Centre,Palladam Road,Tirupur TN.",
+      "district_raw": "Tiruppur",
+      "latitude_raw": "31.25831",
+      "longitude_raw": "34.8018",
+      "coord_parse_note": "outside_tamil_nadu_bounds;outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 20,
+      "entity_code": "H_18878",
+      "hospital_name_raw": "Arathana Ortho Centre Pollachi,Coimbatore TN.",
+      "district_raw": "Coimbatore",
+      "latitude_raw": "10.6682089",
+      "longitude_raw": "10.6682036",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 32,
+      "entity_code": "H_25399",
+      "hospital_name_raw": "K.R.Health Care,Coimbatore TN.",
+      "district_raw": "Coimbatore",
+      "latitude_raw": "11.1565249",
+      "longitude_raw": "769421569",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 760,
+      "entity_code": "H_26356",
+      "hospital_name_raw": "Ranga Spr Spl Hosp And Neurocare, Dharmapuri, TN.",
+      "district_raw": "Dharmapuri ",
+      "latitude_raw": "12.13972",
+      "longitude_raw": "18.15296",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 245,
+      "entity_code": "H_24435",
+      "hospital_name_raw": "Govt Hospital,Uthiramerur,Kancheepuram TN.",
+      "district_raw": "Kancheepuram",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 371,
+      "entity_code": "H_25476",
+      "hospital_name_raw": "Sri Durga Surgi Clinic,Pudukottai,TN.",
+      "district_raw": "Pudukottai",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 560,
+      "entity_code": "H_20036",
+      "hospital_name_raw": "Govt Hospital,Rameshwaram,Ramanathapuram TN.",
+      "district_raw": "Ramanathapuram",
+      "latitude_raw": "17.698290",
+      "longitude_raw": "83.297980",
+      "coord_parse_note": "outside_tamil_nadu_bounds;outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 561,
+      "entity_code": "H_20035",
+      "hospital_name_raw": "Govt Hospital,Thiruvadanai,Ramanthapuram TN.",
+      "district_raw": "Ramanathapuram",
+      "latitude_raw": "17.698290",
+      "longitude_raw": "83.297980",
+      "coord_parse_note": "outside_tamil_nadu_bounds;outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 122,
+      "entity_code": "H_25620",
+      "hospital_name_raw": "Karthic Medical Centre Edappadi,Salem TN.",
+      "district_raw": "Salem",
+      "latitude_raw": "28.63141",
+      "longitude_raw": "77.21676",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 129,
+      "entity_code": "H_26056",
+      "hospital_name_raw": "Preetham Advancd Criticl Care Hosp P.Ltd,Salem,TN.",
+      "district_raw": "Salem",
+      "latitude_raw": "28.63141",
+      "longitude_raw": "77.21676",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 734,
+      "entity_code": "H_26279",
+      "hospital_name_raw": "Sun Srishti Speciality Hospital, Salem TN.",
+      "district_raw": "Salem",
+      "latitude_raw": "28.63141",
+      "longitude_raw": "77.21676",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 736,
+      "entity_code": "H_26281",
+      "hospital_name_raw": "Thangavelu Hospital, Salem TN.",
+      "district_raw": "Salem",
+      "latitude_raw": "28.63141",
+      "longitude_raw": "77.21676",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 301,
+      "entity_code": "H_22331",
+      "hospital_name_raw": "Govt Hospital Thuvakudi, Trichy TN.",
+      "district_raw": "Tiruchirapalli",
+      "latitude_raw": "",
+      "longitude_raw": "",
+      "coord_parse_note": "blank_coordinate;blank_coordinate"
+    },
+    {
+      "raw_row": 376,
+      "entity_code": "H_19615",
+      "hospital_name_raw": "Balaji Hospital, Tirunelveli TN.",
+      "district_raw": "Tirunelveli ",
+      "latitude_raw": "22.307159",
+      "longitude_raw": "73.181219",
+      "coord_parse_note": "outside_tamil_nadu_bounds;outside_tamil_nadu_bounds"
+    },
+    {
+      "raw_row": 589,
+      "entity_code": "H_25444",
+      "hospital_name_raw": "Dr.Kirubai Hospital,Nazareth,Tuticorin TN.",
+      "district_raw": "Tuticorin",
+      "latitude_raw": "12.52.32.0",
+      "longitude_raw": "80.12.11.5",
+      "coord_parse_note": "non_decimal_coordinate;non_decimal_coordinate"
+    },
+    {
+      "raw_row": 424,
+      "entity_code": "H_18846",
+      "hospital_name_raw": "INDIRA NURSING HOME, VELLORE TN.",
+      "district_raw": "Vellore",
+      "latitude_raw": "Hospital Closed",
+      "longitude_raw": "Hospital Closed",
+      "coord_parse_note": "non_decimal_coordinate;non_decimal_coordinate"
+    },
+    {
+      "raw_row": 723,
+      "entity_code": "H_26107",
+      "hospital_name_raw": "Meenakshi Memorial Hospital, Virudhunagar TN.",
+      "district_raw": "Virudhunagar",
+      "latitude_raw": "9.459523",
+      "longitude_raw": "81.554625",
+      "coord_parse_note": "outside_tamil_nadu_bounds"
+    }
+  ],
+  "artifacts": {
+    "clean": "data/raw/derived/nk48_hospitals_clean.csv",
+    "excluded": "data/raw/derived/nk48_excluded_rows.csv",
+    "anomalies": "data/raw/derived/nk48_anomaly_inventory.csv",
+    "active": "data/raw/derived/nk48_active_candidates.csv",
+    "hospitals_csv": "data/curated/hospitals.csv",
+    "designations_csv": "data/curated/designations.csv",
+    "phase1_archive_hospitals": "data/raw/derived/phase1_hospitals.csv",
+    "phase1_archive_designations": "data/raw/derived/phase1_designations.csv"
+  }
+}
