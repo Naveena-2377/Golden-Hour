@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+// Integration: mounts the real <App/> and drives the demo flows with the bundled sample pack. (Playwright on a real phone is still required for flight mode.)
+import { readFileSync } from 'node:fs';
+import { webcrypto, createHash } from 'node:crypto';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
+import { App } from '../src/app/App';
+
+const file = (rel: string) => readFileSync(new URL(rel, import.meta.url));
+const FILES: Record<string, Buffer> = {
+  '/packs/manifest.json': file('../public/packs/manifest.json'),
+  '/packs/corridor-x.json': file('../public/packs/corridor-x.json'),
+  '/exceptions.json': file('../public/exceptions.json'),
+};
+const click = (id: string) => fireEvent.click(screen.getByTestId(id));
+const has108 = () => { expect(screen.getByTestId('call-108').getAttribute('href')).toBe('tel:108'); expect(screen.getByTestId('call-112').getAttribute('href')).toBe('tel:112'); expect(screen.getByTestId('demo-banner')).toBeTruthy(); };
+
+beforeEach(() => {
+  // Node 20 + jsdom: webcrypto rejects ArrayBuffers from another realm, so hash with node:crypto (same SHA-256, realm-agnostic).
+  vi.stubGlobal('crypto', {
+    randomUUID: () => webcrypto.randomUUID(),
+    getRandomValues: (a: Uint8Array) => webcrypto.getRandomValues(a),
+    subtle: { digest: async (_alg: string, data: ArrayBuffer) => { const d = createHash('sha256').update(Buffer.from(data)).digest(); return d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength); } },
+  });
+  vi.stubGlobal('fetch', vi.fn(async (u: string) => { const b = FILES[new URL(u, 'http://l').pathname]; if (!b) throw new Error('404'); return new Response(b); }));
+  window.localStorage.clear();
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.history.pushState({}, '', '/'); });
+
+async function boot(search = '') { window.history.pushState({}, '', '/' + search); render(<App />); await screen.findByTestId('start'); }
+
+describe('helper app, end to end (jsdom)', () => {
+  it('loads from the bundled pack, shows safety text + DEMO banner + 108/112', async () => {
+    await boot(); has108(); expect(screen.getByTestId('scene-safety')).toBeTruthy();
+  });
+  it('Red flow from a simulated GPS point: 1 hurt, awake, hip/thigh -> RED, nearest Level 1, verification + data date, handover card', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); has108();
+    click('answer-one'); has108();
+    click('answer-yes'); has108();
+    click('tile-T07'); click('q4-continue'); has108();
+    await screen.findByTestId('urgency');
+    expect(screen.getByTestId('urgency').getAttribute('data-colour')).toBe('red');
+    await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
+    const primary = screen.getByTestId('hospital-primary');
+    expect(within(primary).getByTestId('verification').textContent).toMatch(/Designated, not currently verified/);
+    expect(within(primary).getByTestId('verification').textContent).toMatch(/2026-12-16/);
+    for (const v of screen.getAllByTestId('verification')) expect(v.textContent).toMatch(/Designated, not currently verified/);   // alternatives too
+    expect(screen.getByTestId('mock-label').textContent).toMatch(/MOCK: not sent to any hospital/);
+    expect(screen.getByTestId('loc-main').textContent).toMatch(/NH-XX/); has108();
+    click('handover'); has108();
+    expect(screen.getByTestId('h-signs').textContent).toMatch(/Hip, pelvis or thigh/);
+    expect(screen.getByTestId('h-count').textContent).toBe('1 person');
+  });
+  it('2+ hurt stops at Red after one question', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-two');
+    await screen.findByTestId('urgency'); expect(screen.queryByTestId('question-title')).toBeNull();
+  });
+  it('not breathing shows "Tell 108 now"', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one'); click('answer-no'); click('answer-unsure');
+    await screen.findByTestId('tell-108');
+  });
+  it('Red at km 80 shows the staged plan (stabilise, then Level 1)', async () => {
+    await boot('?lat=12.99&lon=80.01&acc=20'); click('start'); click('answer-two');
+    const plan = await screen.findByTestId('staged-plan');
+    await waitFor(() => expect(within(plan).getAllByRole('article').map((a) => a.getAttribute('data-hospital'))).toEqual(['H002', 'H001']));
+  });
+  it('GPS denied -> kilometre entry -> result; bad km is refused, never guessed', async () => {
+    vi.stubGlobal('navigator', { ...navigator, onLine: true, geolocation: { watchPosition: (_ok: unknown, err: (e: { code: number }) => void) => { setTimeout(() => err({ code: 1 }), 10); return 1; }, clearWatch: () => {} } });
+    await boot(); click('start');
+    await screen.findByTestId('loc-problem'); has108();
+    click('answer-two');
+    await screen.findByTestId('km-input'); expect(screen.getByTestId('gps-hint')).toBeTruthy(); has108();
+    fireEvent.change(screen.getByTestId('km-input'), { target: { value: '55' } }); click('dir-F'); click('km-submit');
+    expect(screen.getByTestId('km-error')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('km-input'), { target: { value: '42' } }); click('km-submit');
+    await screen.findByTestId('urgency');
+    await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
+  });
+  it('outside the corridor -> off-coverage screen, 108/112 kept, no hospital guessed', async () => {
+    await boot('?lat=13.5&lon=80.5&acc=20'); click('start'); click('answer-two');
+    await screen.findByTestId('offcoverage-title'); has108(); expect(screen.queryByTestId('hospital-primary')).toBeNull();
+  });
+  it('Tamil toggle mid-question keeps the answers and the screen', async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('answer-one');
+    expect(screen.getByTestId('progress').textContent).toBe('Question 2');
+    click('lang-switch');
+    expect(screen.getByTestId('progress').textContent).toBe('கேள்வி 2'); expect(document.documentElement.lang).toBe('ta'); has108();
+    click('lang-switch'); expect(screen.getByTestId('progress').textContent).toBe('Question 2');
+  });
+  it('Back from a question clears the later answers and returns Home from Q1', async () => {
+    await boot(); click('start'); click('answer-one'); click('back');
+    expect(screen.getByTestId('progress').textContent).toBe('Question 1'); click('back'); await screen.findByTestId('start');
+  });
+});

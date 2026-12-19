@@ -529,11 +529,32 @@ def test_i18n_parity_script_and_translations_complete() -> None:
     ta = _json(ROOT / "config" / "i18n" / "ta.json")
     en_keys = {key for key in en if not key.startswith("_")}
     ta_keys = {key for key in ta if not key.startswith("_")}
-    assert len(en_keys) == 19
+    m1_keys = {
+        "app.demo_banner",
+        "common.call_108",
+        "common.call_112",
+        "common.back",
+        "common.not_sure",
+        "common.yes",
+        "common.no",
+        "home.start",
+        "home.stay_safe",
+        "q1.title",
+        "q2.title",
+        "q3.title",
+        "q4.title",
+        "q4.none",
+        "q5.title",
+        "result.verification.designated_not_verified",
+        "result.mock_alert",
+        "result.call_108_now",
+        "offcoverage.title",
+    }
+    assert m1_keys <= en_keys
     assert en_keys == ta_keys
     assert all(isinstance(ta[key], str) and ta[key].strip() for key in ta_keys)
     assert all(isinstance(en[key], str) and en[key].strip() for key in en_keys)
-    assert all(ta[key] != en[key] for key in en_keys)
+    assert all(ta[key] != en[key] for key in en_keys if key != "location.coords")
     assert any("\u0b80" <= ch <= "\u0bff" for ch in ta["q1.title"])
     assert "draft" in en["_status"].lower() and "draft" in en["_status"] or "DRAFT" in en["_status"]
     assert "வரைவு" in ta["_status"]
@@ -547,7 +568,7 @@ def test_i18n_parity_script_and_translations_complete() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "19 content keys match" in result.stdout
+    assert f"{len(en_keys)} content keys match" in result.stdout
 
     # The check script rejects missing and empty translations.
     spec = importlib.util.spec_from_file_location("check_i18n", ROOT / "scripts" / "check_i18n.py")

@@ -1,3 +1,7 @@
-// OWNER: M4 (map) / M3 (admin, cards). Placeholder. Replace with pages (see docs/03_FOLDER_STRUCTURE.md).
+// OWNER: M4 (map) / M3 (admin, cards).
 import { createRoot } from 'react-dom/client';
-createRoot(document.getElementById('root')!).render(<main style={{ padding: 16, fontFamily: 'system-ui' }}><h1>Gap Map (placeholder)</h1></main>);
+import './styles/tokens.css';
+import './styles/dashboard.css';
+import { App } from './App';
+
+createRoot(document.getElementById('root')!).render(<App />);
