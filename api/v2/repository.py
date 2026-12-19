@@ -23,7 +23,6 @@ Spatial search:
 
 from __future__ import annotations
 
-import json
 import math
 import sqlite3
 from collections.abc import Mapping, Sequence
@@ -278,5 +277,17 @@ class SqliteHospitalRepository:
         return [found[i] for i in wanted if i in found]
 
     def get_manifest(self) -> Wire:
+        """Domain datasetManifest (domain.schema.json) projected from the active release row. No assets."""
         with read_unit(self.db_path) as conn:
-            return json.loads(_active_release(conn)["manifest_json"])
+            row = _active_release(conn)
+        return {
+            "version": row["dataset_version"],
+            "schema_version": row["schema_version"],
+            "generated_at": row["generated_at"],
+            "source_cutoff": row["source_cutoff"],
+            "hospital_count": row["hospital_count"],
+            "district_count": row["district_count"],
+            "synthetic": bool(row["synthetic"]),
+            "demo": bool(row["demo"]),
+            "assets": [],
+        }
