@@ -9,6 +9,7 @@ __pycache__/
 data/out/golden.db
 data/voice_samples/
 data/raw/osm/
+data/osrm/
 *.pbf
 .DS_Store
 .pytest_cache/
