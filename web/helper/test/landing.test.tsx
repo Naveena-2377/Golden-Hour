@@ -26,21 +26,13 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-describe('landing hero asset', () => {
-  it('exists under public/landing and is at most about 300 KB', () => {
-    const p = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'landing', 'landing-hero.webp');
-    expect(existsSync(p)).toBe(true);
-    expect(statSync(p).size).toBeLessThanOrEqual(300 * 1024);
-  });
-});
-
 describe('landing screen', () => {
   it('shows the headline, the red start pill, Call 108 and Find Hospitals', async () => {
     render(<App />);
     await screen.findByTestId('start');
     expect(screen.getByText('Every second matters.')).toBeTruthy();
     expect(screen.getByTestId('start').className).toContain('gh-pill--red');
-    expect(screen.getByTestId('landing-hero-image').getAttribute('src')).toMatch(/landing\/landing-hero\.webp$/);
+    expect(screen.queryByTestId('landing-hero-image')).toBeNull();
     expect(screen.getByTestId('home-find-hospitals').textContent).toContain('Find Hospitals');
   });
 

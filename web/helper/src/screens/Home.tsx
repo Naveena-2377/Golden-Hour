@@ -1,4 +1,4 @@
-// Landing (spec screen 1): full-bleed hero, headline, red start pill, Call 108 and Find Hospitals cards.
+// Landing (spec screen 1): headline, red start pill, Call 108 and Find Hospitals cards. The hero image is not used until the owner approves it (docs/v2/design/DESIGN_SPEC.md section 4.1).
 import { PillButton } from '../components/PillButton';
 import { Shell } from '../components/Shell';
 import { LangSelect } from '../components/LangSelect';
@@ -12,7 +12,6 @@ export function HomeScreen({ onStart, onFindHospitals, staleDays }: { onStart: (
   return (
     <Shell screen="HOME" hideLang>
       <section className="gh-hero" aria-label={t('landing.brand')} data-testid="landing-hero">
-        <img src={`${import.meta.env.BASE_URL}landing/landing-hero.webp`} alt="" width={1448} height={1086} decoding="async" data-testid="landing-hero-image" />
         <div className="gh-hero__text">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <span style={{ fontWeight: 700, fontSize: 18 }}>{t('landing.brand')}</span>
