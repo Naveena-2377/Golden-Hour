@@ -1,6 +1,6 @@
 // Floating black pill navigation (spec section 3). The active item sits on a white capsule about 1.6x the item width.
 // The capsule moves with transform only. Hook for the animation agent: the element has class "gh-nav__capsule".
-import { useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import { IconHome, IconPin, IconProfile, IconReport } from './Icons';
 
@@ -12,6 +12,8 @@ const ITEMS: { id: Tab; labelKey: string; testId: string; icon: (p: { size?: num
   { id: 'profile', labelKey: 'nav.profile', testId: 'nav-profile', icon: IconProfile },
 ];
 export const CAPSULE_SCALE = 1.6;
+/** True while the floating nav is on screen. Shell reads it to leave room above the nav. */
+export const NavVisibleContext = createContext(false);
 
 export function BottomNav({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
   const t = useT();

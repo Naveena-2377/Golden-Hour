@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { snapToPoint, triage, type Answers, type PackPoint } from 'engine';
 import { KmEntryScreen } from '../screens/KmEntry';
-import { HandoverScreen } from '../screens/Handover';
 import { ResultScreen } from '../screens/Result';
 import { OffCoverageScreen } from '../screens/OffCoverage';
 import { accuracyBucket, parseSim, startGps, type Fix, type GpsHandle } from '../geo/gps';
@@ -16,9 +15,16 @@ import { HospitalsScreen } from '../screens/Hospitals';
 import { DetailsScreen } from '../screens/Details';
 import { WayTwoScreen } from '../screens/WayTwo';
 import { LiveNavigationScreen, type NavTarget } from '../screens/LiveNavigation';
-import { initialWorkflow, navigationBlock, workflowReducer, type AdvisorRole, type ContactStatus, type Way } from './workflow';
+import { initialWorkflow, navigationBlock, workflowReducer, type AdvisorRole, type ContactStatus, type Tab, type Way } from './workflow';
 import { referralOf } from '../lib/referral';
 import { dataLang } from '../i18n';
+import { BottomNav, NavVisibleContext } from '../components/BottomNav';
+import { WayOneScreen } from '../screens/WayOne';
+import { HandoverScreen } from '../screens/Handover';
+import { CloseScreen, ClosedScreen } from '../screens/Close';
+import { ReportScreen } from '../screens/Report';
+import { ProfileScreen } from '../screens/Profile';
+import type { MockAlertRequest } from 'engine';
 import { LangContext, initialLang, rememberLang, type Lang } from '../i18n';
 import { daysSince } from '../lib/time';
 import { useData, type Data } from '../store/useData';
@@ -138,7 +144,6 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
         return <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
           onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }}
           onChooseWay={(w: Way) => wfDispatch({ type: 'CHOOSE_WAY', way: w })} onPick={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })} pickedId={wf.destinationId} />;
-      case 'HANDOVER': return <HandoverScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} />;
       default: return null;
     }
   };
@@ -166,16 +171,45 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       onBack={() => wfDispatch({ type: 'BACK' })} />;
   };
 
+  const onMockBuild = (): MockAlertRequest => {
+    const legs = referral?.view.legs ?? [];
+    return { case_id: state.caseId, hospital_id: legs[0]?.id ?? '', colour: triage(state.answers).colour ?? 'red', signs: state.answers.signs ?? [],
+      casualties: state.answers.casualties, eta_min: legs.reduce((n, l) => n + l.minutes, 0), plan: legs.map((l) => l.id) };
+  };
+  const onTab = (tab: Tab) => wfDispatch({ type: 'TAB', tab });
+
   let body;
-  if (wf.tab === 'map') body = <HospitalsScreen pack={pack} onBack={() => wfDispatch({ type: 'TAB', tab: 'home' })} />;
-  else if (wf.stage === 'landing') body = <HomeScreen staleDays={staleDays} onStart={onStart} onFindHospitals={() => wfDispatch({ type: 'TAB', tab: 'map' })} />;
+  if (wf.tab === 'map') body = <HospitalsScreen pack={pack} />;
+  else if (wf.tab === 'report') body = <ReportScreen wf={wf} onStart={onStart} onResume={() => onTab('home')} />;
+  else if (wf.tab === 'profile') body = <ProfileScreen pack={pack} />;
+  else if (wf.stage === 'landing') body = <HomeScreen staleDays={staleDays} onStart={onStart} onFindHospitals={() => onTab('map')} />;
   else if (wf.stage === 'details' && state.screen !== 'KM_ENTRY') {
     body = <DetailsScreen pack={pack} loc={state.loc} contact={wf.contact} onContact={(contact: ContactStatus) => wfDispatch({ type: 'SET_CONTACT', contact })}
       onBack={restart} onChangeLocation={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onContinue={() => wfDispatch({ type: 'CONTINUE_DETAILS' })} />;
   } else if (wf.stage === 'assess') body = assessment();
   else if (wf.stage === 'way2' || wf.stage === 'nav') body = wayTwo();
+  else if (wf.stage === 'way1') {
+    body = <WayOneScreen wf={wf} referral={referral} onMockBuild={onMockBuild}
+      onStatus={(status) => wfDispatch({ type: 'SET_AMBULANCE', status, at: Date.now() })}
+      onSelect={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })}
+      onOpenHandover={() => wfDispatch({ type: 'OPEN_HANDOVER' })} onBack={() => wfDispatch({ type: 'BACK' })} />;
+  }
+  else if (wf.stage === 'handover') {
+    body = <HandoverScreen state={state} pack={pack} wf={wf} referral={referral} onView={(view) => wfDispatch({ type: 'SET_HANDOVER_VIEW', view })}
+      onBack={() => wfDispatch({ type: 'BACK' })} onClose={() => wfDispatch({ type: 'OPEN_CLOSE' })} />;
+  }
+  else if (wf.stage === 'closing') {
+    body = <CloseScreen onBack={() => wfDispatch({ type: 'BACK' })} onClose={(reason) => wfDispatch({ type: 'CLOSE_INCIDENT', reason })} />;
+  }
+  else if (wf.stage === 'closed') body = <ClosedScreen reason={wf.closeReason ?? ''} onNew={restart} />;
   else body = null;
+  const showNav = wf.stage === 'landing' || wf.tab !== 'home';
   return (
-    <LangSetContext.Provider value={onLang}>{body}</LangSetContext.Provider>
+    <LangSetContext.Provider value={onLang}>
+      <NavVisibleContext.Provider value={showNav}>
+        {body}
+        {showNav && <BottomNav active={wf.tab} onSelect={onTab} />}
+      </NavVisibleContext.Provider>
+    </LangSetContext.Provider>
   );
 }

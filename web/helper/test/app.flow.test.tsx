@@ -111,3 +111,54 @@ describe('Way 2 precondition (jsdom)', () => {
     await screen.findByTestId('nav-sheet'); has108();
   });
 });
+
+describe('Way 1, handover, close and tabs (jsdom)', () => {
+  const toReferral = async () => {
+    await boot('?lat=12.945&lon=80.065&acc=20');
+    click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue');
+    await screen.findByTestId('choose-way1');
+  };
+
+  it('Way 1 labels ambulance status as user-reported, never EMS-confirmed, and shows the mock notice', async () => {
+    await toReferral(); click('choose-way1');
+    click('amb-on_the_way');
+    expect(screen.getByTestId('amb-recorded').textContent).toMatch(/user-reported, not EMS-confirmed/);
+    expect(screen.getByTestId('mock-label').textContent).toMatch(/MOCK: not sent to any hospital/);
+    has108();
+  });
+
+  it('handover shows three views from one record; unknowns are shown as unknown', async () => {
+    await toReferral(); click('choose-way1'); click('open-handover');
+    expect(screen.getByTestId('h-count').textContent).toBe('1 person');
+    click('ho-tab-driver');
+    expect(screen.getByTestId('ho-driver').textContent).toMatch(/Destination entrance: Unknown/);
+    click('ho-tab-clinician');
+    const uncertain = screen.getByTestId('h-uncertain').textContent ?? '';
+    expect(uncertain).toMatch(/Able to walk: Unknown/);
+    has108();
+  });
+
+  it('closing needs a reason; the closed record keeps the reason', async () => {
+    await toReferral(); click('choose-way1'); click('open-handover'); click('ho-close');
+    expect((screen.getByTestId('close-submit') as HTMLButtonElement).disabled).toBe(true);
+    click('close-close.r1');
+    click('close-submit');
+    expect(screen.getByTestId('closed-title').textContent).toBe('Incident closed');
+    expect(screen.getByTestId('closed-reason').textContent).toMatch(/Handed over to the receiving team/);
+    has108();
+  });
+
+  it('the bottom nav has four items and switches tabs; Call 108 stays visible on each tab', async () => {
+    await boot();
+    const nav = screen.getByTestId('bottom-nav');
+    expect(nav.querySelectorAll('[role="listitem"]').length).toBe(4);
+    expect(screen.getByTestId('nav-home').getAttribute('aria-current')).toBe('page');
+    has108();
+    click('nav-map'); await screen.findByTestId('hospitals-list'); has108();
+    expect(screen.getByTestId('nav-map').getAttribute('aria-current')).toBe('page');
+    click('nav-report'); await screen.findByTestId('report-title'); has108();
+    click('nav-profile'); await screen.findByTestId('profile-title'); has108();
+    expect(screen.getByTestId('profile-title').textContent).toBe('Profile');
+    click('nav-home'); await screen.findByTestId('start'); has108();
+  });
+});

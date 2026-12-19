@@ -1,38 +1,113 @@
-// OWNER: M4. M4-06 / FR-16: signs, count, time, location, suggested hospital. Shown to the ambulance crew. No names, no GPS in logs.
+// Handover (workflow steps 16-17, 27). Three views from one structured incident state: ambulance team, driver,
+// receiving clinician. Unknown is shown as unknown, never as absent. Nothing is sent to a hospital system.
 import { useState } from 'react';
-import { triage, type ApiException, type Pack } from 'engine';
-import { BigButton } from '../components/BigButton';
-import { LocationBlock } from '../components/LocationBlock';
+import { triage, type Pack } from 'engine';
+import { PillButton } from '../components/PillButton';
 import { Shell } from '../components/Shell';
+import { LocationBlock } from '../components/LocationBlock';
 import { UrgencyBadge } from '../components/UrgencyBadge';
-import { useLang, useT, dataLang } from '../i18n';
+import { useCallSimulation } from '../components/CallSimulation';
+import { IconBack } from '../components/Icons';
+import { dataLang, useLang, useT } from '../i18n';
 import { countKey, signKeys } from '../lib/handover';
-import { buildResultView } from '../lib/resultView';
+import { etaMinutes, isRoadEta } from '../lib/eta';
+import { formatTime } from '../lib/time';
+import type { Referral } from '../lib/referral';
+import type { HandoverView, WorkflowState } from '../app/workflow';
 import type { State } from '../app/state';
 
-export function HandoverScreen({ state, pack, exceptions, onBack }: { state: State; pack: Pack; exceptions: ApiException[]; onBack: () => void }) {
-  const t = useT(); const lang = useLang();
+const VIEWS: HandoverView[] = ['ambulance', 'driver', 'clinician'];
+const VIEW_KEY: Record<HandoverView, string> = { ambulance: 'ho.ambulance', driver: 'ho.driver', clinician: 'ho.clinician' };
+const yn = (v: string | undefined) => (v === 'yes' ? 'common.yes' : v === 'no' ? 'common.no' : 'common.not_sure');
+
+export function HandoverScreen({ state, pack, wf, referral, onView, onBack, onClose }: {
+  state: State; pack: Pack; wf: WorkflowState; referral: Referral | null;
+  onView: (v: HandoverView) => void; onBack: () => void; onClose: () => void;
+}) {
+  const t = useT(); const lang = useLang(); const call = useCallSimulation();
   const [now] = useState(() => new Date());
-  const tri = triage(state.answers); const point = state.loc.point;
-  if (!tri.colour || !point) return null;
-  const view = buildResultView({ pack, exceptions, point, colour: tri.colour, now });
-  const signs = signKeys(tri.reasons);
-  const hosp = view.legs[0];
-  const time = now.toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' });
+  const tri = triage(state.answers);
+  const point = state.loc.point;
+  const dest = referral?.candidates.find((c) => c.id === wf.destinationId) ?? referral?.candidates[0] ?? null;
+  const road = dest ? isRoadEta({ seconds: dest.seconds, metres: dest.metres }) : false;
+  const etaText = dest && road ? t('result.minutes', { n: etaMinutes(dest.seconds) }) : t('hospitals.eta');
+  const a = state.answers;
+  const observations = [
+    { key: 'casualties', value: t(countKey(a.casualties)), known: a.casualties !== undefined && a.casualties !== 'unsure' },
+    { key: 'awake', value: t(yn(a.awake)), known: a.awake === 'yes' || a.awake === 'no' },
+    { key: 'breathing', value: t(yn(a.breathing)), known: a.breathing === 'yes' || a.breathing === 'no' },
+    { key: 'signs', value: a.signs === undefined ? t('common.not_sure') : signKeys(tri.reasons).map((k) => t(k)).join(', ') || t('handover.none'), known: a.signs !== undefined },
+    { key: 'canWalk', value: t(yn(a.canWalk)), known: a.canWalk === 'yes' || a.canWalk === 'no' },
+  ];
+  const uncertain = observations.filter((o) => !o.known);
+  const ambStatus = wf.ambulance ? t(`way1.${wf.ambulance.status === 'on_the_way' ? 'onTheWay' : wf.ambulance.status === 'not_known' ? 'notKnown' : wf.ambulance.status}`) : t('way1.notKnown');
+
+  let content;
+  if (!point || !tri.colour) content = <p>{t('result.none_title')}</p>;
+  else if (wf.handoverView === 'ambulance') {
+    content = (
+      <>
+        <section className="gh-card" data-testid="ho-ambulance">
+          <span className="gh-small">{t('ho.route')}</span>
+          <span style={{ fontWeight: 700, fontSize: 18 }} data-testid="ho-eta">{dest ? `${etaText} · ${dest.hospital.name[dataLang(lang)]}` : t('ho.noDest')}</span>
+          <span className="gh-small">{t('ho.patients')}: <strong data-testid="h-count">{t(countKey(a.casualties))}</strong></span>
+          <span className="gh-small">{t('ho.status')}: <strong>{ambStatus}</strong></span>
+          <span className="gh-small">{t('ho.time')}: {formatTime(now.getTime(), lang)}</span>
+        </section>
+        <LocationBlock pack={pack} point={point} coords={state.loc.coords} />
+      </>
+    );
+  } else if (wf.handoverView === 'driver') {
+    content = (
+      <section className="gh-card" data-testid="ho-driver">
+        <span className="gh-small">{t('ho.destination')}</span>
+        <span style={{ fontWeight: 700, fontSize: 18 }}>{dest ? dest.hospital.name[dataLang(lang)] : t('ho.noDest')}</span>
+        <span className="gh-small">{t('ho.route')}: <strong>{etaText}</strong></span>
+        <span className="gh-small">{t('ho.entrance')}: <strong>{t('ho.unknown')}</strong></span>
+        {dest && <PillButton variant="secondary" data-testid="ho-callback" onClick={() => call({ kind: 'hospital', name: dest.hospital.name[dataLang(lang)] })}>{t('ho.callback')}</PillButton>}
+      </section>
+    );
+  } else {
+    content = (
+      <section className="gh-card" data-testid="ho-clinician">
+        <h2 className="gh-card__title">{t('ho.observations')}</h2>
+        <ul className="gh-check-list" data-testid="h-obs">
+          {observations.map((o) => (
+            <li key={o.key} data-known={o.known ? 'true' : 'false'}>
+              <span style={{ minWidth: 92, fontWeight: 600 }}>{t(`ho.obs.${o.key}`)}</span>
+              {o.known
+                ? <span>{o.value} <span className="gh-small">({t('ho.reported')})</span></span>
+                : <span className="gh-muted">{t('ho.unknown')}</span>}
+            </li>
+          ))}
+        </ul>
+        <h2 className="gh-card__title" style={{ marginTop: 6 }}>{t('ho.uncertain')}</h2>
+        {uncertain.length === 0 ? <p className="gh-small">{t('ho.noUncertain')}</p> : (
+          <ul className="gh-check-list" data-testid="h-uncertain">{uncertain.map((o) => <li key={o.key} className="gh-muted">– {t(`ho.obs.${o.key}`)}: {t('ho.unknown')}</li>)}</ul>
+        )}
+        <p className="gh-small">{t('ho.clinicianNote')}</p>
+      </section>
+    );
+  }
+
   return (
-    <Shell screen="HANDOVER" footer={<BigButton variant="secondary" data-testid="back" onClick={onBack}>{t('common.back')}</BigButton>}>
-      <h1>{t('handover.title')}</h1>
-      <p className="small">{t('handover.show')}</p>
-      <UrgencyBadge colour={tri.colour} />
-      <dl className="dl" data-testid="handover-card">
-        <dt>{t('handover.signs')}</dt>
-        <dd data-testid="h-signs">{signs.length ? <ul>{signs.map((k) => <li key={k}>{t(k)}</li>)}</ul> : t('handover.none')}</dd>
-        <dt>{t('handover.count')}</dt><dd data-testid="h-count">{t(countKey(state.answers.casualties))}</dd>
-        <dt>{t('handover.time')}</dt><dd data-testid="h-time">{time}</dd>
-        <dt>{t('handover.hospital')}</dt>
-        <dd data-testid="h-hospital">{hosp ? <>{hosp.hospital.name[dataLang(lang)]} · {t('result.level', { n: hosp.hospital.level })}</> : t('result.none_title')}</dd>
-      </dl>
-      <LocationBlock pack={pack} point={point} coords={state.loc.coords} />
+    <Shell screen="HANDOVER" footer={<>
+      <PillButton variant="secondary" data-testid="ho-close" onClick={onClose}>{t('ho.close')}</PillButton>
+    </>}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <button type="button" className="gh-icon-button" aria-label={t('ho.back')} data-testid="back" onClick={onBack}><IconBack /></button>
+        {tri.colour && <UrgencyBadge colour={tri.colour} />}
+      </div>
+      <h1 data-testid="ho-title">{t('ho.title')}</h1>
+      <p className="gh-muted" data-testid="ho-rev">{t('ho.rev')}</p>
+      <div role="tablist" aria-label={t('ho.views')} className="gh-radio-group" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {VIEWS.map((v) => (
+          <button key={v} type="button" role="tab" aria-selected={wf.handoverView === v} data-testid={`ho-tab-${v}`} className="gh-pill gh-pill--small"
+            style={{ flex: 1, minWidth: 0, background: wf.handoverView === v ? 'var(--gh-ink)' : '#FFFFFF', color: wf.handoverView === v ? '#FFFFFF' : 'var(--gh-ink)', boxShadow: 'var(--gh-shadow-1)' }}
+            onClick={() => onView(v)}>{t(VIEW_KEY[v])}</button>
+        ))}
+      </div>
+      {content}
     </Shell>
   );
 }
