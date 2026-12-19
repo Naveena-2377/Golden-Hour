@@ -1,0 +1,616 @@
+# Golden Hour 2.0 - capability and specialty catalog (prototype).
+#
+# Status: draft. Approved by lead engineer 2026-12-19 for prototype. NO clinical approval.
+# NOT CLINICAL. Listing a code here does NOT mean any hospital has it. Every capability needs
+# source evidence (evidence_required: true). Absence in a source is not absence in reality.
+#
+# Codes come from docs/v2/04_DATA_CONTRACT.md section 4 (exact spelling). Codes must match
+# ^[a-z][a-z0-9_]{0,63}$. The 40 TPA scheme flags are NOT capabilities; they map to the
+# specialty codes below through config/v2/aliases.yaml.
+#
+# Specialty codes are the normalized targets of the TPA flag aliases plus anaesthesia,
+# emergency_medicine and critical_care. Tamil labels are DRAFTS, unreviewed by a native speaker.
+#
+# Allowed categories (domain/dataset contract capabilityDefinition.category):
+#   emergency, specialty, equipment, infrastructure, blood_service, support_service
+#   (support_service is allowed by the contract; no code is assigned to it in this build)
+
+vocabulary_version: "2.0-draft-001"
+
+allowed_categories:
+  - emergency
+  - specialty
+  - equipment
+  - infrastructure
+  - blood_service
+  - support_service
+
+capabilities:
+  # ---- emergency -------------------------------------------------------------------------
+  - code: emergency_department
+    category: emergency
+    label: {en: Emergency department, ta: "அவசர சிகிச்சைப் பிரிவு"}
+    ta_status: draft
+    unit: null
+    description: Facility operates an emergency department. Hours are a separate documented schedule.
+    evidence_required: true
+
+  - code: trauma_care
+    category: emergency
+    label: {en: Trauma care, ta: "அதிர்ச்சி சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Documented capability to receive and treat trauma patients.
+    evidence_required: true
+
+  - code: resuscitation
+    category: emergency
+    label: {en: Resuscitation, ta: "உயிர்ப்பித்தல் சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Documented resuscitation capability. Not a readiness claim.
+    evidence_required: true
+
+  - code: emergency_surgery
+    category: emergency
+    label: {en: Emergency surgery, ta: "அவசர அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Documented capability to perform emergency surgery.
+    evidence_required: true
+
+  - code: ambulance_service
+    category: emergency
+    label: {en: Ambulance service, ta: "ஆம்புலன்ஸ் சேவை"}
+    ta_status: draft
+    unit: null
+    description: Facility or affiliated ambulance service is documented. Live ambulance availability is NOT in this build.
+    evidence_required: true
+
+  - code: interhospital_transfer
+    category: emergency
+    label: {en: Inter-hospital transfer, ta: "மருத்துவமனைகளுக்கு இடையேயான இடமாற்றம்"}
+    ta_status: draft
+    unit: null
+    description: Documented capability to transfer patients to another facility.
+    evidence_required: true
+
+  # ---- equipment -------------------------------------------------------------------------
+  - code: ct
+    category: equipment
+    label: {en: CT scanner, ta: "CT ஸ்கேன்"}
+    ta_status: draft
+    unit: count
+    description: Computed tomography scanner documented at the facility. Use ct, not ct_scanner.
+    evidence_required: true
+
+  - code: mri
+    category: equipment
+    label: {en: MRI scanner, ta: "MRI ஸ்கேன்"}
+    ta_status: draft
+    unit: count
+    description: Magnetic resonance imaging scanner documented at the facility. Use mri, not mri_scanner.
+    evidence_required: true
+
+  - code: xray
+    category: equipment
+    label: {en: X-ray, ta: "எக்ஸ்-ரே"}
+    ta_status: draft
+    unit: count
+    description: X-ray equipment documented at the facility.
+    evidence_required: true
+
+  - code: ultrasound
+    category: equipment
+    label: {en: Ultrasound, ta: "அல்ட்ராசவுண்ட்"}
+    ta_status: draft
+    unit: count
+    description: Ultrasound equipment documented at the facility.
+    evidence_required: true
+
+  - code: ventilator
+    category: equipment
+    label: {en: Ventilator, ta: "வென்டிலேட்டர்"}
+    ta_status: draft
+    unit: count
+    description: Mechanical ventilator documented at the facility. Not a live availability claim.
+    evidence_required: true
+
+  - code: defibrillator
+    category: equipment
+    label: {en: Defibrillator, ta: "டீஃபிப்ரிலேட்டர்"}
+    ta_status: draft
+    unit: count
+    description: Defibrillator documented at the facility.
+    evidence_required: true
+
+  - code: patient_monitor
+    category: equipment
+    label: {en: Patient monitor, ta: "நோயாளி கண்காணிப்புக் கருவி"}
+    ta_status: draft
+    unit: count
+    description: Patient monitoring equipment documented at the facility.
+    evidence_required: true
+
+  - code: ecg
+    category: equipment
+    label: {en: ECG machine, ta: "ECG இயந்திரம்"}
+    ta_status: draft
+    unit: count
+    description: Electrocardiograph documented at the facility.
+    evidence_required: true
+
+  - code: dialysis_machine
+    category: equipment
+    label: {en: Dialysis machine, ta: "டயாலிசிஸ் இயந்திரம்"}
+    ta_status: draft
+    unit: count
+    description: Dialysis machine documented at the facility.
+    evidence_required: true
+
+  - code: cath_lab
+    category: equipment
+    label: {en: Catheterisation lab, ta: "கேத் ஆய்வகம்"}
+    ta_status: draft
+    unit: null
+    description: Catheterisation laboratory documented at the facility.
+    evidence_required: true
+
+  - code: ct_angiography
+    category: equipment
+    label: {en: CT angiography, ta: "CT ஆஞ்சியோகிராபி"}
+    ta_status: draft
+    unit: null
+    description: CT angiography capability documented at the facility.
+    evidence_required: true
+
+  - code: c_arm
+    category: equipment
+    label: {en: C-arm, ta: "C-ஆர்ம்"}
+    ta_status: draft
+    unit: count
+    description: Mobile C-arm imaging equipment documented at the facility.
+    evidence_required: true
+
+  - code: oxygen_supply
+    category: equipment
+    label: {en: Oxygen supply, ta: "ஆக்சிஜன் வழங்கல்"}
+    ta_status: draft
+    unit: null
+    description: Oxygen supply documented at the facility. Not a live stock claim.
+    evidence_required: true
+
+  # ---- infrastructure --------------------------------------------------------------------
+  - code: icu
+    category: infrastructure
+    label: {en: Intensive care unit, ta: "தீவிர சிகிச்சைப் பிரிவு (ICU)"}
+    ta_status: draft
+    unit: null
+    description: Adult intensive care unit documented at the facility. Bed counts are not live availability.
+    evidence_required: true
+
+  - code: nicu
+    category: infrastructure
+    label: {en: Neonatal intensive care unit, ta: "குழந்தைகள் தீவிர சிகிச்சைப் பிரிவு (NICU)"}
+    ta_status: draft
+    unit: null
+    description: Neonatal intensive care unit documented at the facility.
+    evidence_required: true
+
+  - code: picu
+    category: infrastructure
+    label: {en: Paediatric intensive care unit, ta: "குழந்தைகள் தீவிர சிகிச்சைப் பிரிவு (PICU)"}
+    ta_status: draft
+    unit: null
+    description: Paediatric intensive care unit documented at the facility.
+    evidence_required: true
+
+  - code: operating_theatre
+    category: infrastructure
+    label: {en: Operating theatre, ta: "அறுவை அரங்கு"}
+    ta_status: draft
+    unit: null
+    description: Operating theatre documented at the facility.
+    evidence_required: true
+
+  - code: emergency_ward
+    category: infrastructure
+    label: {en: Emergency ward, ta: "அவசர சிகிச்சை வார்டு"}
+    ta_status: draft
+    unit: null
+    description: Emergency ward documented at the facility.
+    evidence_required: true
+
+  - code: burns_unit
+    category: infrastructure
+    label: {en: Burns unit, ta: "தீக்காய சிகிச்சைப் பிரிவு"}
+    ta_status: draft
+    unit: null
+    description: Burns unit documented at the facility.
+    evidence_required: true
+
+  - code: isolation_ward
+    category: infrastructure
+    label: {en: Isolation ward, ta: "தனிமைப்படுத்தும் வார்டு"}
+    ta_status: draft
+    unit: null
+    description: Isolation ward documented at the facility.
+    evidence_required: true
+
+  - code: laboratory
+    category: infrastructure
+    label: {en: Laboratory, ta: "ஆய்வகம்"}
+    ta_status: draft
+    unit: null
+    description: Clinical laboratory documented at the facility.
+    evidence_required: true
+
+  - code: oxygen_infrastructure
+    category: infrastructure
+    label: {en: Oxygen infrastructure, ta: "ஆக்சிஜன் கட்டமைப்பு"}
+    ta_status: draft
+    unit: null
+    description: Piped or fixed oxygen infrastructure documented at the facility.
+    evidence_required: true
+
+  # ---- blood_service ---------------------------------------------------------------------
+  - code: blood_bank
+    category: blood_service
+    label: {en: Blood bank, ta: "இரத்த வங்கி"}
+    ta_status: draft
+    unit: null
+    description: Blood bank documented at the facility or linked centre. No stock or availability claim.
+    evidence_required: true
+
+  - code: blood_storage
+    category: blood_service
+    label: {en: Blood storage centre, ta: "இரத்த சேமிப்பு மையம்"}
+    ta_status: draft
+    unit: null
+    description: Blood storage centre documented. No stock or availability claim.
+    evidence_required: true
+
+  - code: component_separation
+    category: blood_service
+    label: {en: Blood component separation, ta: "இரத்தக் கூறு பிரித்தல்"}
+    ta_status: draft
+    unit: null
+    description: Blood component separation documented. No stock or availability claim.
+    evidence_required: true
+
+  # ---- specialty (normalized TPA targets, see aliases.yaml) -------------------------------
+  - code: anaesthesia
+    category: specialty
+    label: {en: Anaesthesia, ta: "மயக்கவியல்"}
+    ta_status: draft
+    unit: null
+    description: Anaesthesia service documented. Not a staffing or on-duty claim.
+    evidence_required: true
+
+  - code: emergency_medicine
+    category: specialty
+    label: {en: Emergency medicine, ta: "அவசர மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Emergency medicine specialty documented. Not a staffing or on-duty claim.
+    evidence_required: true
+
+  - code: critical_care
+    category: specialty
+    label: {en: Critical care, ta: "தீவிர சிகிச்சை மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Critical care specialty documented. Not a staffing or on-duty claim.
+    evidence_required: true
+
+  - code: bariatric_surgery
+    category: specialty
+    label: {en: Bariatric surgery, ta: "பேரியாட்ரிக் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag bariatric_surgery).
+    evidence_required: true
+
+  - code: cardiology
+    category: specialty
+    label: {en: Cardiology, ta: "இருதய மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag cardiology).
+    evidence_required: true
+
+  - code: cardiothoracic_surgeries
+    category: specialty
+    label: {en: Cardiothoracic surgery, ta: "இருதய-மார்பு அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag cardiothoracic_surgeries).
+    evidence_required: true
+
+  - code: dermatology
+    category: specialty
+    label: {en: Dermatology, ta: "தோல் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag dermatology).
+    evidence_required: true
+
+  - code: ent
+    category: specialty
+    label: {en: ENT, ta: "காது மூக்கு தொண்டை மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag ent).
+    evidence_required: true
+
+  - code: endocrinology
+    category: specialty
+    label: {en: Endocrinology, ta: "நாளமில்லா சுரப்பி மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag endocrinology).
+    evidence_required: true
+
+  - code: gastroenterology
+    category: specialty
+    label: {en: Gastroenterology, ta: "இரைப்பை குடல் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag gastroenterology).
+    evidence_required: true
+
+  - code: general_medicine
+    category: specialty
+    label: {en: General medicine, ta: "பொது மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag general_medicine).
+    evidence_required: true
+
+  - code: general_surgery
+    category: specialty
+    label: {en: General surgery, ta: "பொது அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag general_surgery).
+    evidence_required: true
+
+  - code: genitourinary_surgery
+    category: specialty
+    label: {en: Genitourinary surgery, ta: "சிறுநீர்-பிறப்புறுப்பு அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag genitourinary_surgery). Kept distinct from a broader urology department.
+    evidence_required: true
+
+  - code: obstetrics_gynaecology_surgery
+    category: specialty
+    label: {en: Obstetrics and gynaecology surgery, ta: "மகப்பேறு-மகளிர் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag gynaecology_obstetric_surgery).
+    evidence_required: true
+
+  - code: haematology
+    category: specialty
+    label: {en: Haematology, ta: "இரத்தவியல்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag haemotology).
+    evidence_required: true
+
+  - code: hepatology
+    category: specialty
+    label: {en: Hepatology, ta: "கல்லீரல் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag hepatology).
+    evidence_required: true
+
+  - code: infectious_diseases
+    category: specialty
+    label: {en: Infectious diseases, ta: "தொற்று நோய் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag infectious_diseases).
+    evidence_required: true
+
+  - code: interventional_cardiology
+    category: specialty
+    label: {en: Interventional cardiology, ta: "தலையீட்டு இருதய மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag interventional_cardiology).
+    evidence_required: true
+
+  - code: interventional_radiology
+    category: specialty
+    label: {en: Interventional radiology, ta: "தலையீட்டு கதிரியல்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag interventional_radiology).
+    evidence_required: true
+
+  - code: medical_oncology
+    category: specialty
+    label: {en: Medical oncology, ta: "மருத்துவ புற்றுநோயியல்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag medical_oncology).
+    evidence_required: true
+
+  - code: neonatology
+    category: specialty
+    label: {en: Neonatology, ta: "புதிதாகப் பிறந்த குழந்தை மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag neonatology).
+    evidence_required: true
+
+  - code: nephrology
+    category: specialty
+    label: {en: Nephrology, ta: "சிறுநீரக மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag nephrology).
+    evidence_required: true
+
+  - code: neurology
+    category: specialty
+    label: {en: Neurology, ta: "நரம்பியல் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag neurology).
+    evidence_required: true
+
+  - code: neurosurgery
+    category: specialty
+    label: {en: Neurosurgery, ta: "நரம்பியல் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag neurosurgery).
+    evidence_required: true
+
+  - code: oral_maxillofacial_surgery
+    category: specialty
+    label: {en: Oral and maxillofacial surgery, ta: "வாய்-தாடை முக அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag ofms). Abbreviation to be confirmed.
+    evidence_required: true
+
+  - code: ophthalmology_surgeries
+    category: specialty
+    label: {en: Ophthalmology surgery, ta: "கண் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag ophthalmology_surgeries).
+    evidence_required: true
+
+  - code: orthopaedics
+    category: specialty
+    label: {en: Orthopaedics, ta: "எலும்பு மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag orthopedics).
+    evidence_required: true
+
+  - code: paediatric_intensive_care
+    category: specialty
+    label: {en: Paediatric intensive care, ta: "குழந்தைகள் தீவிர சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag paediatric_intensive_care).
+    evidence_required: true
+
+  - code: paediatric_surgeries
+    category: specialty
+    label: {en: Paediatric surgery, ta: "குழந்தைகள் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag paediatric_surgeries).
+    evidence_required: true
+
+  - code: paediatrics
+    category: specialty
+    label: {en: Paediatrics, ta: "குழந்தைகள் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag paediatrics).
+    evidence_required: true
+
+  - code: plastic_surgery
+    category: specialty
+    label: {en: Plastic surgery, ta: "ஒப்பனை அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag plastic_surgery).
+    evidence_required: true
+
+  - code: physical_medicine_rehabilitation
+    category: specialty
+    label: {en: Physical medicine and rehabilitation, ta: "இயன்முறை மருத்துவம் மற்றும் மறுவாழ்வு"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag pmr). Abbreviation to be confirmed.
+    evidence_required: true
+
+  - code: psychiatry
+    category: specialty
+    label: {en: Psychiatry, ta: "மனநல மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag psychiatry).
+    evidence_required: true
+
+  - code: pulmonology
+    category: specialty
+    label: {en: Pulmonology, ta: "நுரையீரல் மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag pulmonology).
+    evidence_required: true
+
+  - code: radiation_oncology
+    category: specialty
+    label: {en: Radiation oncology, ta: "கதிர்வீச்சு புற்றுநோயியல்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag radiation_oncology).
+    evidence_required: true
+
+  - code: rehabilitation
+    category: specialty
+    label: {en: Rehabilitation, ta: "மறுவாழ்வு"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag rehabilitation).
+    evidence_required: true
+
+  - code: rheumatology
+    category: specialty
+    label: {en: Rheumatology, ta: "மூட்டு வாத மருத்துவம்"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag rheumatology).
+    evidence_required: true
+
+  - code: spine
+    category: specialty
+    label: {en: Spine, ta: "முதுகெலும்பு சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag spine).
+    evidence_required: true
+
+  - code: surgical_gastro_enterology
+    category: specialty
+    label: {en: Surgical gastroenterology, ta: "இரைப்பை குடல் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag surgical_gastro_enterology).
+    evidence_required: true
+
+  - code: surgical_oncology
+    category: specialty
+    label: {en: Surgical oncology, ta: "புற்றுநோய் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag surgical_oncology).
+    evidence_required: true
+
+  - code: vascular_surgeries
+    category: specialty
+    label: {en: Vascular surgery, ta: "இரத்தக்குழாய் அறுவை சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag vascular_surgeries).
+    evidence_required: true
+
+  - code: joint_replacement
+    category: specialty
+    label: {en: Joint replacement, ta: "மூட்டு மாற்று சிகிச்சை"}
+    ta_status: draft
+    unit: null
+    description: Scheme specialty listing (TPA flag joint_replacement).
+    evidence_required: true

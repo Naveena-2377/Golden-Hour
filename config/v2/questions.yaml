@@ -1,0 +1,89 @@
+# Golden Hour 2.0 - multilingual question bank (prototype).
+#
+# Status: draft. Approved by lead engineer 2026-12-19 for prototype. NO clinical approval.
+# NOT CLINICAL. These questions only ask for observations. They do not diagnose or instruct.
+#
+# Languages: en (English), ta (Tamil), tanglish (Tamil written in Latin script).
+# Every Tamil and Tanglish string below is a DRAFT, unreviewed by a native speaker.
+#
+# Each question id starts with Q_ (Q_BREATHING is the next_question_id used by the MOCK rule).
+# Each question references one observation code in config/v2/observations.yaml.
+# Answer values: true / false for booleans. "value: null" with "status: unknown" means the
+# user does not know. Unknown is never recorded as absent (docs/v2/06_WORKFLOWS.md).
+
+vocabulary_version: "2.0-draft-001"
+
+questions:
+  # DRAFT ta and tanglish: unreviewed by a native speaker
+  - id: Q_BREATHING
+    observation: breathing_difficulty
+    prompt:
+      en: Is the patient having difficulty breathing?
+      ta: "நோயாளிக்கு மூச்சு விடுவதில் சிரமம் உள்ளதா?"
+      tanglish: "Patient ku moochu vidurathula sirama irukka?"
+    options:
+      - {value: true, status: reported, label: {en: "Yes", ta: "ஆம்", tanglish: "Aama"}}
+      - {value: false, status: reported, label: {en: "No", ta: "இல்லை", tanglish: "Illa"}}
+      - {value: null, status: unknown, label: {en: "Don't know", ta: "தெரியவில்லை", tanglish: "Theriyala"}}
+
+  # DRAFT ta and tanglish: unreviewed by a native speaker
+  - id: Q_CONSCIOUSNESS
+    observation: consciousness
+    prompt:
+      en: How is the patient responding?
+      ta: "நோயாளி எவ்வாறு பதிலளிக்கிறார்?"
+      tanglish: "Patient eppadi pathil solraaru?"
+    options:
+      - {value: alert, status: reported, label: {en: "Awake and responding normally", ta: "விழிப்புடன் இயல்பாக பதிலளிக்கிறார்", tanglish: "Vizhippodu iyalbaa pathil solraaru"}}
+      - {value: responds_to_voice, status: reported, label: {en: "Responds only to voice", ta: "குரலுக்கு மட்டும் பதிலளிக்கிறார்", tanglish: "Kuralukku mattum pathil solraaru"}}
+      - {value: responds_to_pain, status: reported, label: {en: "Responds only to pain", ta: "வலிக்கு மட்டும் பதிலளிக்கிறார்", tanglish: "Valiku mattum pathil solraaru"}}
+      - {value: unresponsive, status: reported, label: {en: "Does not respond", ta: "பதிலளிக்கவில்லை", tanglish: "Pathil illa"}}
+      - {value: null, status: unknown, label: {en: "Don't know", ta: "தெரியவில்லை", tanglish: "Theriyala"}}
+
+  # DRAFT ta and tanglish: unreviewed by a native speaker
+  - id: Q_BLEEDING
+    observation: bleeding
+    prompt:
+      en: Is there bleeding?
+      ta: "இரத்தப்போக்கு உள்ளதா?"
+      tanglish: "Ratha pokku irukka?"
+    options:
+      - {value: true, status: reported, label: {en: "Yes", ta: "ஆம்", tanglish: "Aama"}}
+      - {value: false, status: reported, label: {en: "No", ta: "இல்லை", tanglish: "Illa"}}
+      - {value: null, status: unknown, label: {en: "Don't know", ta: "தெரியவில்லை", tanglish: "Theriyala"}}
+
+  # DRAFT ta and tanglish: unreviewed by a native speaker
+  - id: Q_CHEST_PAIN
+    observation: chest_pain
+    prompt:
+      en: Does the patient report chest pain?
+      ta: "நோயாளிக்கு நெஞ்சு வலி இருப்பதாக கூறுகிறாரா?"
+      tanglish: "Patient ku nenju vali irukunu solraara?"
+    options:
+      - {value: true, status: reported, label: {en: "Yes", ta: "ஆம்", tanglish: "Aama"}}
+      - {value: false, status: reported, label: {en: "No", ta: "இல்லை", tanglish: "Illa"}}
+      - {value: null, status: unknown, label: {en: "Don't know", ta: "தெரியவில்லை", tanglish: "Theriyala"}}
+
+  # DRAFT ta and tanglish: unreviewed by a native speaker
+  - id: Q_LIMB_INJURY
+    observation: limb_injury
+    prompt:
+      en: Is there an injury to an arm or leg?
+      ta: "கை அல்லது கால்களில் காயம் உள்ளதா?"
+      tanglish: "Kai illa kaal la kaayam irukka?"
+    options:
+      - {value: true, status: reported, label: {en: "Yes", ta: "ஆம்", tanglish: "Aama"}}
+      - {value: false, status: reported, label: {en: "No", ta: "இல்லை", tanglish: "Illa"}}
+      - {value: null, status: unknown, label: {en: "Don't know", ta: "தெரியவில்லை", tanglish: "Theriyala"}}
+
+  # DRAFT ta and tanglish: unreviewed by a native speaker
+  - id: Q_PREGNANCY
+    observation: pregnancy
+    prompt:
+      en: Is the patient pregnant?
+      ta: "நோயாளி கர்ப்பமாக இருக்கிறாரா?"
+      tanglish: "Patient pregnant ah irukkaanga?"
+    options:
+      - {value: true, status: reported, label: {en: "Yes", ta: "ஆம்", tanglish: "Aama"}}
+      - {value: false, status: reported, label: {en: "No", ta: "இல்லை", tanglish: "Illa"}}
+      - {value: null, status: unknown, label: {en: "Don't know", ta: "தெரியவில்லை", tanglish: "Theriyala"}}

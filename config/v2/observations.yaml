@@ -1,0 +1,111 @@
+# Golden Hour 2.0 - observation vocabulary (prototype).
+#
+# Status: draft. Approved by lead engineer 2026-12-19 for prototype. NO clinical approval.
+# NOT CLINICAL. Clinical thresholds are NOT defined in this build. No value in this file is a
+# clinical cut-off; enum values are category labels only.
+#
+# Codes must match ^[a-z][a-z0-9_]{0,63}$ (domain.schema.json $defs/observationCode).
+# Only observations used by contracts/v2/fixtures plus a small necessary set are listed here.
+# Patient age is NOT an observation: it is carried by patient.age_group in the wire contract.
+#
+# Change control: see config/v2/README.md. A new observation needs schema, mirror and fixture
+# changes in one commit.
+
+vocabulary_version: "2.0-draft-001"
+
+# Observation status values allowed in this vocabulary (workflow section 3, step 8).
+# NOTE: contracts/v2/domain.schema.json $defs/observation.status currently allows
+# reported | confirmed | unknown | conflicting (no "corrected"). This mismatch is reported to the
+# lead engineer and is NOT resolved here. validate_vocab.py prints it as a warning.
+statuses:
+  - reported
+  - confirmed
+  - corrected
+  - unknown
+
+value_types:
+  - boolean
+  - number
+  - enum
+  - text
+
+observations:
+  - code: breathing_difficulty
+    label:
+      en: Breathing difficulty
+      ta: "மூச்சுத் திணறல்"  # DRAFT ta: unreviewed by a native speaker
+    ta_status: draft
+    value_type: boolean
+    unit: null
+    allowed_values: null
+    allowed_statuses: [reported, confirmed, corrected, unknown]
+    critical: true
+    notes: >
+      Used by contracts/v2/fixtures and by the MOCK rule MOCK-R1 in core_v2/mocks/services.py.
+      Presence only. Not a clinical threshold.
+
+  - code: consciousness
+    label:
+      en: Level of response
+      ta: "உணர்வு நிலை"  # DRAFT ta: unreviewed by a native speaker
+    ta_status: draft
+    value_type: enum
+    unit: null
+    allowed_values: [alert, responds_to_voice, responds_to_pain, unresponsive]
+    allowed_statuses: [reported, confirmed, corrected, unknown]
+    critical: false
+    notes: >
+      Category labels only. Not a scored scale. No clinical thresholds are defined in this build.
+      Criticality is not assigned (pending project owner decision).
+
+  - code: bleeding
+    label:
+      en: Bleeding present
+      ta: "இரத்தப்போக்கு"  # DRAFT ta: unreviewed by a native speaker
+    ta_status: draft
+    value_type: boolean
+    unit: null
+    allowed_values: null
+    allowed_statuses: [reported, confirmed, corrected, unknown]
+    critical: false
+    notes: >
+      Presence only, no severity. Criticality is not assigned (pending project owner decision).
+
+  - code: chest_pain
+    label:
+      en: Chest pain reported
+      ta: "நெஞ்சு வலி"  # DRAFT ta: unreviewed by a native speaker
+    ta_status: draft
+    value_type: boolean
+    unit: null
+    allowed_values: null
+    allowed_statuses: [reported, confirmed, corrected, unknown]
+    critical: false
+    notes: >
+      Presence only. Criticality is not assigned (pending project owner decision).
+
+  - code: limb_injury
+    label:
+      en: Limb injury
+      ta: "கை கால் காயம்"  # DRAFT ta: unreviewed by a native speaker
+    ta_status: draft
+    value_type: boolean
+    unit: null
+    allowed_values: null
+    allowed_statuses: [reported, confirmed, corrected, unknown]
+    critical: false
+    notes: >
+      Presence only. Criticality is not assigned (pending project owner decision).
+
+  - code: pregnancy
+    label:
+      en: Pregnancy
+      ta: "கர்ப்பம்"  # DRAFT ta: unreviewed by a native speaker
+    ta_status: draft
+    value_type: boolean
+    unit: null
+    allowed_values: null
+    allowed_statuses: [reported, confirmed, corrected, unknown]
+    critical: false
+    notes: >
+      Presence only. Criticality is not assigned (pending project owner decision).
