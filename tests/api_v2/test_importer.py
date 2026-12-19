@@ -308,6 +308,10 @@ def test_cli_exits_nonzero_on_rejection(paths: dict[str, Path]) -> None:
     reason="statewide release data/statewide/releases/demo-001 is not built in this checkout",
 )
 def test_real_statewide_release_imports_when_present(paths: dict[str, Path]) -> None:
+    # The release database is a git-ignored build product. CI has no copy of it, so the test
+    # skips there (the release build job rebuilds it separately).
+    if not (STATEWIDE_RELEASE / "tamil_nadu_hospitals.db").exists():
+        pytest.skip("release database not built in this checkout")
     result = import_release(STATEWIDE_RELEASE, paths["db"])
     manifest = json.loads((STATEWIDE_RELEASE / "manifest.json").read_text(encoding="utf-8"))
     assert result.status == "activated"

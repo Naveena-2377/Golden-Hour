@@ -333,6 +333,9 @@ def test_mock_manifest_serves_the_configured_release_not_the_fixture(tmp_path, m
 
 @pytest.mark.skipif(not RELEASE_READY, reason="demo-001 release folder not present")
 def test_import_release_then_serve_hospital_detail_in_real_mode(tmp_path, monkeypatch):
+    # The release database is a git-ignored build product; CI does not have it.
+    if not (RELEASE / "tamil_nadu_hospitals.db").exists():
+        pytest.skip("release database not built in this checkout")
     clean_env(monkeypatch)
     db = tmp_path / "golden-v2.db"
     result = subprocess.run(

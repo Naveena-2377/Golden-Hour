@@ -25,7 +25,7 @@ jobs:
       - name: Install project and test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml
+          pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml pymupdf
       - name: v1 regression and v2 contract, core, API and config tests
         run: PYTHONPATH=. pytest tests/python tests/contracts_v2 tests/core_v2 tests/api_v2 tests/config_v2 -q -p no:cacheprovider
       - name: v2 data unit tests (the 8 release-build tests run in the data job, so this job stays under 10 minutes)
@@ -54,6 +54,6 @@ jobs:
       - name: Install project and test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml
+          pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml pymupdf
       - name: v2 data tests including the release build
         run: PYTHONPATH=. pytest tests/data_v2 -q -p no:cacheprovider
