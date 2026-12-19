@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -99,11 +100,65 @@ def _labels(items: list) -> list[str]:
     return [_label(item) for item in items]
 
 
-def _client(service: VoiceService) -> TestClient:
+class _Finished:
+    """ASGI middleware: sets app.state.finished when a websocket handler has returned (for the test harness)."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "websocket":
+            await self.app(scope, receive, send)
+            return
+        finished = threading.Event()
+        scope["app"].state.finished = finished
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            finished.set()
+
+
+class _Socket:
+    """Context manager over Starlette's WebSocket test session with a graceful teardown.
+
+    Starlette's session exit sends websocket.disconnect and cancels the app task immediately. When the test
+    leaves the socket open, a loaded machine can cancel the gateway mid-teardown, and the test then fails with
+    CancelledError at exit (a race, not a protocol result). Here the disconnect is sent first, the test waits
+    until the gateway handler has returned, and only then does the session exit. The assertions are unchanged.
+    """
+
+    def __init__(self, client: TestClient, path: str) -> None:
+        self._client = client
+        self._session = client.websocket_connect(path)
+
+    def __enter__(self) -> Any:
+        return self._session.__enter__()
+
+    def __exit__(self, *exc: object) -> bool | None:
+        try:
+            self._session.close(1000)  # a no-op when the gateway already closed the socket
+        except Exception as error:  # noqa: BLE001 - the receive side may already be gone
+            logging.getLogger(__name__).debug("websocket disconnect not sent type=%s", type(error).__name__)
+        finished = getattr(self._client.app.state, "finished", None)
+        if finished is not None:
+            finished.wait(timeout=10.0)
+        return self._session.__exit__(*exc)
+
+
+class _GracefulClient:
+    def __init__(self, client: TestClient) -> None:
+        self._client = client
+
+    def websocket_connect(self, path: str) -> _Socket:
+        return _Socket(self._client, path)
+
+
+def _client(service: VoiceService) -> _GracefulClient:
     app = FastAPI()
     app.include_router(voice_router)
     app.dependency_overrides[get_voice_service_for_ws] = lambda: service
-    return TestClient(app)
+    app.add_middleware(_Finished)
+    return _GracefulClient(TestClient(app))
 
 
 def _open(ws: Any) -> _Conn:
@@ -397,7 +452,7 @@ def test_cancel_before_audio_started_emits_no_audio_output_end():
 
 
 def test_idle_timeout_sends_session_closed_then_closes(monkeypatch):
-    monkeypatch.setenv("VOICE_IDLE_TIMEOUT_SECONDS", "0.3")
+    monkeypatch.setenv("VOICE_IDLE_TIMEOUT_SECONDS", "1.0")  # wall clock; generous so load cannot fire it early
     with _client(MockVoiceService()).websocket_connect(PATH) as ws:
         conn = _open(ws)
         closed = conn.recv()
@@ -408,7 +463,7 @@ def test_idle_timeout_sends_session_closed_then_closes(monkeypatch):
 
 def test_session_maximum_closes_an_idle_session_with_session_timeout(monkeypatch):
     monkeypatch.setenv("VOICE_IDLE_TIMEOUT_SECONDS", "60")
-    monkeypatch.setenv("VOICE_MAX_SESSION_SECONDS", "0.5")
+    monkeypatch.setenv("VOICE_MAX_SESSION_SECONDS", "1.0")
     with _client(MockVoiceService()).websocket_connect(PATH) as ws:
         conn = _open(ws)
         closed = conn.recv()
@@ -418,7 +473,7 @@ def test_session_maximum_closes_an_idle_session_with_session_timeout(monkeypatch
 
 
 def test_provider_timeout_is_retryable_and_text_fallback_still_works(monkeypatch):
-    monkeypatch.setenv("VOICE_PROVIDER_TIMEOUT_SECONDS", "0.2")
+    monkeypatch.setenv("VOICE_PROVIDER_TIMEOUT_SECONDS", "1.0")  # only the hanging call should reach it
     with _client(_HangingCommitVoice()).websocket_connect(PATH) as ws:
         conn = _open(ws)
         _context(conn)
