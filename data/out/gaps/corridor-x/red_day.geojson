@@ -1,0 +1,90 @@
+{
+  "type": "FeatureCollection",
+  "summary": {
+    "corridor": "corridor-x",
+    "category": "red",
+    "period": "day",
+    "total_km": 2.0,
+    "km_with_gap": 0,
+    "median_gap_min": null,
+    "worst_gap_min": null,
+    "km_over_10": 0,
+    "km_over_20": 0,
+    "km_over_30": 0
+  },
+  "meta": {
+    "run_id": "2026-12-16T09-30Z-sample",
+    "pack_version": "2026.12.1",
+    "rules_version": "0.1-demo",
+    "osm_date": "2026-12-01",
+    "synthetic": true,
+    "assumptions": {
+      "speed_day": 1.0,
+      "speed_night": 1.0,
+      "stabilise_min": [
+        30,
+        120
+      ]
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.064955,
+            12.944936
+          ],
+          [
+            80.0635075,
+            12.946119
+          ]
+        ]
+      },
+      "properties": {
+        "point_id": "P0420F",
+        "km": 42.0,
+        "dir": "F",
+        "category": "red",
+        "period": "day",
+        "gap_min": null,
+        "emergency_id": null,
+        "emergency_min": null,
+        "suitable_id": null,
+        "suitable_min": null,
+        "black_spot": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.00995,
+            12.98989
+          ],
+          [
+            80.0085025,
+            12.991073
+          ]
+        ]
+      },
+      "properties": {
+        "point_id": "P0800F",
+        "km": 80.0,
+        "dir": "F",
+        "category": "red",
+        "period": "day",
+        "gap_min": null,
+        "emergency_id": null,
+        "emergency_min": null,
+        "suitable_id": null,
+        "suitable_min": null,
+        "black_spot": null
+      }
+    }
+  ]
+}
