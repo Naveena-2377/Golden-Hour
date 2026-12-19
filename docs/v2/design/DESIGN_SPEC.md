@@ -68,7 +68,9 @@ Rules:
 - ETA and distance are road estimates from the routing service. If routing is unavailable show "ETA unavailable". Never show a straight-line distance as an ETA.
 - Recommended badge only when the referral result is `candidates_found` for that hospital and the result carries the mock/demo flag when applicable.
 - A visible DEMO / PROTOTYPE chip sits in the header whenever demo mode is on (it is on for this build). Do not remove it.
-- Call 108 is never gated behind login, network, or any other screen state.
+- Call 108 is never gated behind login, network, or any other screen state. It is always visible, but in this prototype it never dials a real number.
+- Pressing Call 108 (or 112, or any hospital call button) opens a popup, not the dialler. The popup says: "This is a simulation. Calling 108 will connect to the real emergency service once Golden Hour is scalable and authorised." It has one button, "Understood", that closes it. No tel: link is used anywhere in the app for emergency numbers or hospital numbers in this build.
+- The popup is the only emergency-call behaviour. Do not add a real call fallback.
 
 ## 7. Map
 

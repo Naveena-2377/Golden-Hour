@@ -7,6 +7,7 @@ Status: prototype. No clinical or operational reviewer exists for this build. As
 ## 0. Standing rules (apply on every screen)
 
 - Call 108 (and any emergency number) is always reachable. It is never gated by login, network, permission, voice or any other step.
+- In this prototype, Call 108 never dials a real number. It opens a simulation popup: "This is a simulation. Calling 108 will connect to the real emergency service once Golden Hour is scalable and authorised." The user closes it with "Understood".
 - The engine never authorises transport. `destination_authorized` is always false. Only a recorded EMS or professional instruction changes the destination.
 - No LLM diagnosis and no model-generated clinical instruction. The model extracts observations only, and the user confirms critical ones.
 - Calling 108 is not confirmation that an ambulance was dispatched.
