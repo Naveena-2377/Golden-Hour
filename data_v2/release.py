@@ -61,6 +61,20 @@ ASSETS = {
     "manifest": "manifest.json",
 }
 PDF_PART_PREFIX = "mohfw_ce_part"
+# Redistribution status per raw source, as recorded in docs/v2/10_DATA_LICENCES.md (checked
+# 2026-12-19). Every source is UNKNOWN there, so public distribution is blocked.
+SOURCE_REDISTRIBUTION_STATUS: dict[str, str] = {
+    "cmchis_nk48_csv": "UNKNOWN",
+    "cmchis_speciality_csv": "UNKNOWN",
+    "cmchis_empanelment_csv": "UNKNOWN",
+    "mohfw_ce_part1": "UNKNOWN",
+    "mohfw_ce_part2": "UNKNOWN",
+    "mohfw_ce_part3": "UNKNOWN",
+    "mohfw_ce_part4": "UNKNOWN",
+    "mohfw_ce_part5": "UNKNOWN",
+    "mohfw_ce_part6": "UNKNOWN",
+}
+PUBLIC_DISTRIBUTION_STATUSES = frozenset({"permitted", "permitted with attribution"})
 DEMO_LABEL = (
     "DEMO / PROTOTYPE. No clinical or operational reviewer exists for this build. "
     "Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted."
@@ -612,6 +626,23 @@ def quality_report(data: ReleaseData, manifest_note: str) -> str:
     return "\n".join(lines)
 
 
+def distribution_gate(statuses: dict[str, str], source_ids: list[str]) -> dict[str, Any]:
+    """Decide whether the release may be distributed publicly.
+
+    Public distribution is allowed only if every source in ``source_ids`` has a status in
+    ``PUBLIC_DISTRIBUTION_STATUSES``. A source with no status counts as blocking.
+    Returns ``public_distribution_allowed`` and the sorted ``blocking_sources`` list.
+    """
+    blocking = sorted(
+        source_id for source_id in source_ids
+        if statuses.get(source_id) not in PUBLIC_DISTRIBUTION_STATUSES
+    )
+    return {
+        "public_distribution_allowed": not blocking,
+        "blocking_sources": blocking,
+    }
+
+
 def manifest(
     data: ReleaseData,
     assets: dict[str, Path],
@@ -628,6 +659,7 @@ def manifest(
                 "sha256": sha256_file(path),
             }
         )
+    gate = distribution_gate(SOURCE_REDISTRIBUTION_STATUS, sorted(SOURCE_REDISTRIBUTION_STATUS))
     return {
         "manifest_version": "1",
         "dataset_version": DATASET_VERSION,
@@ -638,6 +670,8 @@ def manifest(
         "demo": True,
         "synthetic": False,
         "label": DEMO_LABEL,
+        "public_distribution_allowed": gate["public_distribution_allowed"],
+        "blocking_sources": gate["blocking_sources"],
         "counts": {
             "sources": len(data.sources),
             "evidence_db": len(data.evidence_all),
