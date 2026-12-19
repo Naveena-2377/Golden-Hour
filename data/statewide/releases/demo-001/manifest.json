@@ -1,0 +1,88 @@
+{
+ "assets": [
+  {
+   "bytes": 5119251,
+   "name": "tamil_nadu_hospitals.csv",
+   "role": "csv",
+   "sha256": "119dec12994b0a53d56a3e7254d37cb595289f5e9cd5d0a8901423e9b2245346"
+  },
+  {
+   "bytes": 99258368,
+   "name": "tamil_nadu_hospitals.db",
+   "role": "db",
+   "sha256": "7976c7a1cb88979a569fdb4c38ab44cce1cefb4aaea3150fef7e672a1fe589d3"
+  },
+  {
+   "bytes": 33924632,
+   "name": "tamil_nadu_hospitals.json",
+   "role": "json",
+   "sha256": "1b804497b1893103736f470f7d1335d70d39009d2a16db6ec661662f30760a9b"
+  },
+  {
+   "bytes": 13667,
+   "name": "data_quality_report.md",
+   "role": "report",
+   "sha256": "2676b7a5259a2b47fce60402b40c588561042622367c9aa5acc3bbac6c546338"
+  },
+  {
+   "bytes": 28657,
+   "name": "dataset.schema.json",
+   "role": "schema",
+   "sha256": "afd4392f0aa468582b06caa3d13dd13dd41fd0a10ad0e8522625e06b3a9e0e54"
+  }
+ ],
+ "checks": {
+  "contact_pattern_hits": 0,
+  "json_schema_validated_with_format_checking": true,
+  "reference_problems": 0,
+  "sqlite_foreign_key_violations": 0,
+  "sqlite_integrity_check": [
+   "ok"
+  ]
+ },
+ "counts": {
+  "blood_centres": 0,
+  "capability_catalog": 34,
+  "csv_excluded_rows": 1,
+  "evidence_db": 82491,
+  "evidence_json": 29152,
+  "hospitals": 2569,
+  "identity_review": 85,
+  "registry_ambiguous": 36,
+  "registry_facilities_db": 53339,
+  "registry_matched": 183,
+  "registry_records": 53522,
+  "registry_unmatched": 53303,
+  "sources": 9
+ },
+ "dataset_version": "demo-001",
+ "demo": true,
+ "generated_at": "2026-12-19T00:00:00Z",
+ "label": "DEMO / PROTOTYPE. No clinical or operational reviewer exists for this build. Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted.",
+ "manifest_version": "1",
+ "schema_version": "2.0.0",
+ "source_cutoff": null,
+ "sqlite_row_counts": {
+  "v2_blood_centre": 0,
+  "v2_capability": 34,
+  "v2_contact": 0,
+  "v2_dataset_release": 1,
+  "v2_designation": 4775,
+  "v2_district": 38,
+  "v2_evidence": 82491,
+  "v2_evidence_link": 32915,
+  "v2_external_id": 7344,
+  "v2_hospital": 2569,
+  "v2_hospital_alias": 45,
+  "v2_hospital_capability": 0,
+  "v2_hospital_spatial": 743,
+  "v2_hospital_spatial_key": 743,
+  "v2_identity_review": 85,
+  "v2_registry_facility": 53339,
+  "v2_registry_link": 53522,
+  "v2_scheme_specialty": 86720,
+  "v2_source": 9
+ },
+ "state": "Tamil Nadu",
+ "synthetic": false
+}
