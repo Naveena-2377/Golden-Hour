@@ -1,0 +1,78 @@
+"""Golden Hour 2.0 backend settings. Owner: M2.
+
+Plain os.environ only. Provider keys are deliberately not read here; the voice and routing adapters
+read their own keys when they are wired. Real mode fails fast at startup when DATABASE_URL is missing.
+"""
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+SERVICE_MODES = ("mock", "real")
+_TRUE = {"1", "true", "yes", "on"}
+_FALSE = {"0", "false", "no", "off"}
+
+
+class ConfigError(RuntimeError):
+    """Raised at startup when the environment cannot support the requested mode."""
+
+
+@dataclass(frozen=True)
+class V2Settings:
+    service_mode: str = "mock"
+    demo_mode: bool = True
+    dataset_version: str = "demo-001"
+    cors_origins: tuple[str, ...] = ("http://localhost:5173",)
+    database_url: str | None = None
+    voice_max_session_seconds: int = 300
+
+    @property
+    def is_mock(self) -> bool:
+        return self.service_mode == "mock"
+
+
+def _bool(name: str, raw: str) -> bool:
+    value = raw.strip().lower()
+    if value in _TRUE:
+        return True
+    if value in _FALSE:
+        return False
+    raise ConfigError(f"{name} must be true or false")
+
+
+def load_settings(env: Mapping[str, str] | None = None) -> V2Settings:
+    source = os.environ if env is None else env
+
+    mode = (source.get("SERVICE_MODE") or "mock").strip().lower()
+    if mode not in SERVICE_MODES:
+        raise ConfigError(f"SERVICE_MODE must be one of {', '.join(SERVICE_MODES)}")
+
+    demo = _bool("DEMO_MODE", source.get("DEMO_MODE") or "true")
+
+    dataset_version = (source.get("DATASET_VERSION") or "demo-001").strip()
+    if not dataset_version:
+        raise ConfigError("DATASET_VERSION must not be empty")
+
+    origins = tuple(o.strip() for o in (source.get("CORS_ORIGINS") or "http://localhost:5173").split(",") if o.strip())
+
+    database_url = (source.get("DATABASE_URL") or "").strip() or None
+    if mode == "real" and database_url is None:
+        raise ConfigError("DATABASE_URL is required when SERVICE_MODE=real")
+
+    raw_seconds = (source.get("VOICE_MAX_SESSION_SECONDS") or "300").strip()
+    try:
+        seconds = int(raw_seconds)
+    except ValueError as exc:
+        raise ConfigError("VOICE_MAX_SESSION_SECONDS must be an integer") from exc
+    if seconds <= 0:
+        raise ConfigError("VOICE_MAX_SESSION_SECONDS must be positive")
+
+    return V2Settings(
+        service_mode=mode,
+        demo_mode=demo,
+        dataset_version=dataset_version,
+        cors_origins=origins,
+        database_url=database_url,
+        voice_max_session_seconds=seconds,
+    )
