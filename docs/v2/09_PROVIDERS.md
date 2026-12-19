@@ -12,7 +12,7 @@ Python, makes one tiny request per provider, and prints a JSON report without ke
 |---|---|---|---|---|---|
 | Anthropic Messages | `claude-haiku-5-5` | `POST https://api.anthropic.com/v1/messages`, header `x-api-key`, `anthropic-version: 2023-06-01` | ok | 200 | n/a |
 | Sarvam TTS (Bulbul) | `bulbul:v4-flash` | `POST https://api.sarvam.ai/text-to-speech`, header `api-subscription-key`; body fields `text`, `language_code`, `model`, `output_audio_codec`, `speech_sample_rate` | ok | 200 | Raw PCM, no header, 58,880 bytes for a short sentence. 16 kHz was requested. The docs do not state the output sample rate in the response. |
-| Sarvam STT (Saaras) | `saaras:v4` | `POST https://api.sarvam.ai/speech-to-text`, multipart `file` and `model` | skipped | n/a | No audio sample was given, so no live STT call was made. |
+| Sarvam STT (Saaras) | `saaras:v4` | `POST https://api.sarvam.ai/speech-to-text`, multipart `file` and `model` | skipped | n/a | No audio sample was given, so no live STT call was made. Round trip on synthetic audio: see section 5 (2026-12-19, 3 of 3 ok). |
 
 Doc sources (fetched 2026-12-19): `platform.claude.com/docs/en/api/messages`,
 `docs.sarvam.ai/api-reference-docs/text-to-speech/convert`, `docs.sarvam.ai/api-reference-docs/speech-to-text/transcribe`.
@@ -56,8 +56,9 @@ Tests: `tests/core_v2/test_providers.py`, 37 tests, no network (`httpx.MockTrans
 
 ## 3. What is not implemented or not verified
 
-- **No live voice streaming has been tested.** The live check covered one TTS call and no STT call. The real
-  STT adapter is not streaming, and the TTS output sample rate is not independently confirmed.
+- **No live voice streaming has been tested.** The live check covered one TTS call and no STT call on real
+  speech. The synthetic round trip (section 5) covered 3 TTS and 3 STT calls, but on TTS-made audio only. The
+  real STT adapter is not streaming, and the TTS output sample rate is not independently confirmed.
 - **No stateful Haiku conversation.** Each extraction is a single stateless call with the revision and
   patient in the data block. Bounded conversation history is not built.
 - **No approved observation vocabulary.** `contracts/v2` has no enum of codes, so only the pattern is checked.
@@ -76,3 +77,39 @@ Tests: `tests/core_v2/test_providers.py`, 37 tests, no network (`httpx.MockTrans
 - The manual text path (`text.input`) is independent of these adapters and must keep working.
 - Logs must not contain transcripts, observations or keys. Adapters log nothing; errors carry only a reason
   code and an HTTP status.
+
+## 5. Synthetic voice round trip (2026-12-19)
+
+Run with `./.venv/Scripts/python.exe scripts/v2/voice_roundtrip.py`. The script makes Sarvam TTS audio for three
+fixed sentences, saves it as 16 kHz mono WAV under `data/voice_samples/` (git-ignored), sends each file back to
+Sarvam STT with the same language, and prints a JSON report. It reads the key from `.env` in Python. Keys are not
+printed. The key was present.
+
+**Result: STT verified on synthetic audio (3 of 3 ok).** TTS returned HTTP 200 for all three sentences.
+
+| Sample | TTS language code | TTS HTTP | Audio | STT HTTP | STT format | Similarity (rough) | Transcript returned |
+|---|---|---|---|---|---|---|---|
+| Tamil | `ta-IN` | 200 | 102,400 bytes, 3.2 s | 200 | adapter | 1.000 | `ஒரு பைக் விபத்து, நபர் மயக்கத்தில் இருக்கிறார்.` |
+| Tanglish | `en-IN` | 200 | 115,200 bytes, 3.6 s | 200 | adapter | 0.977 | `Oru bike accident, alu mayakkathula irukkar.` |
+| English | `en-IN` | 200 | 122,880 bytes, 3.8 s | 200 | adapter | 1.000 | `A bike accident. The person is unconscious.` |
+
+- **STT request format that worked:** the same shape as `core_v2/providers/stt.py`. That is a multipart POST to
+  `https://api.sarvam.ai/speech-to-text` with header `api-subscription-key`, form fields `model=saaras:v4` and
+  `input_audio_codec=pcm_s16le`, and the raw 16 kHz mono 16-bit PCM as the `file` part. The script's fallback
+  (WAV file upload with `language_code`) was not needed.
+- **Adapter change:** none. `core_v2/providers/stt.py` already sends the format that worked. Its `stream()` takes
+  a `language` argument but does not send it to Sarvam, so the language is not passed to STT. The live run did
+  not need it, but a language-specific call would need it added.
+- **Similarity** is a normalised `difflib` ratio over NFC-lowercased text with punctuation removed. It is a rough
+  check, not word error rate and not a clinical accuracy measure. The Tanglish score is lower because the
+  transcript spelled "aalu" as "alu" and "irukkaar" as "irukkar".
+
+Limits of this test:
+- **Synthetic audio only.** The input was made by Sarvam's own TTS. It is clean, even-paced and in one voice. It
+  says nothing about real callers, phone audio, noise, accents, crying, or background sound at a scene.
+- **Round trip, not a ground-truth test.** STT was checked against the text we sent to TTS. That shows the two
+  calls work together. It does not show STT accuracy on human speech.
+- **Three short sentences.** The similarity score is from one sample per language and is not a benchmark.
+- **Not clinical.** Nothing here measures whether an emergency term or observation is captured correctly.
+- The TTS output sample rate is inferred from byte counts and the requested 16 kHz. It is not confirmed by the
+  response header.
