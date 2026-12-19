@@ -26,4 +26,4 @@ jobs:
           python -m pip install --upgrade pip
           pip install ".[dev]" jsonschema openapi-spec-validator referencing
       - name: v1 and v2 Python tests
-        run: PYTHONPATH=. pytest tests/python tests/contracts_v2 -q
+        run: PYTHONPATH=. pytest tests/python tests/contracts_v2 tests/core_v2 -q
