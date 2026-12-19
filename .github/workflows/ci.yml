@@ -1,7 +1,7 @@
 name: ci
 on: [push, pull_request]
 jobs:
-  engine:
+  node:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,6 +16,7 @@ jobs:
       - run: pnpm --filter dashboard build
   python:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,6 +25,12 @@ jobs:
       - name: Install project and test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ".[dev]" jsonschema openapi-spec-validator referencing
-      - name: v1 and v2 Python tests
-        run: PYTHONPATH=. pytest tests/python tests/contracts_v2 tests/core_v2 -q
+          pip install ".[dev]" jsonschema openapi-spec-validator referencing pyyaml
+      - name: v1 regression and v2 contract, core, API and config tests
+        run: PYTHONPATH=. pytest tests/python tests/contracts_v2 tests/core_v2 tests/api_v2 tests/config_v2 -q -p no:cacheprovider
+      - name: v2 data unit tests (raw inputs absent in CI, so the raw-dependent release build is skipped)
+        run: PYTHONPATH=. pytest tests/data_v2 -q -p no:cacheprovider
+      - name: v2 vocabulary check
+        run: python scripts/v2/validate_vocab.py
+      - name: ruff on v2 paths
+        run: ruff check api/v2 core_v2 scripts/v2/import_release.py tests/api_v2 tests/core_v2 tests/contracts_v2 tests/config_v2 tests/data_v2
