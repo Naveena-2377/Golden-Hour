@@ -21,6 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: python contracts/vectors/reference_select.py
-      - run: |
-          pip install pytest fastapi httpx pydantic
-          PYTHONPATH=. pytest tests/python -q || [ $? -eq 5 ]   # 5 = no tests collected yet
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]" jsonschema openapi-spec-validator referencing
+      - name: v1 and v2 Python tests
+        run: PYTHONPATH=. pytest tests/python tests/contracts_v2 -q
