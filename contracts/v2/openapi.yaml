@@ -1,0 +1,314 @@
+openapi: 3.1.0
+info:
+  title: Golden Hour 2.0 API
+  version: 2.0.0
+  summary: Statewide emergency-referral prototype. Labelled prototype until clinical and operational approval.
+  description: |
+    Canonical REST contract for /v2. Schemas live in domain.schema.json and are referenced here.
+    The voice WebSocket (/v2/ws/voice) is documented in voice.schema.json and docs/v2/05_VOICE_PROTOCOL.md.
+    Rules that apply to every endpoint:
+    - Emergency contact (108/112) never waits on any endpoint.
+    - Engine outputs never set destination_authorized to true. The prototype cannot authorize transport.
+    - Requests cannot supply care requirements. The server recomputes them.
+    - No clinical data in URLs or logs.
+    Revision 1, 2026-12-19, self-approved by the lead engineer; M2 review pending.
+  x-status: prototype-demo
+  license:
+    name: Proprietary prototype (terms to be set by the project owner)
+
+servers:
+  - url: http://localhost:8000
+    description: Local development. Use HTTPS and WSS when deployed.
+
+tags:
+  - name: system
+  - name: dataset
+  - name: hospitals
+  - name: assessment
+  - name: referrals
+  - name: navigation
+  - name: guidance
+
+paths:
+  /v2/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Dependency readiness
+      description: Reports configured or ready state. configured is not verified provider connectivity.
+      responses:
+        "200":
+          description: Health state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /v2/dataset/manifest:
+    get:
+      tags: [dataset]
+      operationId: getDatasetManifest
+      summary: Active immutable release metadata
+      responses:
+        "200":
+          description: Manifest of the active release
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetManifest" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v2/assets/{version}/{filename}:
+    get:
+      tags: [dataset]
+      operationId: getAsset
+      summary: Immutable versioned asset
+      description: Served only when the filename is in the manifest allowlist for that version. Path traversal is rejected. Content type and bytes match the manifest sha256 and size.
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema: { $ref: "domain.schema.json#/$defs/datasetVersion" }
+        - name: filename
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+      responses:
+        "200":
+          description: Asset bytes
+          content:
+            application/octet-stream: {}
+            application/json: {}
+            application/gzip: {}
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+
+  /v2/hospitals/nearby:
+    post:
+      tags: [hospitals]
+      operationId: postNearbyHospitals
+      summary: Informational nearby search
+      description: Not a clinical referral. The limit does not constrain referral search.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NearbyRequest" }
+      responses:
+        "200":
+          description: Nearby directory records
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NearbyResponse" }
+        "409":
+          $ref: "#/components/responses/DatasetVersionMismatch"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+
+  /v2/hospitals/{hospital_id}:
+    get:
+      tags: [hospitals]
+      operationId: getHospital
+      summary: Evidence-backed hospital detail
+      parameters:
+        - name: hospital_id
+          in: path
+          required: true
+          schema: { $ref: "domain.schema.json#/$defs/stableId" }
+        - name: dataset_version
+          in: query
+          required: false
+          description: Optional. Defaults to the active release.
+          schema: { $ref: "domain.schema.json#/$defs/datasetVersion" }
+      responses:
+        "200":
+          description: Hospital and evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HospitalDetailsResponse" }
+        "404":
+          $ref: "#/components/responses/HospitalNotFound"
+        "409":
+          $ref: "#/components/responses/DatasetVersionMismatch"
+
+  /v2/assessment:
+    post:
+      tags: [assessment]
+      operationId: postAssessment
+      summary: Apply approved rules to observations
+      description: Calls the approved rule service. No LLM diagnosis. Drafts are demo-only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssessmentRequest" }
+      responses:
+        "200":
+          description: Care profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssessmentResponse" }
+        "409":
+          $ref: "#/components/responses/RulesVersionMismatch"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v2/referrals/evaluate:
+    post:
+      tags: [referrals]
+      operationId: postReferralEvaluate
+      summary: Evaluate referral candidates
+      description: Recomputes the care profile on the server. Returns a domain status such as no_eligible_candidate. These are results, not server errors.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReferralRequest" }
+      responses:
+        "200":
+          description: Referral result (any domain status)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReferralResult" }
+        "409":
+          description: Dataset or rules version mismatch
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v2/navigation/route:
+    post:
+      tags: [navigation]
+      operationId: postNavigationRoute
+      summary: Initial or recalculated route to the selected hospital
+      description: The same call serves the first route and a reroute to the same destination. Does not authorize transport. A hospital change needs renewed EMS confirmation at the client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NavigationRequest" }
+      responses:
+        "200":
+          description: Route geometry and maneuvers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NavigationRoute" }
+        "404":
+          $ref: "#/components/responses/HospitalNotFound"
+        "409":
+          $ref: "#/components/responses/DatasetVersionMismatch"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/RoutingUnavailable"
+
+  /v2/guidance:
+    post:
+      tags: [guidance]
+      operationId: postGuidance
+      summary: Reviewed guidance content
+      description: Approved content only when DEMO_MODE is false. In demo mode, draft items carry review_status draft and a warning.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuidanceRequest" }
+      responses:
+        "200":
+          description: Guidance items
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuidanceResponse" }
+        "409":
+          $ref: "#/components/responses/RulesVersionMismatch"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+
+  /v2/ws/voice:
+    get:
+      tags: [system]
+      operationId: connectVoice
+      summary: Voice WebSocket (upgrade)
+      description: |
+        WebSocket upgrade to a temporary voice session. Text frames carry the JSON envelope defined in
+        voice.schema.json. Binary frames carry PCM audio: signed 16-bit little-endian, mono, 16 kHz.
+        Documented here because OpenAPI 3.1 cannot describe WebSocket message flows. See docs/v2/05_VOICE_PROTOCOL.md.
+      x-websocket: true
+      responses:
+        "101":
+          description: Switching protocols
+        "400":
+          description: Malformed upgrade or unsupported protocol_version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+components:
+  schemas:
+    HealthResponse: { $ref: "domain.schema.json#/$defs/healthResponse" }
+    DatasetManifest: { $ref: "domain.schema.json#/$defs/datasetManifest" }
+    NearbyRequest: { $ref: "domain.schema.json#/$defs/nearbyRequest" }
+    NearbyResponse: { $ref: "domain.schema.json#/$defs/nearbyResponse" }
+    HospitalDetailsResponse: { $ref: "domain.schema.json#/$defs/hospitalDetailsResponse" }
+    AssessmentRequest: { $ref: "domain.schema.json#/$defs/assessmentRequest" }
+    AssessmentResponse: { $ref: "domain.schema.json#/$defs/assessmentResponse" }
+    ReferralRequest: { $ref: "domain.schema.json#/$defs/referralRequest" }
+    ReferralResult: { $ref: "domain.schema.json#/$defs/referralResult" }
+    NavigationRequest: { $ref: "domain.schema.json#/$defs/navigationRequest" }
+    NavigationRoute: { $ref: "domain.schema.json#/$defs/navigationRoute" }
+    GuidanceRequest: { $ref: "domain.schema.json#/$defs/guidanceRequest" }
+    GuidanceResponse: { $ref: "domain.schema.json#/$defs/guidanceResponse" }
+    ApiError: { $ref: "domain.schema.json#/$defs/apiError" }
+
+  responses:
+    InvalidRequest:
+      description: INVALID_REQUEST. Correct the input.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    NotFound:
+      description: ASSET_NOT_FOUND. Retain the last valid pack.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    HospitalNotFound:
+      description: HOSPITAL_NOT_FOUND. Refresh details.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    DatasetVersionMismatch:
+      description: DATASET_VERSION_MISMATCH. Reload the matching dataset.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    RulesVersionMismatch:
+      description: RULES_VERSION_MISMATCH. Reload the matching rules.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    RoutingUnavailable:
+      description: ROUTING_UNAVAILABLE. Use a cached route or manual fallback.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    Unavailable:
+      description: Service unavailable. Retry with backoff.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    InternalError:
+      description: INTERNAL_ERROR. Safe fallback. No private diagnostics.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }

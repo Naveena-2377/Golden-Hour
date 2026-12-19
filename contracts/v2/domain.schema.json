@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:golden-hour:v2:domain:2.0",
+  "$comment": "Golden Hour 2.0 domain and API wire types. Canonical with openapi.yaml. Revision 1, 2026-12-19, self-approved by the lead engineer; M2 review pending. Decisions: destination_authorized is const false in the prototype; health states are ready|configured|unavailable|not_configured|mock; payload limits are 20 patients, 100 observations per patient, 2000 characters text input, at most 2 backups.",
+  "title": "Golden Hour 2.0 domain types",
+  "$defs": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "language": { "enum": ["ta", "tanglish", "en"] },
+    "uuid": { "type": "string", "format": "uuid" },
+    "stableId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$" },
+    "capabilityCode": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "observationCode": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "datasetVersion": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "rulesVersion": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "boundedText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+
+    "coordinates": {
+      "type": "object",
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+      },
+      "required": ["lat", "lon"],
+      "additionalProperties": false
+    },
+
+    "geoFix": {
+      "type": "object",
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "accuracy_m": { "type": ["number", "null"], "minimum": 0 },
+        "heading_deg": { "type": ["number", "null"], "minimum": 0, "maximum": 360 },
+        "captured_at": { "$ref": "#/$defs/timestamp" },
+        "source": { "enum": ["gps", "manual"] }
+      },
+      "required": ["lat", "lon", "accuracy_m", "heading_deg", "captured_at", "source"],
+      "additionalProperties": false
+    },
+
+    "localizedText": {
+      "type": "object",
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "ta": { "type": ["string", "null"] }
+      },
+      "required": ["en", "ta"],
+      "additionalProperties": false
+    },
+
+    "evidenceRecord": {
+      "type": "object",
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/stableId" },
+        "source_name": { "type": "string", "minLength": 1 },
+        "source_url": { "type": ["string", "null"], "format": "uri" },
+        "retrieved_at": { "$ref": "#/$defs/timestamp" },
+        "published_at": { "type": ["string", "null"], "format": "date-time" },
+        "verified_at": { "type": ["string", "null"], "format": "date-time" },
+        "verification": { "enum": ["documented", "human_verified", "conflicting", "unverified"] }
+      },
+      "required": ["evidence_id", "source_name", "source_url", "retrieved_at", "published_at", "verified_at", "verification"],
+      "additionalProperties": false
+    },
+
+    "observation": {
+      "type": "object",
+      "properties": {
+        "observation_id": { "$ref": "#/$defs/stableId" },
+        "code": { "$ref": "#/$defs/observationCode" },
+        "value": { "type": ["string", "number", "boolean", "null"] },
+        "status": { "enum": ["reported", "confirmed", "unknown", "conflicting"] },
+        "source": { "enum": ["voice", "manual", "ems"] },
+        "observed_at": { "$ref": "#/$defs/timestamp" }
+      },
+      "required": ["observation_id", "code", "value", "status", "source", "observed_at"],
+      "additionalProperties": false
+    },
+
+    "patient": {
+      "type": "object",
+      "properties": {
+        "patient_id": { "$ref": "#/$defs/stableId" },
+        "age_group": { "enum": ["child", "adult", "older_adult", "unknown"] },
+        "observations": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/observation" }
+        }
+      },
+      "required": ["patient_id", "age_group", "observations"],
+      "additionalProperties": false
+    },
+
+    "transportState": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": ["not_contacted", "contact_attempted", "awaiting_ambulance", "ambulance_en_route",
+                   "ambulance_arrived", "availability_unknown", "alternative_advised", "in_transit", "arrived", "closed"]
+        },
+        "source": { "enum": ["user_reported", "ems_confirmed", "unknown"] },
+        "mode": { "enum": ["ambulance", "alternative", "undecided"] },
+        "destination_hospital_id": { "type": ["string", "null"] },
+        "updated_at": { "$ref": "#/$defs/timestamp" }
+      },
+      "required": ["status", "source", "mode", "destination_hospital_id", "updated_at"],
+      "additionalProperties": false
+    },
+
+    "incidentState": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "revision": { "type": "integer", "minimum": 0 },
+        "created_at": { "$ref": "#/$defs/timestamp" },
+        "updated_at": { "$ref": "#/$defs/timestamp" },
+        "language": { "$ref": "#/$defs/language" },
+        "incident_location": { "anyOf": [{ "$ref": "#/$defs/geoFix" }, { "type": "null" }] },
+        "current_location": { "anyOf": [{ "$ref": "#/$defs/geoFix" }, { "type": "null" }] },
+        "patients": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/patient" } },
+        "patient_count": { "type": ["integer", "null"], "minimum": 0, "maximum": 20 },
+        "transport": { "$ref": "#/$defs/transportState" }
+      },
+      "required": ["incident_id", "revision", "created_at", "updated_at", "language", "incident_location",
+                   "current_location", "patients", "patient_count", "transport"],
+      "additionalProperties": false
+    },
+
+    "capabilityStatus": { "enum": ["documented", "absent", "unknown", "conflicting"] },
+    "availabilityStatus": { "enum": ["confirmed_available", "scheduled", "unavailable", "unknown", "stale"] },
+
+    "serviceSchedule": {
+      "type": "object",
+      "properties": {
+        "timezone": { "const": "Asia/Kolkata" },
+        "always_open": { "type": "boolean" },
+        "weekly_hours": {
+          "type": "array",
+          "maxItems": 14,
+          "items": {
+            "type": "object",
+            "properties": {
+              "weekday": { "type": "integer", "minimum": 1, "maximum": 7 },
+              "opens_at": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+              "closes_at": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+            },
+            "required": ["weekday", "opens_at", "closes_at"],
+            "additionalProperties": false
+          }
+        },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true }
+      },
+      "required": ["timezone", "always_open", "weekly_hours", "evidence_ids"],
+      "additionalProperties": false,
+      "description": "Overnight intervals are allowed: closes_at earlier than opens_at means the interval ends the next day (Asia/Kolkata)."
+    },
+
+    "hospitalCapability": {
+      "type": "object",
+      "properties": {
+        "capability_code": { "$ref": "#/$defs/capabilityCode" },
+        "status": { "$ref": "#/$defs/capabilityStatus" },
+        "quantity": { "type": ["integer", "null"], "minimum": 0 },
+        "schedule": { "anyOf": [{ "$ref": "#/$defs/serviceSchedule" }, { "type": "null" }] },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true }
+      },
+      "required": ["capability_code", "status", "quantity", "schedule", "evidence_ids"],
+      "additionalProperties": false
+    },
+
+    "availabilityRecord": {
+      "type": "object",
+      "properties": {
+        "capability_code": { "$ref": "#/$defs/capabilityCode" },
+        "status": { "$ref": "#/$defs/availabilityStatus" },
+        "reported_at": { "type": ["string", "null"], "format": "date-time" },
+        "expires_at": { "type": ["string", "null"], "format": "date-time" },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true }
+      },
+      "required": ["capability_code", "status", "reported_at", "expires_at", "evidence_ids"],
+      "additionalProperties": false
+    },
+
+    "hospital": {
+      "type": "object",
+      "properties": {
+        "hospital_id": { "$ref": "#/$defs/stableId" },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "district": { "type": "string", "minLength": 1 },
+        "address": { "type": ["string", "null"] },
+        "coordinates": { "anyOf": [{ "$ref": "#/$defs/coordinates" }, { "type": "null" }] },
+        "entrance_coordinates": { "anyOf": [{ "$ref": "#/$defs/coordinates" }, { "type": "null" }] },
+        "coordinates_verified": { "type": "boolean" },
+        "ownership": { "enum": ["gov", "private", "other"] },
+        "emergency_phone": { "type": ["string", "null"] },
+        "phone_verified": { "type": "boolean" },
+        "capabilities": { "type": "array", "items": { "$ref": "#/$defs/hospitalCapability" } },
+        "availability": { "type": "array", "items": { "$ref": "#/$defs/availabilityRecord" } },
+        "designations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scheme": { "type": "string", "minLength": 1 },
+              "level": { "type": ["integer", "null"], "minimum": 1 },
+              "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true }
+            },
+            "required": ["scheme", "level", "evidence_ids"],
+            "additionalProperties": false
+          }
+        },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true }
+      },
+      "required": ["hospital_id", "name", "district", "address", "coordinates", "entrance_coordinates",
+                   "coordinates_verified", "ownership", "emergency_phone", "phone_verified", "capabilities",
+                   "availability", "designations", "evidence_ids"],
+      "additionalProperties": false,
+      "description": "Wire projection of the dataset release (dataset.schema.json). Scheme specialties and contacts are not on the wire in this revision."
+    },
+
+    "careProfile": {
+      "type": "object",
+      "properties": {
+        "profile_id": { "$ref": "#/$defs/stableId" },
+        "patient_id": { "$ref": "#/$defs/stableId" },
+        "urgency": { "enum": ["red", "yellow", "green", "unknown"] },
+        "required_capabilities": { "type": "array", "items": { "$ref": "#/$defs/capabilityCode" }, "uniqueItems": true },
+        "preferred_capabilities": { "type": "array", "items": { "$ref": "#/$defs/capabilityCode" }, "uniqueItems": true },
+        "rule_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true },
+        "rules_version": { "$ref": "#/$defs/rulesVersion" },
+        "rule_status": { "enum": ["draft", "approved"] },
+        "assessment_status": { "enum": ["complete", "insufficient_information", "professional_review_required"] }
+      },
+      "required": ["profile_id", "patient_id", "urgency", "required_capabilities", "preferred_capabilities",
+                   "rule_ids", "rules_version", "rule_status", "assessment_status"],
+      "additionalProperties": false
+    },
+
+    "routeEstimate": {
+      "type": "object",
+      "properties": {
+        "duration_s": { "type": "number", "minimum": 0 },
+        "distance_m": { "type": "number", "minimum": 0 },
+        "calculated_at": { "$ref": "#/$defs/timestamp" },
+        "estimated_arrival_at": { "$ref": "#/$defs/timestamp" },
+        "engine": { "const": "osrm" },
+        "traffic_aware": { "const": false }
+      },
+      "required": ["duration_s", "distance_m", "calculated_at", "estimated_arrival_at", "engine", "traffic_aware"],
+      "additionalProperties": false,
+      "description": "traffic_aware is const false: no live traffic claim in this release."
+    },
+
+    "referralCandidate": {
+      "type": "object",
+      "properties": {
+        "hospital_id": { "$ref": "#/$defs/stableId" },
+        "hospital_name": { "$ref": "#/$defs/localizedText" },
+        "coordinates": { "$ref": "#/$defs/coordinates" },
+        "route": { "$ref": "#/$defs/routeEstimate" },
+        "matched_capabilities": { "type": "array", "items": { "$ref": "#/$defs/capabilityCode" }, "uniqueItems": true },
+        "missing_capabilities": { "type": "array", "items": { "$ref": "#/$defs/capabilityCode" }, "uniqueItems": true },
+        "unknown_capabilities": { "type": "array", "items": { "$ref": "#/$defs/capabilityCode" }, "uniqueItems": true },
+        "availability_status": { "$ref": "#/$defs/availabilityStatus" },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true },
+        "reason_codes": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["hospital_id", "hospital_name", "coordinates", "route", "matched_capabilities",
+                   "missing_capabilities", "unknown_capabilities", "availability_status", "evidence_ids",
+                   "reason_codes", "warnings"],
+      "additionalProperties": false
+    },
+
+    "referralResult": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "patient_id": { "$ref": "#/$defs/stableId" },
+        "status": {
+          "enum": ["candidates_found", "insufficient_information", "no_eligible_candidate",
+                   "routing_unavailable", "professional_review_required"]
+        },
+        "primary": { "anyOf": [{ "$ref": "#/$defs/referralCandidate" }, { "type": "null" }] },
+        "backups": { "type": "array", "maxItems": 2, "items": { "$ref": "#/$defs/referralCandidate" } },
+        "destination_authorized": { "const": false },
+        "generated_at": { "$ref": "#/$defs/timestamp" },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" },
+        "rules_version": { "$ref": "#/$defs/rulesVersion" },
+        "demo": { "type": "boolean" }
+      },
+      "required": ["incident_id", "incident_revision", "patient_id", "status", "primary", "backups",
+                   "destination_authorized", "generated_at", "dataset_version", "rules_version", "demo"],
+      "additionalProperties": false,
+      "description": "destination_authorized is always false. A client cannot turn an engine recommendation into authenticated EMS confirmation."
+    },
+
+    "navigationRequest": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "origin": { "$ref": "#/$defs/geoFix" },
+        "destination_hospital_id": { "$ref": "#/$defs/stableId" },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" }
+      },
+      "required": ["incident_id", "origin", "destination_hospital_id", "dataset_version"],
+      "additionalProperties": false
+    },
+
+    "routeManeuver": {
+      "type": "object",
+      "properties": {
+        "instruction_code": { "$ref": "#/$defs/stableId" },
+        "road_name": { "type": ["string", "null"] },
+        "distance_m": { "type": "number", "minimum": 0 },
+        "duration_s": { "type": "number", "minimum": 0 },
+        "location": { "$ref": "#/$defs/coordinates" }
+      },
+      "required": ["instruction_code", "road_name", "distance_m", "duration_s", "location"],
+      "additionalProperties": false
+    },
+
+    "navigationRoute": {
+      "type": "object",
+      "properties": {
+        "route_id": { "$ref": "#/$defs/stableId" },
+        "destination_hospital_id": { "$ref": "#/$defs/stableId" },
+        "geometry": {
+          "type": "object",
+          "properties": {
+            "type": { "const": "LineString" },
+            "coordinates": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "type": "number" },
+                "description": "[lon, lat] per GeoJSON."
+              }
+            }
+          },
+          "required": ["type", "coordinates"],
+          "additionalProperties": false
+        },
+        "estimate": { "$ref": "#/$defs/routeEstimate" },
+        "maneuvers": { "type": "array", "items": { "$ref": "#/$defs/routeManeuver" } },
+        "generated_at": { "$ref": "#/$defs/timestamp" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["route_id", "destination_hospital_id", "geometry", "estimate", "maneuvers", "generated_at", "warnings"],
+      "additionalProperties": false
+    },
+
+    "guidanceItem": {
+      "type": "object",
+      "properties": {
+        "guidance_id": { "$ref": "#/$defs/stableId" },
+        "language": { "$ref": "#/$defs/language" },
+        "text": { "type": "string", "minLength": 1 },
+        "audio_url": { "type": ["string", "null"], "format": "uri-reference" },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true },
+        "review_status": { "enum": ["approved", "draft"] },
+        "version": { "$ref": "#/$defs/rulesVersion" }
+      },
+      "required": ["guidance_id", "language", "text", "audio_url", "evidence_ids", "review_status", "version"],
+      "additionalProperties": false
+    },
+
+    "handoverReport": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "generated_at": { "$ref": "#/$defs/timestamp" },
+        "incident_location": { "anyOf": [{ "$ref": "#/$defs/geoFix" }, { "type": "null" }] },
+        "patients": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/patient" } },
+        "care_profiles": { "type": "array", "items": { "$ref": "#/$defs/careProfile" } },
+        "referral_results": { "type": "array", "items": { "$ref": "#/$defs/referralResult" } },
+        "transport": { "$ref": "#/$defs/transportState" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" },
+        "rules_version": { "$ref": "#/$defs/rulesVersion" },
+        "demo": { "type": "boolean" }
+      },
+      "required": ["incident_id", "generated_at", "incident_location", "patients", "care_profiles",
+                   "referral_results", "transport", "uncertainties", "dataset_version", "rules_version", "demo"],
+      "additionalProperties": false
+    },
+
+    "datasetManifest": {
+      "type": "object",
+      "properties": {
+        "version": { "$ref": "#/$defs/datasetVersion" },
+        "schema_version": { "const": "2.0.0" },
+        "generated_at": { "$ref": "#/$defs/timestamp" },
+        "source_cutoff": { "type": ["string", "null"], "format": "date-time" },
+        "hospital_count": { "type": "integer", "minimum": 0 },
+        "district_count": { "type": "integer", "minimum": 0, "maximum": 38 },
+        "synthetic": { "type": "boolean" },
+        "demo": { "type": "boolean" },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "filename": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+              "url": { "type": "string" },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "size_bytes": { "type": "integer", "minimum": 0 },
+              "content_type": { "type": "string" }
+            },
+            "required": ["filename", "url", "sha256", "size_bytes", "content_type"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["version", "schema_version", "generated_at", "source_cutoff", "hospital_count",
+                   "district_count", "synthetic", "demo", "assets"],
+      "additionalProperties": false
+    },
+
+    "nearbyRequest": {
+      "type": "object",
+      "properties": {
+        "origin": { "$ref": "#/$defs/coordinates" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" }
+      },
+      "required": ["origin", "limit", "dataset_version"],
+      "additionalProperties": false
+    },
+
+    "nearbyResponse": {
+      "type": "object",
+      "properties": {
+        "hospitals": { "type": "array", "items": { "$ref": "#/$defs/hospital" } },
+        "search_complete": { "type": "boolean" },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["hospitals", "search_complete", "dataset_version", "warnings"],
+      "additionalProperties": false
+    },
+
+    "hospitalDetailsResponse": {
+      "type": "object",
+      "properties": {
+        "hospital": { "$ref": "#/$defs/hospital" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRecord" } },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" }
+      },
+      "required": ["hospital", "evidence", "dataset_version"],
+      "additionalProperties": false
+    },
+
+    "assessmentRequest": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "patient": { "$ref": "#/$defs/patient" },
+        "language": { "$ref": "#/$defs/language" },
+        "rules_version": { "$ref": "#/$defs/rulesVersion" }
+      },
+      "required": ["incident_id", "incident_revision", "patient", "language", "rules_version"],
+      "additionalProperties": false
+    },
+
+    "assessmentResponse": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "care_profile": { "$ref": "#/$defs/careProfile" },
+        "missing_observation_codes": { "type": "array", "items": { "$ref": "#/$defs/observationCode" }, "uniqueItems": true },
+        "next_question_id": { "type": ["string", "null"] },
+        "guidance_ids": { "type": "array", "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true }
+      },
+      "required": ["incident_id", "incident_revision", "care_profile", "missing_observation_codes",
+                   "next_question_id", "guidance_ids"],
+      "additionalProperties": false
+    },
+
+    "referralRequest": {
+      "type": "object",
+      "properties": {
+        "incident_id": { "$ref": "#/$defs/uuid" },
+        "incident_revision": { "type": "integer", "minimum": 0 },
+        "patient": { "$ref": "#/$defs/patient" },
+        "origin": { "$ref": "#/$defs/geoFix" },
+        "dataset_version": { "$ref": "#/$defs/datasetVersion" },
+        "rules_version": { "$ref": "#/$defs/rulesVersion" }
+      },
+      "required": ["incident_id", "incident_revision", "patient", "origin", "dataset_version", "rules_version"],
+      "additionalProperties": false,
+      "description": "The server recomputes the care profile. Client-supplied capability requirements are not accepted and are rejected by the schema."
+    },
+
+    "guidanceRequest": {
+      "type": "object",
+      "properties": {
+        "guidance_ids": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/stableId" }, "uniqueItems": true },
+        "language": { "$ref": "#/$defs/language" },
+        "rules_version": { "$ref": "#/$defs/rulesVersion" }
+      },
+      "required": ["guidance_ids", "language", "rules_version"],
+      "additionalProperties": false
+    },
+
+    "guidanceResponse": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/guidanceItem" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["items", "warnings"],
+      "additionalProperties": false
+    },
+
+    "healthResponse": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["ok", "degraded", "unavailable"] },
+        "api_version": { "const": "2.0" },
+        "dataset_version": { "type": ["string", "null"] },
+        "services": {
+          "type": "object",
+          "properties": {
+            "database": { "$ref": "#/$defs/dependencyState" },
+            "routing": { "$ref": "#/$defs/dependencyState" },
+            "voice": { "$ref": "#/$defs/dependencyState" }
+          },
+          "required": ["database", "routing", "voice"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["status", "api_version", "dataset_version", "services"],
+      "additionalProperties": false
+    },
+
+    "dependencyState": {
+      "enum": ["ready", "configured", "unavailable", "not_configured", "mock"],
+      "description": "configured means set in settings, not verified connectivity."
+    },
+
+    "apiErrorCode": {
+      "enum": ["INVALID_REQUEST", "HOSPITAL_NOT_FOUND", "ASSET_NOT_FOUND", "DATASET_VERSION_MISMATCH",
+               "RULES_VERSION_MISMATCH", "ROUTING_UNAVAILABLE", "PROVIDER_UNAVAILABLE", "REQUEST_TIMEOUT",
+               "RATE_LIMITED", "INTERNAL_ERROR"]
+    },
+
+    "apiError": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": { "$ref": "#/$defs/apiErrorCode" },
+            "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "retryable": { "type": "boolean" },
+            "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "details": { "type": "object" }
+          },
+          "required": ["code", "message", "retryable", "request_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["error"],
+      "additionalProperties": false
+    }
+  }
+}
