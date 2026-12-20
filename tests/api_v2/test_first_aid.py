@@ -20,9 +20,9 @@ import yaml
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import api.v2.first_aid as first_aid_module
 from api.v2 import install
 from api.v2.config import V2Settings
-import api.v2.first_aid as first_aid_module
 from api.v2.first_aid import (
     CARDS_PATH,
     EXPECTED_LABEL,

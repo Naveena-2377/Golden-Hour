@@ -10,7 +10,6 @@ Covers:
 
 from __future__ import annotations
 
-import asyncio
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,7 +21,12 @@ from referral_builder import DATASET, ORIGIN_LAT, ORIGIN_LON, RULES, TS, build_r
 from api.v2 import install
 from api.v2.config import V2Settings
 from api.v2.incidents import IncidentService, IncidentStore
-from api.v2.referral_engine import ClinicalGate, RealReferralService, ReferralConfig, load_capability_codes
+from api.v2.referral_engine import (
+    ClinicalGate,
+    RealReferralService,
+    ReferralConfig,
+    load_capability_codes,
+)
 from api.v2.repository import SqliteHospitalRepository
 from core_v2.errors import RoutingUnavailable
 

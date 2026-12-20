@@ -658,7 +658,7 @@ class GuidanceRouteRequest(WireModel):
     rules_version: RulesVersion | None = None
 
     @model_validator(mode="after")
-    def _one_form(self) -> "GuidanceRouteRequest":
+    def _one_form(self) -> GuidanceRouteRequest:
         if self.report is not None:
             if self.guidance_ids is not None or self.rules_version is not None:
                 raise ValueError("a first-aid report takes report and language only")
