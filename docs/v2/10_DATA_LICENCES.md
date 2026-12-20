@@ -44,3 +44,19 @@ The registry PDFs contain personal contact fields, including email addresses and
 ## Consequence for the release
 
 Public distribution is blocked while any of the nine sources is UNKNOWN. The release manifest records `public_distribution_allowed` and lists the blocking sources. See `data_v2/release.py` (`SOURCE_REDISTRIBUTION_STATUS` and `distribution_gate`).
+
+## Status update 2026-12-20: hospital capability enrichment sources (WS7)
+
+Checked on 2026-12-20. This section records status only. It does not grant any licence.
+
+| Source id | Publisher | URL | Robots / terms check | Licence status | Use in this run |
+|---|---|---|---|---|---|
+| `CMCHIS_TPA_EMPANELMENT_2026_12_19` (`tpa-hospitals-2026-12-19.csv`) | CMCHIS, Tamil Nadu | https://cmchistn.com/empanelment | Earlier terms check (2026-12-19) found no terms text. Not re-checked. | UNKNOWN (`permission_unresolved_local_only`) | Specialty scheme flags only, mapped through `config/v2/aliases.yaml`. Local, not published. |
+| TN Health and Family Welfare policy note 2024-25 (`cms.tn.gov.in/cms_migrated/document/docfiles/hfw_e_pn_2024_25.pdf`) | Government of Tamil Nadu | as given | `cms.tn.gov.in/robots.txt` returns 404 (no file). Reuse terms not stated in the fetched text. | UNKNOWN | Read for context only. Aggregate counts (for example "94 TAEI centres"). Not attributed to any named hospital, so not used as row evidence. |
+| MoHFW Trauma Care facilities list (`main.mohfw.gov.in/sites/default/files/List%20of%20Trauma%20Care.pdf`) | MoHFW | as given | Not reachable: DNS lookup failed from this environment (2026-12-20). robots.txt not checked. | UNKNOWN | Not used. Blocked by connectivity. |
+| TN medical college sites (`tmctnj.tn.gov.in`, `kmc.tn.gov.in`, `mmcrgggh.tn.gov.in`) | Medical colleges, Tamil Nadu | as given | robots.txt not fetched. Hosts timed out at connect (2026-12-20). | UNKNOWN | Not used. Blocked by connectivity. |
+| `cmccbe.ac.in`, `tvmc.ac.in` | Colleges (Coimbatore, Tirunelveli) | as given | robots.txt for cmccbe allows crawling. tvmc is a JavaScript shell with no text in the HTML. | UNKNOWN | Not used. Coimbatore site identity is ambiguous (not confirmed as the government college). |
+
+Aggregators, review sites and news reports were not used as capability evidence.
+
+Result: no web snapshot passed the verification rules in `scripts/v2/enrich_sources_web.py` on 2026-12-20. Scheme-specialty rows come from the local CMCHIS list only. No emergency or trauma capability has documented evidence yet.

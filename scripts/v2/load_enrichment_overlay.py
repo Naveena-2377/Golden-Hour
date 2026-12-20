@@ -56,6 +56,12 @@ CREATE TABLE IF NOT EXISTS identity_review (
     top_score TEXT NOT NULL,
     merge_performed TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS release_link (
+    hospital_id TEXT PRIMARY KEY,
+    release_hospital_id TEXT NOT NULL,
+    release_dataset_version TEXT NOT NULL,
+    method TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS source_registry (
     source_id TEXT PRIMARY KEY,
     file TEXT NOT NULL,
@@ -82,8 +88,40 @@ def _read(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
-def build_overlay(enriched_dir: Path, db_path: Path) -> dict[str, int]:
-    """Rebuild the overlay from scratch. Returns row counts per table."""
+def release_links(hospitals: list[dict[str, str]], release_db: Path) -> tuple[str, list[tuple[str, str, str, str]]]:
+    """Map overlay hospital ids to release hospital ids (read-only).
+
+    Only one join is used: the NK48 source row (nk48_source_row) against the release external id namespace
+    nk48_row_id. A row links only when that source row maps to exactly one release hospital. The CMCHIS entity
+    code is not used here because 37 of its codes map to more than one release hospital.
+    Returns (release dataset version, [(overlay id, release id, dataset version, method)]).
+    """
+    uri = release_db.resolve().as_uri() + "?mode=ro"
+    rel = sqlite3.connect(uri, uri=True)
+    try:
+        version = rel.execute("SELECT dataset_version FROM v2_dataset_release").fetchone()[0]
+        by_source: dict[str, set[str]] = {}
+        for value, hospital_id in rel.execute(
+            "SELECT value, hospital_id FROM v2_external_id WHERE namespace = 'nk48_row_id'"
+        ):
+            by_source.setdefault(value, set()).add(hospital_id)
+    finally:
+        rel.close()
+    links = []
+    for h in hospitals:
+        source_row = (h.get("nk48_source_row") or "").strip()
+        targets = by_source.get(source_row, set())
+        if source_row and len(targets) == 1:
+            links.append((h["hospital_id"], next(iter(targets)), version, "nk48_source_row=nk48_row_id"))
+    return version, links
+
+
+def build_overlay(enriched_dir: Path, db_path: Path, release_db: Path | None = None) -> dict[str, int]:
+    """Rebuild the overlay from scratch. Returns row counts per table.
+
+    With release_db, release_link is filled so the loader can attach facts to release hospital ids. Without it,
+    release_link is empty and the loader reports the overlay as unavailable until it is rebuilt with release_db.
+    """
     hospitals = _read(enriched_dir / "Tamil_Nadu_Trauma_Care_Hospitals_Enriched.csv")
     evidence = _read(enriched_dir / "Capability_Evidence.csv")
     review = _read(enriched_dir / "Hospital_Identity_Review.csv")
@@ -96,6 +134,9 @@ def build_overlay(enriched_dir: Path, db_path: Path) -> dict[str, int]:
     con = sqlite3.connect(tmp)
     try:
         con.executescript(SCHEMA)
+        if release_db is not None:
+            _, links = release_links(hospitals, release_db)
+            con.executemany("INSERT INTO release_link VALUES (?, ?, ?, ?)", links)
         con.executemany(
             "INSERT INTO hospital_enrichment VALUES (?, ?, ?, ?, ?, ?, ?)",
             [
@@ -179,8 +220,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--enriched-dir", type=Path, default=ENRICHED_DIR)
     parser.add_argument("--db", type=Path, default=OVERLAY_DB)
+    parser.add_argument(
+        "--release-db",
+        type=Path,
+        default=None,
+        help="release database (read-only) used to link overlay ids to release hospital ids",
+    )
     args = parser.parse_args(argv)
-    counts = build_overlay(args.enriched_dir, args.db)
+    counts = build_overlay(args.enriched_dir, args.db, args.release_db)
     print(f"overlay written to {args.db}")
     for table, n in counts.items():
         print(f"  {table}: {n}")
