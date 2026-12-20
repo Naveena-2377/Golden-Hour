@@ -19,7 +19,7 @@ Owner delegated decisions to the engineering lead on 2026-12-20. These rules and
 |---|---|---|---|
 | D1 | Demo label on release and pack | Cleared (`demo=false`) on the release, manifest and validator. Unapproved rules are labelled `MOCK RULE, NOT CLINICAL` inside the pack. | Owner instruction. The rule label keeps clinical restriction visible without the demo flag. |
 | D2 | Pack guard | Non-demo packs are allowed with unapproved rules, but only with the MOCK label. | Replaces the earlier refusal. Keeps the safety property that unapproved rules are never shown unlabelled. |
-| D3 | Bystander first aid | Stays unavailable (explicit `not_configured`). | Clinical content. No approval exists. |
+| D3 | Bystander first aid | Revised 2026-12-20 on owner instruction. Sourced cards only: text copied verbatim from downloaded published first-aid manuals, with source, date and hash. The in-app model selects a card from a closed list and never writes instruction text. Each card is labelled "published guidance, not clinically approved for this app". No matching card means an explicit unavailable state. | Owner decision. Grounding in published text and a closed-list selection keep model output out of the instructions themselves. |
 | D4 | Hospital availability (beds, staff) | Not shown. The app states that no live availability source exists. | No source. Showing a number would be fabricated. |
 | D5 | Way 1 (ambulance) | Candidates come from the referral service. Destination change needs a recorded instruction. | Spec section 5. |
 | D6 | Way 2 (EMS-directed live navigation) | Requires recorded EMS advice and a confirmed destination. Otherwise 409. | Spec section 5, item 20. |
