@@ -65,27 +65,27 @@ SOURCES = [
 
 # Numeric hospital-level fields (never capability rows).
 NUMERIC_PATTERNS = {
-    "total_beds": re.compile(r"\b(?:total\s+(?:number\s+of\s+)?(?:in-?patient\s+)?beds|bed\s+strength)\b[^\d\n]{0,40}(\d[\d,]*)", re.I),
-    "icu_beds_total": re.compile(r"\b(?:icu|intensive\s+care)\s+beds?\b[^\d\n]{0,40}(\d[\d,]*)", re.I),
-    "doctors_count": re.compile(r"\b(?:number\s+of\s+(?:qualified\s+)?doctors|doctors?\s+on\s+(?:rolls|staff))\b[^\d\n]{0,40}(\d[\d,]*)", re.I),
+    "total_beds": re.compile(r"\b(?:total\s+(?:number\s+of\s+)?(?:in-?patient\s+)?beds|bed\s+strength)\b[^\d\n]{0,40}(\d[\d,]*)", re.IGNORECASE),
+    "icu_beds_total": re.compile(r"\b(?:icu|intensive\s+care)\s+beds?\b[^\d\n]{0,40}(\d[\d,]*)", re.IGNORECASE),
+    "doctors_count": re.compile(r"\b(?:number\s+of\s+(?:qualified\s+)?doctors|doctors?\s+on\s+(?:rolls|staff))\b[^\d\n]{0,40}(\d[\d,]*)", re.IGNORECASE),
 }
 # Presence phrases mapped to vocabulary codes in config/v2/capabilities.yaml.
 CAPABILITY_PATTERNS = {
-    "icu": re.compile(r"\bICU\b|intensive\s+care\s+unit", re.I),
-    "critical_care": re.compile(r"\bcritical\s+care\b", re.I),
-    "trauma_care": re.compile(r"\btrauma\s+care\b", re.I),
-    "emergency_department": re.compile(r"\bemergency\s+(?:department|ward|services?)\b", re.I),
-    "cardiology": re.compile(r"\bcardiology\b", re.I),
-    "neurology": re.compile(r"\bneurology\b", re.I),
-    "neurosurgery": re.compile(r"\bneurosurg", re.I),
-    "orthopaedics": re.compile(r"\borth(?:o)?paed", re.I),
-    "nephrology": re.compile(r"\bnephrolog", re.I),
-    "neonatology": re.compile(r"\bneonatolog", re.I),
-    "paediatrics": re.compile(r"\bpaediatric|\bpediatric", re.I),
-    "anaesthesia": re.compile(r"\banaesthe|\banesthe", re.I),
-    "general_surgery": re.compile(r"\bgeneral\s+surgery\b", re.I),
+    "icu": re.compile(r"\bICU\b|intensive\s+care\s+unit", re.IGNORECASE),
+    "critical_care": re.compile(r"\bcritical\s+care\b", re.IGNORECASE),
+    "trauma_care": re.compile(r"\btrauma\s+care\b", re.IGNORECASE),
+    "emergency_department": re.compile(r"\bemergency\s+(?:department|ward|services?)\b", re.IGNORECASE),
+    "cardiology": re.compile(r"\bcardiology\b", re.IGNORECASE),
+    "neurology": re.compile(r"\bneurology\b", re.IGNORECASE),
+    "neurosurgery": re.compile(r"\bneurosurg", re.IGNORECASE),
+    "orthopaedics": re.compile(r"\borth(?:o)?paed", re.IGNORECASE),
+    "nephrology": re.compile(r"\bnephrolog", re.IGNORECASE),
+    "neonatology": re.compile(r"\bneonatolog", re.IGNORECASE),
+    "paediatrics": re.compile(r"\bpaediatric|\bpediatric", re.IGNORECASE),
+    "anaesthesia": re.compile(r"\banaesthe|\banesthe", re.IGNORECASE),
+    "general_surgery": re.compile(r"\bgeneral\s+surgery\b", re.IGNORECASE),
 }
-ADDRESS_PATTERN = re.compile(r"\baddress\s*[:\-]\s*(.{5,200})", re.I)
+ADDRESS_PATTERN = re.compile(r"\baddress\s*[:\-]\s*(.{5,200})", re.IGNORECASE)
 
 
 def _norm(s: str) -> str:
@@ -160,7 +160,7 @@ def step_text() -> dict:
 
 def load_pages(text: str) -> list[tuple[int, str]]:
     """Parse the saved text (with page markers) into (page_number, page_text)."""
-    chunks = re.split(r"^=== PAGE (\d+) ===\n", text, flags=re.M)
+    chunks = re.split(r"^=== PAGE (\d+) ===\n", text, flags=re.MULTILINE)
     return [(int(chunks[i]), chunks[i + 1]) for i in range(1, len(chunks), 2)]
 
 
@@ -262,9 +262,15 @@ def build_rows(accepted: list[dict], pages: list[tuple[int, str]], source: dict,
             refused.append({"source_id": source["source_id"], "page": acc["page"], "reason": "quote not in saved text"})
             continue
         locator = f"page {acc['page']}"
-        base = dict(release_hospital_id=acc["release_hospital_id"], source_id=source["source_id"],
-                    source_locator=locator, quote=quote, source_date=source["date"],
-                    licence_status=LICENCE_STATUS, identity_confidence=acc["confidence"])
+        base = {
+            "release_hospital_id": acc["release_hospital_id"],
+            "source_id": source["source_id"],
+            "source_locator": locator,
+            "quote": quote,
+            "source_date": source["date"],
+            "licence_status": LICENCE_STATUS,
+            "identity_confidence": acc["confidence"],
+        }
         for field, pat in NUMERIC_PATTERNS.items():
             m = pat.search(quote)
             if m:
@@ -283,7 +289,7 @@ def build_rows(accepted: list[dict], pages: list[tuple[int, str]], source: dict,
                 continue
             evidence.append({**base, "evidence_id": _evid_id(source["source_id"], locator, quote, code),
                              "capability_code": code, "field": "", "value": "stated"})
-        if re.search(r"\bNABH\b|\bNABL\b|\bJCI\b|accredit", quote, re.I):
+        if re.search(r"\bNABH\b|\bNABL\b|\bJCI\b|accredit", quote, re.IGNORECASE):
             unmapped.append({"source_id": source["source_id"], "page": acc["page"], "term": "accreditation"})
     return evidence, numeric, unmapped, refused
 
