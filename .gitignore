@@ -18,3 +18,9 @@ MY Execution Plan.md
 M2 Context Notes.md
 # demo-001 statewide release: SQLite file is ~99 MB (> 40 MB). Rebuild with scripts/v2/build_statewide_release.py
 data/statewide/releases/*/*.db
+
+# Downloaded enrichment sources with unresolved redistribution permission: local only, never committed.
+data/statewide/raw/downloads-2026-12-20/
+
+# Enrichment outputs derived from unresolved-permission sources: local only, never committed.
+data/statewide/enriched/
