@@ -1,0 +1,146 @@
+# Bystander first-aid instruction cards. Owner: M2 (decision 2026-12-20).
+#
+# Each card is copied verbatim from a downloaded, named source. The model only SELECTS a card_id from this
+# closed list. It never writes, edits or paraphrases text. A card exists only where the source covers the
+# scenario. No gap is filled from memory. Snapshots are local (git-ignored) and are not committed; the
+# verifier in tests/api_v2/test_first_aid.py checks every passage against the saved text snapshot.
+#
+# Each passage must be an exact substring of the source text snapshot after whitespace is collapsed.
+schema_version: 1
+label: "Published first-aid guidance. Not clinically approved for this app. Follow the instructions of the 108 operator or the ambulance team first."
+emergency_number: "108"
+
+sources:
+  - source_id: ifrc_first_aid_guidelines_2020
+    name: "International first aid, resuscitation, and education guidelines 2020"
+    publisher: "International Federation of Red Cross and Red Crescent Societies (IFRC)"
+    url: "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf"
+    language: en
+    retrieved_on: "2026-12-20"
+    robots_check: "https://www.ifrc.org/robots.txt fetched 2026-12-20: no Disallow rule covers /sites/default/files/."
+    licence_status: >-
+      Stated in the document: copies may be made for non-commercial use providing the source is acknowledged.
+      Commercial use is not granted. Owner review required before any release beyond this prototype.
+    snapshot_pdf: "data/statewide/raw/downloads-2026-12-20/guidance/ifrc_gfarc_guidelines_2020_en.pdf"
+    snapshot_pdf_sha256: "e14ab9dbc492a5b6f61ac11cfcddbb5e327cb7690ae9006ac5f9b4c308af3ec7"
+    snapshot_text: "data/statewide/raw/downloads-2026-12-20/guidance/ifrc_gfarc_guidelines_2020_en.txt"
+    snapshot_text_sha256: "7aa6282b7cd3de32a3ced4764cd9328a07ed669b4cb14884d3d2a01109ac98b9"
+
+cards:
+  - card_id: fa_unconscious_breathing
+    scenario: unconscious_but_breathing
+    title: "Unresponsive and breathing normally"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Unresponsiveness: First aid steps (person breathing normally)"
+    language: en
+    passages:
+      - "Move them onto their side and tilt their head back (or into a neutral position if it is a baby) to maintain an open airway."
+      - "Access emergency medical services (EMS)."
+      - "Monitor the person for any changes in their breathing or level of response."
+
+  - card_id: fa_not_breathing_cpr
+    scenario: not_breathing_cpr
+    title: "Unresponsive and abnormal breathing (adolescent and adult)"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Unresponsiveness: First aid steps (breathing abnormal or not breathing)"
+    language: en
+    passages:
+      - "Immediately ask bystanders to access emergency medical services (EMS), or if you are alone access EMS yourself."
+      - "Begin chest compressions without delay; push down on the centre of the person’s chest at a fast and regular rate"
+      - "Continue to give chest compressions unless otherwise instructed to pause"
+
+  - card_id: fa_severe_bleeding
+    scenario: severe_bleeding
+    title: "Severe bleeding"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Severe bleeding: First aid steps"
+    language: en
+    passages:
+      - "Ask the person to apply direct pressure to their own bleed with their hands."
+      - "Help the person to lie down."
+      - "Access emergency medical services."
+      - "Apply direct pressure to the bleed. If blood soaks through the dressing, apply a second dressing over the first one, applying greater pressure."
+
+  - card_id: fa_choking
+    scenario: choking
+    title: "Choking (adults and children)"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Choking: First aid steps (adults and children)"
+    language: en
+    passages:
+      - "Encourage the person to cough to clear the blockage."
+      - "If the person cannot cough, speak or breathe, give up to five firm blows between their shoulder blades."
+      - "If the back blows are unsuccessful, give up to five abdominal thrusts by putting your fist between their ribs and their belly button and pulling it sharply inward and upward using the other hand."
+      - "If the abdominal thrusts are unsuccessful, immediately access emergency medical services (EMS)."
+
+  - card_id: fa_burns
+    scenario: burns
+    title: "Burns"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Burns: First aid steps"
+    language: en
+    passages:
+      - "Cool the burn with clean running water for at least 10 minutes, ideally 20 minutes."
+      - "Access emergency medical services (EMS) if the burn is large, deep or close to the face, mouth or throat or genital area, or if it is the result of chemical products, electricity or flames."
+      - "After cooling, cover it with a dressing that maintains moisture, contours easily to the wound and is non-stick (e.g., hydrogel)."
+
+  - card_id: fa_fracture
+    scenario: fracture
+    title: "Fractures, sprains and strains"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Fractures, sprains and strains: First aid steps"
+    language: en
+    passages:
+      - "Help the person to keep the injury still."
+      - "Support the injury in a comfortable position to prevent any movement."
+      - "Apply ice or something cold for up to 20 minutes."
+
+  - card_id: fa_suspected_spinal_injury
+    scenario: suspected_spinal_injury
+    title: "Spinal injury"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Spinal injury: First aid steps"
+    language: en
+    passages:
+      - "If the person is responsive and alert, reassure them and ask them to stay as still as possible."
+      - "Access emergency medical services (EMS)."
+      - "Ensure minimal handling or movement of the person at all times."
+
+  - card_id: fa_seizure
+    scenario: seizure
+    title: "Seizure"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Seizure: First aid steps"
+    language: en
+    passages:
+      - "Protect the person from harm by moving any nearby objects that may hurt them."
+      - "Place soft padding (e.g., a cushion or sweater) under the person’s head to protect it."
+      - "Do not restrain the person."
+      - "Access emergency medical services (EMS) in any of the following cases:"
+      - "the seizure lasts more than five consecutive minutes"
+
+  - card_id: fa_heat_illness
+    scenario: heat_illness
+    title: "Hyperthermia (heat exhaustion and heatstroke)"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Hyperthermia: First aid steps"
+    language: en
+    passages:
+      - "Advise the person to stop all physical activity."
+      - "Help them to rest in a cool place and to remove any excess clothing."
+      - "If the person is showing signs of severe hyperthermia, (see signs above), immediately start cooling them down."
+      - "Give them some water to drink."
+
+  - card_id: fa_poisoning
+    scenario: poisoning
+    title: "Poisoning"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Poisoning: First aid steps"
+    language: en
+    passages:
+      - "Help the person to reduce or stop further exposure to the poison."
+      - "Access the poison control centre (or local equivalent) or EMS and tell them as much as you can. Follow their instructions."
+
+# Scenarios with no sourced card (no card exists; the API returns unavailable):
+#   other_or_unsure (no source gives a sourced instruction for an unclear situation)
+#   Tamil ("ta", "tanglish") for every scenario (no official Tamil source downloaded)
