@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pipeline._common import PackValidationError, RoutingError  # noqa: E402
-from api.v2.enrichment import load_overlay  # noqa: E402
-from pipeline.v2_pack import build_region_pack, make_osrm_client, overlay_for_scope  # noqa: E402
+from api.v2.enrichment import load_overlay
+from pipeline._common import PackValidationError, RoutingError
+from pipeline.v2_pack import build_region_pack, make_osrm_client, overlay_for_scope
 
 DEFAULT_RELEASE_DB = ROOT / "data" / "statewide" / "releases" / "demo-001" / "tamil_nadu_hospitals.db"
 DEFAULT_OVERLAY_DB = ROOT / "data" / "statewide" / "enriched" / "overlay.sqlite"

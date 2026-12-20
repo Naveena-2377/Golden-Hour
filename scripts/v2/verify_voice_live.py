@@ -24,7 +24,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from dotenv import dotenv_values  # noqa: E402
+from dotenv import dotenv_values
 
 # Synthetic input sentences. Tamil: "I have difficulty breathing." English: same meaning.
 CASES = (

@@ -26,8 +26,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from pipeline._common import RoutingError  # noqa: E402
-from pipeline.statewide_gap import DEFAULT_SPACING_DEG, run_statewide_gap  # noqa: E402
+from pipeline._common import RoutingError
+from pipeline.statewide_gap import DEFAULT_SPACING_DEG, run_statewide_gap
 
 DEFAULT_RELEASE_DB = REPO_ROOT / "data/statewide/releases/demo-001/tamil_nadu_hospitals.db"
 DEFAULT_OUT_DIR = REPO_ROOT / "data/out/gaps/statewide"

@@ -86,7 +86,7 @@ def sha256_hex(data: bytes) -> str:
 
 
 def _round_half_away(value: float) -> int:
-    return int(math.floor(value + 0.5)) if value >= 0 else -int(math.floor(-value + 0.5))
+    return math.floor(value + 0.5) if value >= 0 else -math.floor(-value + 0.5)
 
 
 def _readonly(path: str | os.PathLike[str]) -> sqlite3.Connection:

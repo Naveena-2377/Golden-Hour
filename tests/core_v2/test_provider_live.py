@@ -16,8 +16,8 @@ from typing import Any
 import httpx
 import pytest
 
-from api.v2.security import StartupConfigError, validate_startup
 from api.v2.config import V2Settings
+from api.v2.security import StartupConfigError, validate_startup
 from core_v2.errors import InvalidRequest, ProviderUnavailable, RequestTimeout, VoiceProtocolError
 from core_v2.providers import (
     AnthropicLLMExtractor,

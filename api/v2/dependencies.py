@@ -19,16 +19,16 @@ from typing import Any
 from fastapi import Request
 
 from api.v2.config import V2Settings
+from api.v2.enrichment import overlay_for_path
 from api.v2.errors import ServiceNotConfigured
 from api.v2.navigation_real import RealNavigationService
+from api.v2.referral_engine import build_real_referral_service
 from api.v2.release_manifest import (
     RELEASES_ROOT,
     REPO_ROOT,
     ManifestOverlayRepository,
     load_release_manifest,
 )
-from api.v2.enrichment import overlay_for_path
-from api.v2.referral_engine import build_real_referral_service
 from api.v2.repository import SqliteHospitalRepository
 from api.v2.routing_osrm import OsrmRoutingClient
 from core_v2.mocks import (

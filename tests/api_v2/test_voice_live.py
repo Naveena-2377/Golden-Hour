@@ -14,8 +14,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import api.v2.routes.assessment as assessment_route
-from api.v2.config import V2Settings
 from api.v2 import install
+from api.v2.config import V2Settings
 from api.v2.voice_gateway import get_voice_service_for_ws
 from core_v2.providers import ExtractionResult
 from core_v2.providers.llm import validate_extraction_output

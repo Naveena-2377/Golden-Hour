@@ -14,6 +14,7 @@ import re
 
 import httpx
 import pytest
+import yaml
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -32,8 +33,6 @@ from api.v2.first_aid import (
 from api.v2.routes.guidance import get_first_aid_selector
 from core_v2.errors import ProviderUnavailable
 from core_v2.providers.llm import ANTHROPIC_URL, AnthropicLLMExtractor, InvalidModelOutput
-
-import yaml
 
 CARDS = load_cards()
 LABEL_TEXT = "Published first-aid guidance. Not clinically approved for this app. Follow the instructions of the 108 operator or the ambulance team first."

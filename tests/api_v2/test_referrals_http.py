@@ -14,14 +14,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
+from referral_builder import DATASET, ORIGIN_LAT, ORIGIN_LON, RULES, TS, build_release
+from test_referrals_engine import FakeRouting, documented, hospital, make_service
 
 from api.v2 import install
-from api.v2.config import V2Settings, load_settings
+from api.v2.config import V2Settings
 from api.v2.dependencies import get_referral_service
 from api.v2.referral_engine import ClinicalGate, load_capability_codes
 from core_v2.errors import RoutingUnavailable
-from referral_builder import DATASET, ORIGIN_LAT, ORIGIN_LON, RULES, TS, build_release
-from test_referrals_engine import TEST_CONFIG, FakeRouting, documented, hospital, make_service
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = json.loads((ROOT / "contracts" / "v2" / "domain.schema.json").read_text(encoding="utf-8"))

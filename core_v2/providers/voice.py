@@ -29,7 +29,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from core_v2.errors import CoreError, InvalidRequest, ProviderUnavailable, RequestTimeout, VoiceProtocolError
+from core_v2.errors import (
+    InvalidRequest,
+    ProviderUnavailable,
+    RequestTimeout,
+    VoiceProtocolError,
+)
 from core_v2.interfaces import VoiceSession
 from core_v2.providers.base import (
     ENABLE_REAL_VOICE_ENV,

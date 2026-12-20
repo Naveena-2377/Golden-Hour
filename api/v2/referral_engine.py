@@ -33,6 +33,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +42,12 @@ import yaml
 from api.v2.errors import ServiceNotConfigured
 from api.v2.release_manifest import REPO_ROOT
 from api.v2.repository import MAX_SEARCH_DISTANCE_M
-from core_v2.errors import DatasetVersionMismatch, InvalidRequest, RoutingUnavailable, RulesVersionMismatch
+from core_v2.errors import (
+    DatasetVersionMismatch,
+    InvalidRequest,
+    RoutingUnavailable,
+    RulesVersionMismatch,
+)
 from core_v2.geo import haversine_m
 
 Wire = dict[str, Any]
@@ -113,7 +119,7 @@ def load_capability_codes(path: Path = VOCABULARY_PATH) -> frozenset[str]:
 def load_referral_config(path: Path = REFERRAL_CONFIG_PATH) -> ReferralConfig:
     search = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("search") or {}
     radii = tuple(float(r) for r in search.get("radii_m") or ())
-    if not radii or any(b <= a for a, b in zip(radii, radii[1:])):
+    if not radii or any(b <= a for a, b in pairwise(radii)):
         raise ReferralConfigError("search.radii_m must be a non-empty, strictly ascending list")
     if not 0 < radii[-1] <= MAX_SEARCH_DISTANCE_M:
         raise ReferralConfigError(f"search.radii_m maximum must be in (0, {MAX_SEARCH_DISTANCE_M:.0f}]")

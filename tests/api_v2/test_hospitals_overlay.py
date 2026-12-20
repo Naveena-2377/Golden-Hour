@@ -330,8 +330,9 @@ def test_overlay_linked_to_another_release_is_unavailable_not_unknown(tmp_path, 
 # ---- real mode against an imported synthetic release -------------------------------------------
 def test_real_mode_detail_and_health_with_overlay(tmp_path, monkeypatch):
     """Import a synthetic release, link the overlay to its hospital ids, and serve in real mode."""
-    from api.v2.importer import import_release
     from release_builder import synthetic_release, write_release
+
+    from api.v2.importer import import_release
 
     release_dir = write_release(tmp_path / "release-demo-001", synthetic_release("demo-001"))
     db = tmp_path / "golden-v2.db"

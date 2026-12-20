@@ -14,13 +14,14 @@ from pathlib import Path
 
 import pytest
 import yaml
+from referral_builder import DATASET, ORIGIN_LAT, ORIGIN_LON, RULES, TS, build_release
 
 from api.v2.errors import ServiceNotConfigured
 from api.v2.models import ReferralResult
 from api.v2.referral_engine import (
-    NO_ELIGIBLE_MESSAGE,
     ETA_UNAVAILABLE_LIMIT,
     ETA_UNAVAILABLE_ROUTING,
+    NO_ELIGIBLE_MESSAGE,
     ClinicalGate,
     RealReferralService,
     ReferralConfig,
@@ -28,10 +29,14 @@ from api.v2.referral_engine import (
     load_referral_config,
     load_rules_version,
 )
-from api.v2.repository import SqliteHospitalRepository
-from core_v2.errors import DatasetVersionMismatch, InvalidRequest, RoutingUnavailable, RulesVersionMismatch
-from referral_builder import DATASET, ORIGIN_LAT, ORIGIN_LON, RULES, TS, build_release
 from api.v2.release_manifest import REPO_ROOT
+from api.v2.repository import SqliteHospitalRepository
+from core_v2.errors import (
+    DatasetVersionMismatch,
+    InvalidRequest,
+    RoutingUnavailable,
+    RulesVersionMismatch,
+)
 
 INCIDENT = "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90"
 TEST_CONFIG = ReferralConfig(radii_m=(10_000.0, 25_000.0, 50_000.0), max_route_checks=15,
