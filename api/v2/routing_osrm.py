@@ -1,4 +1,4 @@
-"""Real road routing through OSRM. Prototype / demo.
+"""Real road routing through OSRM. Prototype.
 
 Implements the core_v2 routing contract (estimate(origin, destination) -> wire dict). The result is a
 road estimate from the OSRM car profile, labelled engine="osrm". It is never a straight-line estimate.

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from api.v2.routes import assessment, assets, guidance, health, hospitals, navigation, referrals
+from api.v2.routes import assessment, assets, gaps_statewide, guidance, health, hospitals, incidents, navigation, referrals
 
 router = APIRouter()
-for _module in (health, assets, hospitals, assessment, referrals, navigation, guidance):
+for _module in (health, assets, hospitals, assessment, referrals, navigation, guidance, incidents, gaps_statewide):
     router.include_router(_module.router)

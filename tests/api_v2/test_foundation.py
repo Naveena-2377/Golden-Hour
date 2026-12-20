@@ -109,7 +109,9 @@ def test_real_mode_reports_database_configured_and_never_ready(monkeypatch):
     monkeypatch.setenv("OSRM_URL", "http://osrm.test:5000")  # real mode refuses to start without it
     settings = V2Settings(service_mode="real", database_url="sqlite:///unused.db")
     body = TestClient(_app(settings)).get("/v2/health").json()
-    assert body["services"] == {"database": "configured", "routing": "not_configured", "voice": "not_configured"}
+    # overlay is reported in real mode. It is not_configured here because HOSPITAL_OVERLAY_PATH is unset.
+    assert body["services"] == {"database": "configured", "routing": "not_configured", "voice": "not_configured",
+                                "overlay": "not_configured"}
     assert body["dataset_version"] is None
     assert body["status"] == "degraded"
     assert "ready" not in body["services"].values()

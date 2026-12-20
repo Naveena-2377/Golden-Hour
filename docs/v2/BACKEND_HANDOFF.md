@@ -56,7 +56,7 @@ Set these in `.env` (never commit it). The template is `.env.example`.
 | `POST /v2/hospitals/nearby` | core_v2 mock repository | Implemented from the imported database (SQLite repository) |
 | `GET /v2/hospitals/{hospital_id}` | core_v2 mock repository | Implemented from the imported database |
 | `POST /v2/assessment` | core_v2 mock rule. MOCK RULE, NOT CLINICAL | 503 `PROVIDER_UNAVAILABLE` (not wired) |
-| `POST /v2/referrals/evaluate` | core_v2 mock. Not the real referral rules | 503 (not wired) |
+| `POST /v2/referrals/evaluate` | Real mode: `api/v2/referral_engine.py`. Explicit `care_requirements` (user_selected, vocabulary only, never inferred from observations). Capability comparison (documented / absent / unknown / conflicting, with evidence IDs), progressive radius from `config/v2/referral.yaml`, OSRM road ETA (`eta_status: unavailable` when routing is down, never a straight-line ETA). `CLINICAL_RULES_APPROVED` defaults to false: ranked candidates and exclusions only, `clinical_rules: not_approved`, no primary. Approval true with no approved rules file fails closed with 503. Mock mode: core_v2 mock, placeholder rules. | Real mode: 503 not_configured when the release DB or OSRM is not configured. Approval true without an approved rules file: 503 PROVIDER_UNAVAILABLE. Contract change request to the lead: additive optional fields and a nullable `route` in `contracts/v2/domain.schema.json` and the `api.types.ts` mirror. |
 | `POST /v2/navigation/route` | core_v2 mock routing. No real OSRM client | 503 (not wired) |
 | `POST /v2/guidance` | core_v2 mock guidance | 503 (not wired) |
 | `WS /v2/ws/voice` | Mock voice service (synthetic transcript and audio, labelled MOCK) | Not wired. The handler raises, so the socket fails |

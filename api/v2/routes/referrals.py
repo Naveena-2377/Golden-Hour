@@ -1,8 +1,10 @@
 """POST /v2/referrals/evaluate. Owner: M2.
 
-The client sends the patient and origin only. ReferralRequest rejects any other field, so care
-requirements cannot come from the client. The service recomputes them. destination_authorized is
-always false (enforced by the ReferralResult model). No eligible candidate is a 200 result, not an error.
+The client sends the patient, origin and optional care_requirements (the caller's explicit choice from the
+capability vocabulary, requirements_source "user_selected"). Requirements are never inferred from observations.
+Client-side required_capabilities and preferred_capabilities are rejected. destination_authorized is always
+false (enforced by the ReferralResult model). No eligible candidate is a 200 result, not an error.
+Real mode engine: api/v2/referral_engine.py.
 """
 from __future__ import annotations
 

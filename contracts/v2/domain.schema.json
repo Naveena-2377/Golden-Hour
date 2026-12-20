@@ -773,6 +773,131 @@
       "additionalProperties": false,
       "description": "traffic_aware is const false: no live traffic claim in this release."
     },
+    "careRequirements": {
+      "type": "object",
+      "properties": {
+        "codes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/capabilityCode"
+          },
+          "uniqueItems": true
+        },
+        "requirements_source": {
+          "const": "user_selected"
+        }
+      },
+      "required": [
+        "codes",
+        "requirements_source"
+      ],
+      "additionalProperties": false,
+      "description": "Care requirements supplied explicitly by the caller from the capability vocabulary. Never inferred from observations or by a language model."
+    },
+    "referralExclusionReason": {
+      "type": "object",
+      "properties": {
+        "capability_code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/capabilityCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "enum": [
+            "capability_absent",
+            "capability_unknown",
+            "capability_conflicting",
+            "route_unavailable"
+          ]
+        },
+        "plain_words": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stableId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "capability_code",
+        "reason_code",
+        "plain_words",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "referralExclusion": {
+      "type": "object",
+      "properties": {
+        "hospital_id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "hospital_name": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/referralExclusionReason"
+          }
+        }
+      },
+      "required": [
+        "hospital_id",
+        "hospital_name",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "referralSearchSummary": {
+      "type": "object",
+      "properties": {
+        "radii_m_tried": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "final_radius_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_radius_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reached_max_radius": {
+          "type": "boolean"
+        },
+        "eligible_found": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "radii_m_tried",
+        "final_radius_m",
+        "max_radius_m",
+        "reached_max_radius",
+        "eligible_found"
+      ],
+      "additionalProperties": false,
+      "description": "Progressive search. The search is incomplete when reached_max_radius is true and eligible_found is false."
+    },
     "referralCandidate": {
       "type": "object",
       "properties": {
@@ -786,7 +911,21 @@
           "$ref": "#/$defs/coordinates"
         },
         "route": {
-          "$ref": "#/$defs/routeEstimate"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/routeEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eta_status": {
+          "enum": [
+            "road_estimate",
+            "unavailable"
+          ],
+          "description": "unavailable means no road ETA. route is null. A straight-line distance is never an ETA. Absent is read as road_estimate."
         },
         "matched_capabilities": {
           "type": "array",
@@ -901,6 +1040,65 @@
         },
         "demo": {
           "type": "boolean"
+        },
+        "clinical_rules": {
+          "enum": [
+            "not_approved",
+            "approved"
+          ],
+          "description": "not_approved: candidates and exclusions are decision support only. No primary is designated."
+        },
+        "care_requirements": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/careRequirements"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eligible_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/referralCandidate"
+          },
+          "description": "Ranked eligible candidates, capped by the engine. Shown when clinical_rules is not_approved."
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/referralExclusion"
+          }
+        },
+        "exclusion_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "search": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/referralSearchSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_message": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1285,6 +1483,16 @@
           "items": {
             "type": "string"
           }
+        },
+        "overlay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/overlayBlock"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1309,6 +1517,16 @@
         },
         "dataset_version": {
           "$ref": "#/$defs/datasetVersion"
+        },
+        "overlay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/overlayBlock"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1412,6 +1630,17 @@
         },
         "rules_version": {
           "$ref": "#/$defs/rulesVersion"
+        },
+        "care_requirements": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/careRequirements"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional. Omitted or null gives insufficient_information. Care requirements are never taken from observations."
         }
       },
       "required": [
@@ -1503,6 +1732,9 @@
             },
             "voice": {
               "$ref": "#/$defs/dependencyState"
+            },
+            "overlay": {
+              "$ref": "#/$defs/dependencyState"
             }
           },
           "required": [
@@ -1542,7 +1774,10 @@
         "PROVIDER_UNAVAILABLE",
         "REQUEST_TIMEOUT",
         "RATE_LIMITED",
-        "INTERNAL_ERROR"
+        "INTERNAL_ERROR",
+        "INCIDENT_NOT_FOUND",
+        "STALE_REVISION",
+        "PRECONDITION_FAILED"
       ]
     },
     "apiError": {
@@ -1582,6 +1817,99 @@
       },
       "required": [
         "error"
+      ],
+      "additionalProperties": false
+    },
+    "overlayField": {
+      "type": "object",
+      "description": "Enrichment overlay field. unknown is a value, not an absence. redistribution is always unresolved.",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_status": {
+          "enum": [
+            "documented_in_source",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "redistribution": {
+          "const": "unresolved"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "evidence_status",
+        "source_ids",
+        "source_date",
+        "redistribution"
+      ],
+      "additionalProperties": false
+    },
+    "overlayHospital": {
+      "type": "object",
+      "properties": {
+        "hospital_id": {
+          "type": "string"
+        },
+        "attached": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overlayField"
+          }
+        }
+      },
+      "required": [
+        "hospital_id",
+        "attached",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "overlayBlock": {
+      "description": "Present only when HOSPITAL_OVERLAY_PATH is configured. Null otherwise.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "configured",
+            "unavailable"
+          ]
+        },
+        "hospitals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overlayHospital"
+          }
+        }
+      },
+      "required": [
+        "state",
+        "hospitals"
       ],
       "additionalProperties": false
     }

@@ -27,6 +27,8 @@ from api.v2.release_manifest import (
     ManifestOverlayRepository,
     load_release_manifest,
 )
+from api.v2.enrichment import overlay_for_path
+from api.v2.referral_engine import build_real_referral_service
 from api.v2.repository import SqliteHospitalRepository
 from api.v2.routing_osrm import OsrmRoutingClient
 from core_v2.mocks import (
@@ -48,6 +50,8 @@ class V2Services:
     assessment: Any | None = None
     referral: Any | None = None
     navigation: Any | None = None
+    # Road routing client (OSRM in real mode). Used by the incident navigation workflow (WS4).
+    routing: Any | None = None
     guidance: Any | None = None
     voice: Any | None = None
     # Per-dependency state for /v2/health. Only mock or configured/not_configured, never ready.
@@ -78,13 +82,28 @@ def build_services(settings: V2Settings) -> V2Services:
             if repo is not None and routing is not None
             else None
         )
+        # Referral needs the release repository and road routing. It fails closed (not_configured) otherwise.
+        referral = (
+            build_real_referral_service(
+                repo,
+                routing,
+                dataset_version=settings.dataset_version,
+                clinical_rules_approved=settings.clinical_rules_approved,
+                overlay=lambda: overlay_for_path(settings.hospital_overlay_path),
+            )
+            if repo is not None and routing is not None
+            else None
+        )
         return V2Services(
             hospital_repository=repo,
             navigation=navigation,
+            referral=referral,
+            routing=routing,
             states={
                 "database": "configured" if repo is not None else "not_configured",
                 "routing": "configured" if routing is not None else "not_configured",
-                "voice": "not_configured",
+                # Voice is configured only when ENABLE_REAL_VOICE is on. Its state is never "ready" here.
+                "voice": "configured" if settings.enable_real_voice else "not_configured",
             },
         )
 
@@ -99,6 +118,7 @@ def build_services(settings: V2Settings) -> V2Services:
         assessment=assessment,
         referral=MockReferralService(repo, assessment, routing, dataset_version=settings.dataset_version),
         navigation=MockNavigationService(repo, routing, dataset_version=settings.dataset_version),
+        routing=routing,
         guidance=MockGuidanceService(demo=settings.demo_mode),
         voice=MockVoiceService(max_frame_bytes=32_000),
         states={"database": "mock", "routing": "mock", "voice": "mock"},

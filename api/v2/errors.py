@@ -34,6 +34,10 @@ STATUS_BY_CODE: dict[str, int] = {
     "REQUEST_TIMEOUT": 504,
     "RATE_LIMITED": 429,
     "INTERNAL_ERROR": 500,
+    # Incident workflow codes (WS4, additive to contracts/v2 apiErrorCode).
+    "INCIDENT_NOT_FOUND": 404,
+    "STALE_REVISION": 409,
+    "PRECONDITION_FAILED": 409,
 }
 
 # Fixed, non-revealing messages used whenever the real message must not be shown.
@@ -48,6 +52,9 @@ SAFE_MESSAGES: dict[str, str] = {
     "REQUEST_TIMEOUT": "The request timed out. Retry.",
     "RATE_LIMITED": "Too many requests. Retry later.",
     "INTERNAL_ERROR": "Internal error. Use the manual fallback and retry later.",
+    "INCIDENT_NOT_FOUND": "Incident not found. Check the incident ID.",
+    "STALE_REVISION": "This change is based on an old revision. Reload the incident and try again.",
+    "PRECONDITION_FAILED": "The action is not allowed in the current state. See the reasons.",
 }
 
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")

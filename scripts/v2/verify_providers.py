@@ -7,6 +7,12 @@ Exit code 1 if any requested check does not return "ok".
 Usage:
   ./.venv/Scripts/python.exe scripts/v2/verify_providers.py
   ./.venv/Scripts/python.exe scripts/v2/verify_providers.py --stt-audio path/to/sample.wav
+  ./.venv/Scripts/python.exe scripts/v2/verify_providers.py --adapters
+
+--adapters also calls the production adapter classes (core_v2/providers): one Haiku extraction on a
+synthetic sentence, one Sarvam TTS call, and an STT round trip on that TTS audio. It sets ENABLE_REAL_LLM
+and ENABLE_REAL_VOICE for this process only, and reports status, latency and error class. Keys are never
+printed. This is an opt-in live check, not part of the test suite.
 """
 from __future__ import annotations
 
@@ -166,16 +172,96 @@ def check_sarvam_stt(env: dict[str, str], audio_path: str | None) -> dict[str, A
     return {**result, "status": status, "http_status": response.status_code}
 
 
+ADAPTER_PHRASE = "Golden Hour check. Patient has difficulty breathing."
+
+
+def _adapter_error(exc: BaseException) -> dict[str, Any]:
+    """Error class, status and reason only. The message is dropped because it may echo request data."""
+    details = getattr(exc, "details", {}) or {}
+    return {"status": getattr(exc, "code", type(exc).__name__), "error_class": type(exc).__name__,
+            "reason": details.get("reason"), "http_status": details.get("status")}
+
+
+def run_adapter_checks(env: dict[str, str]) -> list[dict[str, Any]]:
+    """Exercise the production adapters once each. Flags are set for this process only."""
+    import asyncio
+    import time
+
+    sys.path.insert(0, str(ROOT))
+    for name, value in (("ENABLE_REAL_LLM", "true"), ("ENABLE_REAL_VOICE", "true")):
+        os.environ[name] = value
+    for name, value in env.items():  # the adapters read os.environ; values are never printed
+        os.environ.setdefault(name, value)
+
+    from core_v2.errors import CoreError
+    from core_v2.providers import AnthropicLLMExtractor, ExtractionRequest, SarvamSTT, SarvamTTS
+
+    async def collect_tts() -> bytes:
+        return b"".join([c async for c in SarvamTTS().synthesize(ADAPTER_PHRASE, language="en")])
+
+    async def frames(pcm: bytes):
+        for index in range(0, len(pcm), 32_000):
+            yield pcm[index:index + 32_000]
+
+    async def transcribe(pcm: bytes) -> str:
+        text = ""
+        async for event in SarvamSTT().stream(frames(pcm), language="en"):
+            if event.kind == "final":
+                text = event.text
+        return text
+
+    results: list[dict[str, Any]] = []
+
+    started = time.perf_counter()
+    try:
+        extraction = asyncio.run(AnthropicLLMExtractor().extract(ExtractionRequest(
+            transcript=ADAPTER_PHRASE, language="en", patient_id="P1", turn_id="T-VERIFY", incident_revision=1)))
+        results.append({"provider": "anthropic", "check": "adapter.extract", "status": "ok",
+                        "latency_ms": round((time.perf_counter() - started) * 1000),
+                        "observations": len(extraction.observations), "dropped_outside_vocabulary": extraction.dropped})
+    except CoreError as exc:
+        results.append({"provider": "anthropic", "check": "adapter.extract", "status": "error",
+                        "latency_ms": round((time.perf_counter() - started) * 1000), **_adapter_error(exc)})
+
+    pcm = b""
+    started = time.perf_counter()
+    try:
+        pcm = asyncio.run(collect_tts())
+        results.append({"provider": "sarvam", "check": "adapter.tts", "status": "ok",
+                        "latency_ms": round((time.perf_counter() - started) * 1000), "pcm_bytes": len(pcm)})
+    except CoreError as exc:
+        results.append({"provider": "sarvam", "check": "adapter.tts", "status": "error",
+                        "latency_ms": round((time.perf_counter() - started) * 1000), **_adapter_error(exc)})
+
+    if pcm:
+        started = time.perf_counter()
+        try:
+            transcript = asyncio.run(transcribe(pcm))
+            results.append({"provider": "sarvam", "check": "adapter.stt_roundtrip", "status": "ok",
+                            "latency_ms": round((time.perf_counter() - started) * 1000),
+                            "transcript": transcript[:200], "input_phrase": ADAPTER_PHRASE})
+        except CoreError as exc:
+            results.append({"provider": "sarvam", "check": "adapter.stt_roundtrip", "status": "error",
+                            "latency_ms": round((time.perf_counter() - started) * 1000), **_adapter_error(exc)})
+    else:
+        results.append({"provider": "sarvam", "check": "adapter.stt_roundtrip", "status": "skipped",
+                        "detail": "no TTS audio to transcribe"})
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stt-audio", help="optional audio sample path for the minimal STT check")
+    parser.add_argument("--adapters", action="store_true", help="also run the production adapter checks (live)")
     args = parser.parse_args(argv)
 
     env = load_env()
     checks = [check_anthropic(env), check_sarvam_tts(env), check_sarvam_stt(env, args.stt_audio)]
+    if args.adapters:
+        checks.extend(run_adapter_checks(env))
     report = {"generated_on": dt.date.today().isoformat(), "checks": checks}
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
-    failed = [c for c in checks if c["status"] not in (OK, SKIPPED)]
+    failed = [c for c in checks if c["status"] not in (OK, SKIPPED, "ok", "skipped")]
     return 1 if failed else 0
 
 

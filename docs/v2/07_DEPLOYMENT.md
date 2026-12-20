@@ -130,3 +130,21 @@ Compose does not publish any host port (section 5). Check the API from inside th
 `install()` in `api/v2/__init__.py` calls `install_security(app, settings)` before any router is included. That runs `validate_startup`, which refuses unsafe real-mode configuration before anything is wired. A refused start stops the import of `api.main`, so `uvicorn` exits with the `StartupConfigError` message naming the variables (never their values).
 
 Real mode (`SERVICE_MODE=real`) wires only the SQLite hospital repository from `DATABASE_URL`. Routing, voice, assessment, referral, navigation and guidance report `not_configured` and return 503 until their real implementations are wired.
+
+## 11. Enrichment overlay (optional, local only)
+
+The hospital enrichment overlay adds per-field evidence labels to `POST /v2/hospitals/nearby` and
+`GET /v2/hospitals/{id}`. It is a local SQLite file built by `scripts/v2/load_enrichment_overlay.py`. It
+is git-ignored and its redistribution status is unresolved, so do not copy it into a tracked file or image.
+
+- Set `HOSPITAL_OVERLAY_PATH` in `.env` to the built file. Leave it empty to disable the overlay. A
+  relative path resolves from the repository root.
+- Build it with the release it will be used with:
+  `.venv/Scripts/python.exe -I scripts/v2/load_enrichment_overlay.py --release-db <release .db>`.
+  An overlay built without `--release-db` is reported as `unavailable`.
+- `/v2/health` reports `services.overlay` in real mode: `not_configured` (unset or missing file),
+  `configured` (readable and linked to the active release), or `unavailable` (unreadable, or linked to a
+  different release). `configured` is not a connectivity or readiness check.
+- Responses carry `overlay: null` when the overlay is not configured. Every overlay field has
+  `evidence_status` (`documented_in_source`, `unknown`, or `conflicting`), its `source_ids` and `source_date`,
+  and `redistribution: unresolved`. Unknown is shown as unknown, never as absent.

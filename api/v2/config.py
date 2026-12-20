@@ -29,6 +29,14 @@ class V2Settings:
     database_url: str | None = None
     voice_max_session_seconds: int = 300
     osrm_url: str | None = None
+    hospital_overlay_path: str | None = None  # empty means the enrichment overlay is disabled
+    # Local, git-ignored incident state store (WS4). Never committed.
+    incident_db_path: str = str(REPO_ROOT / "data" / "out" / "incidents.db")
+    # CLINICAL_RULES_APPROVED. False: referral returns ranked candidates only, no primary (decision support).
+    clinical_rules_approved: bool = False
+    # Real adapters. Off by default. A provider key is required only when its flag is true (api/v2/security.py).
+    enable_real_llm: bool = False
+    enable_real_voice: bool = False
 
     @property
     def is_mock(self) -> bool:
@@ -90,13 +98,30 @@ def load_settings(env: Mapping[str, str] | None = None) -> V2Settings:
         raise ConfigError("VOICE_MAX_SESSION_SECONDS must be positive")
 
     osrm_url = (source.get("OSRM_URL") or "").strip() or None
+    overlay_raw = (source.get("HOSPITAL_OVERLAY_PATH") or "").strip()
+    overlay_path = None
+    if overlay_raw:
+        overlay = Path(overlay_raw)
+        overlay_path = str(overlay if overlay.is_absolute() else REPO_ROOT / overlay)
+    incident_raw = (source.get("INCIDENT_DB_PATH") or "").strip() or "data/out/incidents.db"
+    incident_path = Path(incident_raw)
+    incident_db_path = str(incident_path if incident_path.is_absolute() else REPO_ROOT / incident_path)
+    # Referral primary designation stays off until approved clinical rules exist (fail closed). Default false.
+    clinical_rules_approved = _bool("CLINICAL_RULES_APPROVED", source.get("CLINICAL_RULES_APPROVED") or "false")
+    enable_real_llm = _bool("ENABLE_REAL_LLM", source.get("ENABLE_REAL_LLM") or "false")
+    enable_real_voice = _bool("ENABLE_REAL_VOICE", source.get("ENABLE_REAL_VOICE") or "false")
 
     return V2Settings(
         osrm_url=osrm_url,
+        clinical_rules_approved=clinical_rules_approved,
+        enable_real_llm=enable_real_llm,
+        enable_real_voice=enable_real_voice,
+        incident_db_path=incident_db_path,
         service_mode=mode,
         demo_mode=demo,
         dataset_version=dataset_version,
         cors_origins=origins,
         database_url=database_url,
         voice_max_session_seconds=seconds,
+        hospital_overlay_path=overlay_path,
     )
