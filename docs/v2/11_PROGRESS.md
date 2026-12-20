@@ -72,3 +72,63 @@ Final checks at 63bd8b9: tests/python, contracts_v2, core_v2, config_v2 and data
 10. Vocabulary: only breathing_difficulty is marked critical; others need an owner decision. Registry type "unknown" vs "other" mapping needs reconciling in the importer.
 11. Contracts: M2 joint approval of contracts/v2 is still PENDING.
 12. Node 20 (CI) is unverified; the baseline ran on Node 24.22.3.
+
+
+## Regression gate and performance baseline, 2026-12-20 (test gate passes; ruff step fails on other owners files)
+
+Scope: CI workflow aligned with the current suites, new performance suite, and a regression run on the
+working tree of feature/member-2. Nothing was committed by this run. Ruff findings below are in other engineers' files.
+
+### CI changes (.github/workflows/ci.yml)
+
+- python job sets SERVICE_MODE=mock and OSRM_URL=http://127.0.0.1:5000 at job level. No live keys or OSRM are needed.
+- python tests run tests/python, contracts_v2, core_v2, api_v2, config_v2, integration and performance with `-m "not live"`.
+- tests/integration is included, but the folder does not exist in this tree yet. The step fails with "file or directory not found" until it is committed.
+- data job and the v2 data step use `-m "not live"` too. The Node jobs (engine, helper, dashboard) are unchanged.
+- ruff job also covers tests/performance. tests/integration is not in the ruff paths yet.
+- pyproject.toml registers the `live` marker. Existing live-style tests skip when their service is unreachable.
+
+### Regression counts (exact)
+
+| Suite | Command environment | Result |
+|---|---|---|
+| tests/python | SERVICE_MODE=mock, OSRM_URL=http://127.0.0.1:5000 | 549 passed, 0 failed |
+| tests/api_v2 | default (conftest sets SERVICE_MODE=mock) | 313 passed, 1 skipped (symlink test, Windows) |
+| tests/core_v2 + contracts_v2 + config_v2 + data_v2 | default | 249 passed |
+| tests/performance | SERVICE_MODE=mock, OSRM_URL set | 5 passed |
+| tests/integration | not present | not run |
+
+Total in this gate: 1116 passed, 1 skipped, 0 failed.
+
+### Performance baseline (release DB data/out/golden-v2.db, 50 requests, 3 warm-up)
+
+| Check | p50 | p95 | Budget |
+|---|---|---|---|
+| POST /v2/hospitals/nearby, limit 20 | 40.3 ms | 50.9 ms | 300 ms (floor; 3x p95 = 153 ms) |
+| GET /v2/hospitals/{id} | 27-28 ms | 32-35 ms | 300 ms (floor) |
+| POST /v2/referrals/evaluate, fake routing, 10 runs | 215-241 ms | 303-311 ms | 910 ms (3x p95) |
+| GET /v2/health, mock app | 13 ms | 14-25 ms | 100 ms |
+| statewide pack tn-statewide 2026.12.1.json | n/a | 275,388 bytes | 500,000 bytes |
+
+Notes: the golden DB has 2,569 hospitals and zero rows in v2_hospital_capability, so referral runs without capability matches.
+The statewide pack is found under data/out/packs/tn-statewide and is not in git. The performance tests skip with a reason when the DB or pack is missing (CI).
+
+### Failures by name and owner
+
+None in the gate run.
+
+### Ruff (ruff 0.17.7 in .venv)
+
+`ruff check` on the v2 paths reports 18 errors, all in files outside the performance suite. 16 are auto-fixable:
+- api/v2/dependencies.py, api/v2/models.py, api/v2/referral_engine.py, api/v2/router.py (I001 import order)
+- api/v2/incidents.py (F401 unused CoreError; SIM102; SIM114)
+- api/v2/referral_engine.py:116 (RUF007 zip vs pairwise)
+- core_v2/providers/__init__.py (RUF022); core_v2/providers/voice.py (I001, F401)
+- tests/api_v2/test_hospitals_overlay.py, test_referrals_engine.py, test_referrals_http.py (I001, F401), test_voice_live.py (I001)
+- tests/core_v2/test_provider_live.py (I001)
+
+This will fail the CI ruff step until those owners fix them. tests/performance is clean.
+
+### Docker
+
+docker 29.10.1 and compose v5.8.1 are present, and the daemon responds. `docker compose config -q` exits 0. No build was run.
