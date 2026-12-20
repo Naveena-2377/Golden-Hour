@@ -49,9 +49,9 @@ RULE_DESCRIPTION = (
 )
 CLINICAL_STATUS = "not_approved"
 
-# Approximate Tamil Nadu bounding box (lat_min, lat_max, lon_min, lon_max).  This is a
-# bounding box, NOT a state boundary.  Supply an authoritative boundary with
-# ``boundary_path`` to mask the grid to the state.
+# Tamil Nadu bounding box (lat_min, lat_max, lon_min, lon_max). This is only the search window for the grid.
+# The grid is masked to the state polygon (Natural Earth admin-1, IN-TN) by ``boundary_path``; the build script
+# passes it by default, so points outside the state are never written.
 TN_BBOX: tuple[float, float, float, float] = (8.0, 13.6, 76.2, 80.4)
 DEFAULT_SPACING_DEG = 0.1  # about 11 km between grid centres (see docs/v2/12_OSRM.md)
 MAX_SOURCE_SNAP_M = 1000.0
@@ -155,7 +155,11 @@ def cell_area_km2(lat: float, spacing_deg: float) -> float:
 
 
 def load_boundary_polygons(path: str | Path) -> list[list[tuple[float, float]]]:
-    """Read outer rings (lon, lat) from a GeoJSON Polygon/MultiPolygon file."""
+    """Read every ring (lon, lat) from a GeoJSON Polygon/MultiPolygon file: outer rings and holes.
+
+    Holes are kept so that point_in_rings (even-odd) excludes enclaves such as a separately administered
+    territory inside the state. Each polygon's outer ring comes first, then its holes.
+    """
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     geometries: list[Mapping[str, Any]] = []
     if data.get("type") == "FeatureCollection":
@@ -173,7 +177,8 @@ def load_boundary_polygons(path: str | Path) -> list[list[tuple[float, float]]]:
         else:
             raise RoutingError("boundary file must contain Polygon or MultiPolygon geometry")
         for poly in polys:
-            rings.append([(float(x), float(y)) for x, y in poly[0]])
+            for ring in poly:
+                rings.append([(float(x), float(y)) for x, y in ring])
     if not rings:
         raise RoutingError("boundary file has no polygon rings")
     return rings

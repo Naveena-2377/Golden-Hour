@@ -3,8 +3,11 @@
 Usage (from the repository root):
 
     .venv/Scripts/python.exe -I scripts/v2/build_statewide_gap.py
-    .venv/Scripts/python.exe -I scripts/v2/build_statewide_gap.py --spacing-deg 0.1 \
-        --boundary data/raw/<authoritative-state-boundary>.geojson
+    .venv/Scripts/python.exe -I scripts/v2/build_statewide_gap.py --spacing-deg 0.1
+
+The grid is masked to the Tamil Nadu polygon by default (data/raw/boundaries/tamil_nadu_admin1.geojson, Natural
+Earth admin-1, public domain; see data/raw/boundaries/natural_earth/LICENCE.txt). The run refuses to start when
+that file is missing, so an unmasked bounding-box grid is never written by accident.
 
 Inputs: data/statewide/releases/demo-001/tamil_nadu_hospitals.db (read-only), OSRM at OSRM_URL
 (environment or .env; default http://127.0.0.1:5000). Output goes to data/out/gaps/statewide/
@@ -32,6 +35,7 @@ from pipeline.statewide_gap import DEFAULT_SPACING_DEG, run_statewide_gap
 DEFAULT_RELEASE_DB = REPO_ROOT / "data/statewide/releases/demo-001/tamil_nadu_hospitals.db"
 DEFAULT_OUT_DIR = REPO_ROOT / "data/out/gaps/statewide"
 DEFAULT_OSRM_URL = "http://127.0.0.1:5000"
+DEFAULT_BOUNDARY = REPO_ROOT / "data/raw/boundaries/tamil_nadu_admin1.geojson"
 OSM_PROVENANCE = REPO_ROOT / "data/raw/osm/provenance.json"
 
 
@@ -62,9 +66,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--osrm-url", default=None, help="default: OSRM_URL from env or .env")
     parser.add_argument("--spacing-deg", type=float, default=DEFAULT_SPACING_DEG)
-    parser.add_argument("--boundary", type=Path, default=None,
-                        help="optional authoritative state boundary (GeoJSON Polygon/MultiPolygon)")
+    parser.add_argument("--boundary", type=Path, default=DEFAULT_BOUNDARY,
+                        help="state boundary (GeoJSON Polygon/MultiPolygon); default: Tamil Nadu admin-1")
     args = parser.parse_args(argv)
+    boundary = args.boundary if args.boundary.is_absolute() else REPO_ROOT / args.boundary
+    if not boundary.is_file():
+        print(f"statewide gap not built: state boundary missing ({boundary.name}). "
+              "Download it first (see data/raw/boundaries/natural_earth/LICENCE.txt).", file=sys.stderr)
+        return 2
 
     osrm_url = args.osrm_url or read_osrm_url()
     out_dir = args.out_dir if args.out_dir.is_absolute() else REPO_ROOT / args.out_dir
@@ -74,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir,
             osrm_url=osrm_url,
             spacing_deg=args.spacing_deg,
-            boundary_path=args.boundary,
+            boundary_path=boundary,
             osm_snapshot_date=osm_snapshot_date(),
         )
     except RoutingError as exc:

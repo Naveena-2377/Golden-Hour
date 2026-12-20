@@ -11,6 +11,7 @@ from fastapi import APIRouter
 from api.v2.routes import (
     assessment,
     assets,
+    directory,
     gaps_statewide,
     guidance,
     health,
@@ -21,5 +22,5 @@ from api.v2.routes import (
 )
 
 router = APIRouter()
-for _module in (health, assets, hospitals, assessment, referrals, navigation, guidance, incidents, gaps_statewide):
+for _module in (health, assets, hospitals, directory, assessment, referrals, navigation, guidance, incidents, gaps_statewide):
     router.include_router(_module.router)

@@ -110,6 +110,33 @@ paths:
         "422":
           $ref: "#/components/responses/InvalidRequest"
 
+  /v2/directory/nearby:
+    post:
+      tags: [directory]
+      operationId: postDirectoryNearby
+      summary: General hospital directory near a location (independent of clinical eligibility)
+      description: >-
+        Lists hospitals in the active release within radius_m. Never filtered on capabilities. Designations are
+        listings in official sources, not verified equipment or current availability. Road ETA is from OSRM only
+        and is unavailable (never straight-line) when routing fails. clinically_eligible_candidates is null.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DirectoryNearbyRequest" }
+      responses:
+        "200":
+          description: General directory records, separate from clinical candidates
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DirectoryNearbyResponse" }
+        "409":
+          $ref: "#/components/responses/DatasetVersionMismatch"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
   /v2/hospitals/{hospital_id}:
     get:
       tags: [hospitals]
@@ -217,13 +244,19 @@ paths:
     post:
       tags: [guidance]
       operationId: postGuidance
-      summary: Reviewed guidance content
-      description: Approved content only when DEMO_MODE is false. In demo mode, draft items carry review_status draft and a warning.
+      summary: Reviewed guidance content, or a sourced bystander first-aid card selection
+      description: |
+        Two forms, one per request (GuidanceRouteRequest). Reviewed guidance: guidance_ids, language, rules_version.
+        Approved content only when DEMO_MODE is false; in demo mode draft items carry review_status draft and a warning.
+        First-aid report: report and language. The model selects one sourced card id or none and never writes text.
+        Returns state selected, unavailable, not_configured or error. not_configured with the reason
+        "first-aid text is not licensed for distribution in this build; local source content missing" when the local
+        passage file is absent (licence: no distribution permission for the IFRC 2020 text).
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/GuidanceRequest" }
+            schema: { $ref: "#/components/schemas/GuidanceRouteRequest" }
       responses:
         "200":
           description: Guidance items
@@ -631,6 +664,8 @@ components:
     DatasetManifest: { $ref: "domain.schema.json#/$defs/datasetManifest" }
     NearbyRequest: { $ref: "domain.schema.json#/$defs/nearbyRequest" }
     NearbyResponse: { $ref: "domain.schema.json#/$defs/nearbyResponse" }
+    DirectoryNearbyRequest: { $ref: "domain.schema.json#/$defs/directoryRequest" }
+    DirectoryNearbyResponse: { $ref: "domain.schema.json#/$defs/directoryResponse" }
     HospitalDetailsResponse: { $ref: "domain.schema.json#/$defs/hospitalDetailsResponse" }
     AssessmentRequest: { $ref: "domain.schema.json#/$defs/assessmentRequest" }
     AssessmentResponse: { $ref: "domain.schema.json#/$defs/assessmentResponse" }
@@ -639,6 +674,27 @@ components:
     NavigationRequest: { $ref: "domain.schema.json#/$defs/navigationRequest" }
     NavigationRoute: { $ref: "domain.schema.json#/$defs/navigationRoute" }
     GuidanceRequest: { $ref: "domain.schema.json#/$defs/guidanceRequest" }
+    # Typed body of POST /v2/guidance. Mirrors api/v2/models.py GuidanceRouteRequest (checked by
+    # tests/contracts_v2/test_openapi_requestbodies.py). Exactly one form: report+language, or
+    # guidance_ids+language+rules_version. Other fields are rejected.
+    GuidanceRouteRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        report: { type: string, minLength: 1, maxLength: 1000 }
+        language: { $ref: "domain.schema.json#/$defs/language" }
+        guidance_ids:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items: { $ref: "domain.schema.json#/$defs/stableId" }
+        rules_version: { $ref: "domain.schema.json#/$defs/rulesVersion" }
+      oneOf:
+        - required: [report, language]
+          not: { anyOf: [{ required: [guidance_ids] }, { required: [rules_version] }] }
+        - required: [guidance_ids, language, rules_version]
+          not: { required: [report] }
     GuidanceResponse: { $ref: "domain.schema.json#/$defs/guidanceResponse" }
     ApiError: { $ref: "domain.schema.json#/$defs/apiError" }
 

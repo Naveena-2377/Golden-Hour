@@ -102,3 +102,41 @@ Checked on 2026-12-20. Snapshots are in `data/statewide/raw/downloads-2026-12-20
 | Tamil Digital Library first-aid book (TVA BOK 0009319) | Tamil Virtual Academy / Tamil Digital Library | https://www.tamildigitallibrary.in/admin/assets/book/TVA_BOK_0009319_முதலுதவி.pdf | No robots file (404 page). | Not obtained. The listed URL returns 404. | Not assessed. | No Tamil card. |
 
 Result: one official-grade English source (IFRC 2020) supplied all cards. No Tamil official source was downloaded, so there is no Tamil card. The API returns "Tamil guidance not available from a sourced document" for Tamil and Tanglish. Scenarios without a sourced card: other or unsure. Heat illness, poisoning and fracture are covered by IFRC sections, but the WHO pocket guide was not used for any card because its licence is unknown.
+
+## Status update 2026-12-20: EDC, TAEI and institutional evidence sources
+
+Checked on 2026-12-20. Local copies are in `data/statewide/raw/downloads-2026-12-20/` (git-ignored, not committed). The register is `data/statewide/enriched/evidence_sources.json` (git-ignored). The register records status only and grants no licence. No snapshot contents are written here. Register test: `tests/python/test_evidence_sources.py`.
+
+Licence status values: `open_licence_verified`, `permission_required_unresolved`, `not_permitted`. No source has `open_licence_verified`. None is `not_permitted`. Every source is `permission_required_unresolved` until a written licence or permission is on file.
+
+| Source | Publisher | Origin | Pages | Text layer | Licence status |
+|---|---|---|---|---|---|
+| CMCHIS 96th EDC document (96th_EDC.pdf) | CMCHIS, Tamil Nadu | Downloads copy | 8 | No (image only) | permission_required_unresolved |
+| CMCHIS 93rd EDC minutes (93rd_EDC_minutes.pdf) | CMCHIS, Tamil Nadu | Downloads copy | 20 | No (image only) | permission_required_unresolved |
+| CMCHIS 90th EDC meeting (90th_EDC_Meeting.pdf) | CMCHIS, Tamil Nadu | Downloads copy | 17 | No (image only) | permission_required_unresolved |
+| Trauma registry evaluation 2024-25 (TREval_Report_220425.pdf) | TNHSRP and IIT Madras | Downloads copy | 68 | Yes | permission_required_unresolved |
+| TAEI G.O. No. 41 (TAEI-G.O.No_.41-HR-dt5.2.20-4.pdf) | Government of Tamil Nadu | Downloads copy | 14 | No (image only) | permission_required_unresolved |
+| Kilpauk Medical College, Department of Emergency Medicine page | Kilpauk Medical College | curl, HTML | n/a | HTML text snapshot | permission_required_unresolved |
+| GPMCH Pudukkottai, Department of Emergency Medicine page | Government Medical College and Hospital Pudukkottai | curl, HTML | n/a | HTML text snapshot | permission_required_unresolved |
+| Madurai Medical College, Emergency Medicine page | Government Madurai Medical College and Hospital | curl, HTML | n/a | HTML text snapshot | permission_required_unresolved |
+| IFRC International first aid, resuscitation and education guidelines 2025 | IFRC, Geneva | curl (PDF link on ifrc.org/ar/media/78476) | 594 | Yes | permission_required_unresolved |
+
+Notes:
+
+- **Scanned PDFs.** The four scanned EDC and G.O. files have no text layer. Tesseract is not installed, so no text was extracted. Their hospital-specific content is unread. Do not treat them as evidence until they are OCR'd or read and reviewed by a person.
+- **Downloads copies.** The five CMCHIS, TNHSRP and G.O. files were found in the user's Downloads folder and copied into `data/statewide/raw/downloads-2026-12-20/evidence/`. Originals were not moved or edited. Their listed URLs were not fetched.
+- **Discovery.** Candidate EDC URLs found by search (81st and 83rd EDC on cmchistn.com) return an HTML application shell, not a PDF, and were not registered. Other search results were for unrelated bodies.
+- **Institutional pages.** The three pages were fetched as HTML. Each page was checked for licence text and none was found. Quoted sentences were checked against the saved snapshots. Madurai's page states no bed count.
+- **IFRC 2025 guidelines (licence).** The copyright page of the 2025 PDF reads: "Copies of all or part of this study may be made for non-commercial use, providing the source is acknowledged. The IFRC would appreciate receiving details of its use. Requests for commercial reproduction should be directed to the IFRC at secretariat@ifrc.org." No Creative Commons or other open licence is named. Adaptation and translation are not addressed.
+- **IFRC 2025 permission needed.** Any adapted content, translation, or distribution beyond non-commercial use with acknowledgement needs written permission from the IFRC Secretariat (secretariat@ifrc.org). Commercial reproduction also needs that permission. The 2020 guidelines licence (see the bystander first-aid section above) does not cover the 2025 edition or any adapted content.
+- **Clinical review.** Any card or text derived from these sources needs clinical review before release.
+
+## Addendum 2026-12-20: CMCHIS EDC annexures (OCR) and TAEI G.O. 41
+
+- **Scope.** Hospital capability evidence from the CMCHIS 96th EDC (`96th_EDC.pdf`), 93rd EDC minutes (`93rd_EDC_minutes.pdf`) and 90th EDC meeting (`90th_EDC_Meeting.pdf`). Source ids `CMCHIS_EDC_96TH_2026_04_08`, `CMCHIS_EDC_93RD_2026_01_02`, `CMCHIS_EDC_90TH_2025_09_24`.
+- **Method.** Image-only scans OCR'd with Tesseract 5.4 (eng+tam, psm 6, 300 dpi) by `scripts/v2/ocr_evidence_pdfs.py`. The annexure pages that carry hospital capability text were also checked by eye against the page images. Quotes are verified against the saved OCR text, not against the images.
+- **Licence.** `permission_required_unresolved`. No licence text was located. The files are local and git-ignored. Overlay rows keep `redistribution = unresolved`. Do not publish quotes or derived tables until permission is confirmed.
+- **TREval report** (`TREval_Report_220425.pdf`, text layer). Aggregate and anonymised facility data. It names no hospital with a capability statement, so it yields no rows.
+- **TAEI G.O. No. 41** (image only). Staffing and post sanction order with the hospital list and level. It gives no hospital-level capability text, so it yields no capability rows. It remains a designation source only.
+- **Not acquired.** The Kilpauk, GPMCH Pudukkottai and Madurai Medical College emergency-page snapshots were not present under `data/statewide/raw/downloads-2026-12-20/web/` at the time of this run.
+- **Clinical review.** Capability rows are documentary facts from annexures. They are not confirmation of current operation or of clinical capability. Clinical review is required before any referral use beyond decision support.

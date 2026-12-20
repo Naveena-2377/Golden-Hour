@@ -54,22 +54,33 @@ def _instruction_for(view: dict[str, Any], destination: dict[str, Any]) -> dict[
     }
 
 
+# Candidate statuses. primary and backup come from a result with clinical rules approved. ranked_not_approved is
+# decision support only (clinical rules not approved): no primary is designated and nothing is a destination.
+# ranked_unrouted is a ranked candidate with no road ETA when rules are approved.
+CANDIDATE_STATUSES = ("primary", "backup", "ranked_not_approved", "ranked_unrouted")
+
+
 def _referral_candidates(view: dict[str, Any]) -> list[dict[str, Any]]:
-    """Unique candidates from the latest referral result of each patient, with their rank."""
+    """Every unique candidate the referral returned (primary, backups and ranked candidates), with its status.
+
+    One hospital appears once, with the status from the first referral result that lists it.
+    """
     seen: dict[str, dict[str, Any]] = {}
     candidates = view.get("candidates") or {}
     for item in candidates.get("items", []):
         result = item["result"]
         primary = result.get("primary")
+        ranked_status = "ranked_not_approved" if result.get("clinical_rules") == "not_approved" else "ranked_unrouted"
         ordered = ([("primary", primary)] if primary else []) + [
             ("backup", b) for b in result.get("backups", [])
-        ]
-        for rank, cand in ordered:
+        ] + [(ranked_status, c) for c in (result.get("candidates") or [])]
+        for status, cand in ordered:
             hid = cand["hospital_id"]
             seen.setdefault(hid, {
                 "hospital_id": hid,
                 "name": _name(cand),
-                "rank": rank,
+                "status": status,
+                "rank": status,
                 "road_estimate": {
                     "state": "available",
                     "source": "referral",
@@ -81,6 +92,33 @@ def _referral_candidates(view: dict[str, Any]) -> list[dict[str, Any]]:
                 "stale": item["stale"],
             })
     return list(seen.values())
+
+
+def _designation(view: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    """Whether the referral designated a primary, and the plain statement the handover prints."""
+    rules: list[str] = []
+    for item in (view.get("candidates") or {}).get("items", []):
+        value = item["result"].get("clinical_rules")
+        if value is not None and value not in rules:
+            rules.append(value)
+    primary_designated = any(c["status"] == "primary" for c in candidates)
+    if not rules:
+        clinical_rules = None
+        statement = "Clinical rules status not recorded. No primary designation is shown."
+    else:
+        clinical_rules = rules[0] if len(rules) == 1 else "mixed"
+        if clinical_rules == "not_approved":
+            statement = ("No primary designated: clinical rules are not approved. Ranked candidates are decision "
+                         "support only and are not a destination.")
+        elif primary_designated:
+            statement = "Primary designated by the referral engine (clinical rules approved)."
+        else:
+            statement = "No primary designated by the referral engine."
+    return {
+        "clinical_rules": clinical_rules,
+        "primary_designated": primary_designated,
+        "statement": statement,
+    }
 
 
 def _road_estimate(view: dict[str, Any], destination: dict[str, Any] | None,
@@ -100,7 +138,7 @@ def _road_estimate(view: dict[str, Any], destination: dict[str, Any] | None,
 
 
 def _uncertainties(view: dict[str, Any], destination: dict[str, Any] | None,
-                   road: dict[str, Any], candidates_state: str) -> list[str]:
+                   road: dict[str, Any], candidates_state: str, designation: dict[str, Any]) -> list[str]:
     items: list[str] = []
     patients = view.get("patients", [])
     if not patients:
@@ -119,6 +157,8 @@ def _uncertainties(view: dict[str, Any], destination: dict[str, Any] | None,
             items.append(f"{pid}: {len(reported)} reported, not confirmed: {', '.join(sorted(reported))}.")
     if destination is None:
         items.append("No destination confirmed.")
+    if not designation["primary_designated"] and designation["clinical_rules"] is not None:
+        items.append("No primary designated.")
     if road.get("state") != "available":
         items.append("Road ETA unavailable.")
     ems = view.get("transport", {}).get("ems_status")
@@ -178,6 +218,7 @@ def _facts(view: dict[str, Any]) -> dict[str, Any]:
         }
     candidates = _referral_candidates(view)
     backups = [c for c in candidates if destination is None or c["hospital_id"] != destination["hospital_id"]]
+    designation = _designation(view, candidates)
     road = _road_estimate(view, destination, candidates)
     nav = view.get("navigation")
     navigation = None
@@ -220,11 +261,13 @@ def _facts(view: dict[str, Any]) -> dict[str, Any]:
             "transport_advice": view["transport"]["transport_advice"],
         },
         "destination": destination,
+        "candidates": candidates,
+        "candidate_designation": designation,
         "backups": backups,
         "instructions": view.get("instructions", []),
         "road_estimate": road,
         "navigation": navigation,
-        "uncertainties": _uncertainties(view, destination, road, candidates_state),
+        "uncertainties": _uncertainties(view, destination, road, candidates_state, designation),
     }
     return facts
 
@@ -305,8 +348,13 @@ def _render_text(summary: dict[str, Any]) -> str:
     for record in facts["instructions"]:
         lines.append(f"Instruction: {record['kind']} to {record['hospital_id']} by {record['given_by']} "
                      f"({record['role']}, {record['source']}) at {record['given_at']}")
-    for backup in facts["backups"]:
-        lines.append(f"Backup ({backup['rank']}): {backup['name']}")
+    lines.append(f"Designation: {facts['candidate_designation']['statement']}")
+    if facts["candidates"]:
+        lines.append(f"Referral candidates ({len(facts['candidates'])}):")
+        for cand in facts["candidates"]:
+            lines.append(f"Candidate [{cand['status']}]: {cand['name']}")
+    else:
+        lines.append("Referral candidates: none recorded")
     views = summary["views"]
     amb = views["ambulance_team"]
     eta = amb["route_eta"]

@@ -299,6 +299,71 @@ export interface NearbyResponse {
   warnings: string[];
   overlay?: OverlayBlock | null;
 }
+/** General hospital directory. Independent of clinical eligibility. Not a referral. */
+export interface DirectoryNearbyRequest {
+  origin: Coordinates;
+  radius_m?: number;
+  limit?: number;
+  dataset_version?: DatasetVersion;
+}
+export interface DirectorySource {
+  source_id: string;
+  source_name: string;
+  source_url: string | null;
+  source_record_id: string | null;
+  source_row_number: number | null;
+  source_data_date: string | null;
+  retrieved_at: string | null;
+  verification: "documented" | "human_verified" | "conflicting" | "unverified";
+}
+/** A designation as listed in an official source. Not verified equipment and not current availability. */
+export interface DesignationListing {
+  designation_id: number;
+  scheme: string;
+  level: number | null;
+  status: "listed" | "not_listed" | "unknown" | "conflicting";
+  label: string;
+  source_year: number | null;
+  edc_date_raw: string | null;
+  source_ids: string[];
+  sources: DirectorySource[];
+}
+/** Road ETA from OSRM only. Unavailable is never replaced by a straight-line value. */
+export type RoadEta =
+  | { status: "available"; duration_s: number; distance_m: number; engine: "osrm"; calculated_at: Timestamp }
+  | { status: "unavailable"; reason: "routing_not_configured" | "routing_unavailable" | "routing_unavailable_skipped" | "non_road_engine_rejected" };
+export interface DirectoryRecord {
+  hospital_id: StableId;
+  name: string;
+  name_ta: string | null;
+  district: string | null;
+  facility_type: string;
+  ownership: "gov" | "private" | "other" | "unknown";
+  coordinates: Coordinates;
+  coordinates_verified: boolean;
+  coordinate_source: string | null;
+  road_eta: RoadEta;
+  designations: DesignationListing[];
+  /** not_documented means no documented evidence in the release. It is not absence. */
+  verified_equipment: "documented" | "not_documented";
+  verified_equipment_items: CapabilityCode[];
+  current_availability: "not_available_in_source";
+}
+export interface DirectoryResponse {
+  directory: DirectoryRecord[];
+  directory_scope: "general_directory_independent_of_clinical_eligibility";
+  origin: Coordinates;
+  radius_m: number;
+  within_radius_count: number;
+  returned_count: number;
+  ordering: "road_eta_then_straight_line_position" | "straight_line_position_only";
+  road_routing: { engine: "osrm"; state: "available" | "unavailable" | "not_configured"; candidates_checked: number };
+  dataset_version: DatasetVersion;
+  clinically_eligible_candidates: null;
+  clinically_eligible_reason: "no_capability_evidence_for_requirement";
+  labels: Record<string, string>;
+  warnings: string[];
+}
 export interface HospitalDetailsResponse {
   hospital: Hospital;
   evidence: EvidenceRecord[];

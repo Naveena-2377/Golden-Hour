@@ -1,8 +1,10 @@
 """First-aid card selection tests. Owner: M2.
 
 No network. The model is faked, or the Anthropic adapter is exercised through httpx.MockTransport.
-Passage checks read the local text snapshot in data/statewide/raw/downloads-2026-12-20/guidance/ (git-ignored).
-When a snapshot is absent the passage check is skipped with a reason, so a clean checkout still runs.
+Passage text is not tracked. It lives in the git-ignored local file
+data/statewide/raw/downloads-2026-12-20/guidance/first_aid_cards.local.yaml. Tests that need passage text, or a
+selected card, skip with a reason when that file is absent, so a clean checkout still runs. Tests of the
+not_configured state run in both cases.
 """
 from __future__ import annotations
 
@@ -20,9 +22,12 @@ from fastapi.testclient import TestClient
 
 from api.v2 import install
 from api.v2.config import V2Settings
+import api.v2.first_aid as first_aid_module
 from api.v2.first_aid import (
     CARDS_PATH,
     EXPECTED_LABEL,
+    LOCAL_CARDS_PATH,
+    NOT_LICENSED_REASON,
     REPO_ROOT,
     CardSchemaError,
     FirstAidRequest,
@@ -34,9 +39,15 @@ from api.v2.routes.guidance import get_first_aid_selector
 from core_v2.errors import ProviderUnavailable
 from core_v2.providers.llm import ANTHROPIC_URL, AnthropicLLMExtractor, InvalidModelOutput
 
-CARDS = load_cards()
+CARDS_TRACKED = load_cards(local_path=REPO_ROOT / "does-not-exist.yaml")  # metadata only, no passage text
+LOCAL_PRESENT = LOCAL_CARDS_PATH.exists()
+CARDS = load_cards() if LOCAL_PRESENT else CARDS_TRACKED
 LABEL_TEXT = "Published first-aid guidance. Not clinically approved for this app. Follow the instructions of the 108 operator or the ambulance team first."
 ENGLISH_IDS = tuple(c["card_id"] for c in CARDS["cards"] if c["language"] == "en")
+NEEDS_LOCAL = pytest.mark.skipif(
+    not LOCAL_PRESENT,
+    reason=f"local first-aid passage file absent ({LOCAL_CARDS_PATH.name}); passage text is not licensed for distribution",
+)
 
 
 def _norm(text: str) -> str:
@@ -68,6 +79,12 @@ def _run(request: FirstAidRequest, selector) -> dict:
     return asyncio.run(select_first_aid(request, selector=selector))
 
 
+@pytest.fixture
+def local_absent(monkeypatch, tmp_path):
+    """Point the loader at a path that does not exist, as on a clean checkout."""
+    monkeypatch.setattr(first_aid_module, "LOCAL_CARDS_PATH", tmp_path / "missing.local.yaml")
+
+
 # ---- card file schema --------------------------------------------------------------------------
 
 def test_card_file_matches_schema():
@@ -75,6 +92,13 @@ def test_card_file_matches_schema():
     assert validate_card_file(data) is data
     assert data["label"] == LABEL_TEXT == EXPECTED_LABEL
     assert len(data["cards"]) == 10
+
+
+def test_tracked_card_file_holds_no_passage_text():
+    raw = CARDS_PATH.read_text(encoding="utf-8")
+    data = yaml.safe_load(raw)
+    assert all("passages" not in card for card in data["cards"])
+    assert sum(len(card["passage_sha256"]) for card in data["cards"]) == 34
 
 
 def test_schema_rejects_bad_files():
@@ -106,7 +130,25 @@ def test_every_card_has_a_source_and_an_english_or_tamil_language():
     for card in CARDS["cards"]:
         assert card["source_id"] in sources
         assert card["language"] in {"en", "ta"}
-        assert card["passages"]
+        assert card["passage_sha256"]
+
+
+def test_local_passages_must_match_tracked_hashes(tmp_path):
+    local = yaml.safe_load(LOCAL_CARDS_PATH.read_text(encoding="utf-8")) if LOCAL_PRESENT else None
+    if local is None:
+        pytest.skip(f"local first-aid passage file absent ({LOCAL_CARDS_PATH.name})")
+    tampered = copy.deepcopy(local)
+    tampered["cards"][0]["passages"][0] += " "
+    path = tmp_path / "tampered.local.yaml"
+    path.write_text(yaml.safe_dump(tampered, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    with pytest.raises(CardSchemaError):
+        load_cards(local_path=path)
+
+
+def test_absent_local_file_loads_metadata_only(tmp_path):
+    data = load_cards(local_path=tmp_path / "missing.local.yaml")
+    assert data["local_content"] == "absent"
+    assert all(card["passages"] is None for card in data["cards"])
 
 
 # ---- passages are verbatim in the snapshot ---------------------------------------------------
@@ -121,6 +163,7 @@ def _snapshot_text(source: dict) -> str:
 
 
 @pytest.mark.parametrize("card", CARDS["cards"], ids=lambda c: c["card_id"])
+@NEEDS_LOCAL
 def test_every_passage_is_a_verbatim_substring_of_the_snapshot(card):
     source = next(s for s in CARDS["sources"] if s["source_id"] == card["source_id"])
     text = _snapshot_text(source)
@@ -147,6 +190,7 @@ def test_flag_false_is_not_configured_and_never_calls_the_model(monkeypatch):
     assert selector.calls == []
 
 
+@NEEDS_LOCAL
 def test_selects_a_card_and_returns_its_sourced_text(real_llm_on):
     selector = FakeSelector("fa_burns")
     result = _run(FirstAidRequest(report="hot oil on my arm", language="en"), selector)
@@ -160,6 +204,7 @@ def test_selects_a_card_and_returns_its_sourced_text(real_llm_on):
     assert selector.calls[0]["card_ids"] == ENGLISH_IDS
 
 
+@NEEDS_LOCAL
 def test_model_selection_outside_closed_list_is_an_error(real_llm_on):
     result = _run(FirstAidRequest(report="snake bite", language="en"), FakeSelector("fa_snake_bite_invented"))
     assert result["state"] == "error"
@@ -167,6 +212,7 @@ def test_model_selection_outside_closed_list_is_an_error(real_llm_on):
     assert result["card"] is None
 
 
+@NEEDS_LOCAL
 def test_no_match_is_unavailable_not_a_stand_in(real_llm_on):
     result = _run(FirstAidRequest(report="I feel a bit unsure what is happening", language="en"),
                   FakeSelector("none"))
@@ -175,6 +221,7 @@ def test_no_match_is_unavailable_not_a_stand_in(real_llm_on):
     assert result["card"] is None
 
 
+@NEEDS_LOCAL
 def test_model_unavailable_is_unavailable(real_llm_on):
     result = _run(FirstAidRequest(report="burn", language="en"),
                   FakeSelector(ProviderUnavailable("down", details={"reason": "http_status", "status": 500})))
@@ -182,6 +229,7 @@ def test_model_unavailable_is_unavailable(real_llm_on):
     assert result["reason"] == "model_unavailable"
 
 
+@NEEDS_LOCAL
 def test_invalid_model_output_from_adapter_is_error(real_llm_on):
     result = _run(FirstAidRequest(report="burn", language="en"),
                   FakeSelector(InvalidModelOutput("card_id_outside_closed_list")))
@@ -189,6 +237,7 @@ def test_invalid_model_output_from_adapter_is_error(real_llm_on):
     assert result["reason"] == "invalid_model_output"
 
 
+@NEEDS_LOCAL
 def test_tamil_has_no_sourced_card_and_says_so(real_llm_on):
     selector = FakeSelector("fa_burns")
     for language in ("ta", "tanglish"):
@@ -199,6 +248,7 @@ def test_tamil_has_no_sourced_card_and_says_so(real_llm_on):
     assert selector.calls == [], "the model must not run for a language with no sourced card"
 
 
+@NEEDS_LOCAL
 def test_every_response_state_carries_the_label_and_the_emergency_number(monkeypatch):
     monkeypatch.delenv("ENABLE_REAL_LLM", raising=False)
     samples = [_run(FirstAidRequest(report="x", language="en"), FakeSelector("fa_burns"))]
@@ -263,6 +313,7 @@ def _client(selector=None) -> TestClient:
     return TestClient(app)
 
 
+@NEEDS_LOCAL
 def test_http_first_aid_request_selects_a_card(real_llm_on):
     response = _client(FakeSelector("fa_choking")).post("/v2/guidance",
                                                        json={"report": "he cannot breathe and is choking", "language": "en"})
@@ -280,6 +331,26 @@ def test_http_first_aid_flag_off_is_not_configured(monkeypatch):
     assert response.status_code == 200
     assert response.json()["state"] == "not_configured"
     assert selector.calls == []
+
+
+def test_absent_local_file_returns_not_configured_with_the_licence_reason(real_llm_on, local_absent):
+    selector = FakeSelector("fa_burns")
+    result = _run(FirstAidRequest(report="hot oil on my arm", language="en"), selector)
+    assert result["state"] == "not_configured"
+    assert result["reason"] == NOT_LICENSED_REASON == (
+        "first-aid text is not licensed for distribution in this build; local source content missing")
+    assert result["card"] is None
+    assert result["label"] == LABEL_TEXT
+    assert result["emergency_call"] == {"number": "108", "mode": "simulation"}
+    assert selector.calls == [], "the model must not run without licensed local text"
+
+
+def test_absent_local_file_over_http_returns_not_configured(real_llm_on, local_absent):
+    response = _client(FakeSelector("fa_choking")).post(
+        "/v2/guidance", json={"report": "he is choking", "language": "en"})
+    assert response.status_code == 200
+    assert response.json()["state"] == "not_configured"
+    assert response.json()["reason"] == NOT_LICENSED_REASON
 
 
 def test_http_first_aid_rejects_unknown_fields(real_llm_on):

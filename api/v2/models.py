@@ -643,3 +643,29 @@ class SelfTransportStartWrite(WireModel):
     fix: GeoFix
     hospital_id: StableId
     selection: Literal["candidate", "dataset_hospital"]
+
+
+class GuidanceRouteRequest(WireModel):
+    """Body of POST /v2/guidance. Two forms, exactly one per request (see the model validator):
+
+    - first-aid report: report and language. guidance_ids and rules_version are not allowed.
+    - reviewed guidance: guidance_ids, language and rules_version. report is not allowed.
+    """
+
+    report: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    language: Language | None = None
+    guidance_ids: Annotated[list[StableId], Field(min_length=1, max_length=20), AfterValidator(_unique)] | None = None
+    rules_version: RulesVersion | None = None
+
+    @model_validator(mode="after")
+    def _one_form(self) -> "GuidanceRouteRequest":
+        if self.report is not None:
+            if self.guidance_ids is not None or self.rules_version is not None:
+                raise ValueError("a first-aid report takes report and language only")
+            if self.language is None:
+                raise ValueError("language is required with a first-aid report")
+            return self
+        if self.guidance_ids is None or self.language is None or self.rules_version is None:
+            raise ValueError("reviewed guidance needs guidance_ids, language and rules_version")
+        return self
+

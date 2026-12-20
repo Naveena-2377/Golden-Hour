@@ -1,8 +1,11 @@
 """Bystander first-aid card selection (POST /v2/guidance with a free-text report). Owner: M2.
 
 Design (owner decision 2026-12-20):
-- Instruction text lives only in config/v2/first_aid_cards.yaml. Each card is copied verbatim from a
-  downloaded, named source and carries the source URL, publisher, retrieval date and snapshot sha256.
+- Card metadata (ids, scenario labels, titles, source URL, publisher, retrieval date, snapshot sha256 and a
+  sha256 per passage) is tracked in config/v2/first_aid_cards.yaml. The passage text is NOT tracked: IFRC 2020
+  licence has no distribution permission. It is read from the git-ignored local file
+  data/statewide/raw/downloads-2026-12-20/guidance/first_aid_cards.local.yaml and verified against the hashes.
+  Without that file the state is not_configured.
 - The model SELECTS one card_id from the closed list, or "none". It never writes or edits instruction text.
 - The model is called only when ENABLE_REAL_LLM is true. Otherwise the state is not_configured.
 - No card matches, the model is unavailable, or no sourced card exists for the language: state unavailable.
@@ -12,6 +15,7 @@ Design (owner decision 2026-12-20):
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from datetime import date
 from functools import lru_cache
@@ -26,6 +30,14 @@ from core_v2.providers.base import ENABLE_REAL_LLM_ENV, real_provider_enabled
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CARDS_PATH = REPO_ROOT / "config" / "v2" / "first_aid_cards.yaml"
+# Passage text is never tracked. It lives in this git-ignored local file (IFRC 2020 licence: no distribution
+# permission). When absent, the guidance route returns not_configured.
+LOCAL_CARDS_PATH = (REPO_ROOT / "data" / "statewide" / "raw" / "downloads-2026-12-20" / "guidance"
+                    / "first_aid_cards.local.yaml")
+NOT_LICENSED_REASON = ("first-aid text is not licensed for distribution in this build; "
+                       "local source content missing")
+NOT_LICENSED_MESSAGE = ("First-aid instruction text is not available in this build. "
+                        "Call 108 or follow the operator's instructions.")
 
 EMERGENCY_NUMBER = "108"
 EMERGENCY_MODE = "simulation"
@@ -47,7 +59,8 @@ SOURCE_KEYS = {
     "source_id", "name", "publisher", "url", "language", "retrieved_on", "robots_check", "licence_status",
     "snapshot_pdf", "snapshot_pdf_sha256", "snapshot_text", "snapshot_text_sha256",
 }
-CARD_KEYS = {"card_id", "scenario", "title", "source_id", "source_section", "language", "passages"}
+CARD_KEYS = {"card_id", "scenario", "title", "source_id", "source_section", "language", "passage_sha256"}
+LOCAL_TOP_LEVEL_KEYS = {"schema_version", "note", "cards"}
 EXPECTED_LABEL = ("Published first-aid guidance. Not clinically approved for this app. "
                   "Follow the instructions of the 108 operator or the ambulance team first.")
 
@@ -133,22 +146,74 @@ def validate_card_file(data: Any) -> dict[str, Any]:
             raise CardSchemaError(f"card {cid} language does not match its source")
         if not isinstance(card["title"], str) or not card["title"].strip():
             raise CardSchemaError(f"card {cid} needs a title")
-        passages = card["passages"]
-        if not isinstance(passages, list) or not passages:
-            raise CardSchemaError(f"card {cid} needs at least one passage")
-        for passage in passages:
-            if not isinstance(passage, str) or not passage.strip():
-                raise CardSchemaError(f"card {cid} has an empty passage")
-            if len(passage) > 600:
-                raise CardSchemaError(f"card {cid} passage is longer than 600 characters")
+        hashes = card["passage_sha256"]
+        if not isinstance(hashes, list) or not hashes:
+            raise CardSchemaError(f"card {cid} needs at least one passage_sha256")
+        for digest in hashes:
+            if not isinstance(digest, str) or not SHA256_PATTERN.match(digest):
+                raise CardSchemaError(f"card {cid} passage_sha256 must be 64 lowercase hex characters")
     return data
 
 
-@lru_cache(maxsize=1)
-def load_cards(path: str = str(CARDS_PATH)) -> dict[str, Any]:
-    """Parse and validate the card file once. Raises CardSchemaError if malformed."""
+def validate_local_file(data: Any, tracked: dict[str, Any]) -> dict[str, list[str]]:
+    """Check the local passage file against the tracked card file. Returns card_id -> passages.
+
+    Every passage must match its tracked sha256 exactly (UTF-8). A mismatch is an error, not an absence:
+    the file exists but does not match the reviewed card, so nothing is served from it.
+    """
+    if not isinstance(data, dict) or set(data) != LOCAL_TOP_LEVEL_KEYS:
+        raise CardSchemaError(f"local card file top-level keys must be {sorted(LOCAL_TOP_LEVEL_KEYS)}")
+    if data["schema_version"] != 1:
+        raise CardSchemaError("local card file schema_version must be 1")
+    expected = {card["card_id"]: card["passage_sha256"] for card in tracked["cards"]}
+    seen: dict[str, list[str]] = {}
+    for entry in data["cards"] or []:
+        if not isinstance(entry, dict) or set(entry) != {"card_id", "passages"}:
+            raise CardSchemaError("each local card entry must have exactly card_id and passages")
+        cid = entry["card_id"]
+        if cid not in expected:
+            raise CardSchemaError(f"local card {cid} is not in the tracked card file")
+        if cid in seen:
+            raise CardSchemaError(f"duplicate local card {cid}")
+        passages = entry["passages"]
+        if not isinstance(passages, list) or len(passages) != len(expected[cid]):
+            raise CardSchemaError(f"local card {cid} passage count does not match the tracked file")
+        for passage, digest in zip(passages, expected[cid]):
+            if not isinstance(passage, str) or not passage.strip():
+                raise CardSchemaError(f"local card {cid} has an empty passage")
+            if hashlib.sha256(passage.encode("utf-8")).hexdigest() != digest:
+                raise CardSchemaError(f"local card {cid} passage does not match its tracked sha256")
+        seen[cid] = list(passages)
+    missing = sorted(set(expected) - set(seen))
+    if missing:
+        raise CardSchemaError(f"local card file is missing cards: {', '.join(missing)}")
+    return seen
+
+
+@lru_cache(maxsize=4)
+def _load_tracked(path: str) -> dict[str, Any]:
     with open(path, encoding="utf-8") as handle:
         return validate_card_file(yaml.safe_load(handle))
+
+
+def load_cards(path: str | None = None, local_path: Path | None = None) -> dict[str, Any]:
+    """Tracked card metadata plus the local passage text when that file is present.
+
+    Each card gets passages (a list) when the local file is present and verified, or None when it is absent.
+    The top-level key local_content is "present" or "absent". Raises CardSchemaError when the local file
+    exists but does not match the tracked sha256 values. The local path is read at call time.
+    """
+    tracked = _load_tracked(str(CARDS_PATH if path is None else path))
+    local = LOCAL_CARDS_PATH if local_path is None else local_path
+    cards = [dict(card, passages=None) for card in tracked["cards"]]
+    result = {**tracked, "cards": cards, "local_content": "absent"}
+    if local.exists():
+        with open(local, encoding="utf-8") as handle:
+            passages = validate_local_file(yaml.safe_load(handle), tracked)
+        for card in cards:
+            card["passages"] = passages[card["card_id"]]
+        result["local_content"] = "present"
+    return result
 
 
 def _public_card(card: dict[str, Any], sources: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -193,6 +258,9 @@ async def select_first_aid(request: FirstAidRequest, *, selector: FirstAidSelect
     data = cards if cards is not None else load_cards()
     label = data["label"]
     language = request.language
+    if data["local_content"] != "present":
+        return _response("not_configured", language=language, label=label, reason=NOT_LICENSED_REASON,
+                         message=NOT_LICENSED_MESSAGE)
     if not real_provider_enabled(ENABLE_REAL_LLM_ENV):
         return _response("not_configured", language=language, label=label, reason="provider_disabled",
                          message=DISABLED_MESSAGE)
