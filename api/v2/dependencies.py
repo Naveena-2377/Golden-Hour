@@ -20,6 +20,7 @@ from fastapi import Request
 
 from api.v2.config import V2Settings
 from api.v2.errors import ServiceNotConfigured
+from api.v2.navigation_real import RealNavigationService
 from api.v2.release_manifest import (
     RELEASES_ROOT,
     REPO_ROOT,
@@ -27,6 +28,7 @@ from api.v2.release_manifest import (
     load_release_manifest,
 )
 from api.v2.repository import SqliteHospitalRepository
+from api.v2.routing_osrm import OsrmRoutingClient
 from core_v2.mocks import (
     MockAssessmentService,
     MockGuidanceService,
@@ -70,11 +72,18 @@ def build_services(settings: V2Settings) -> V2Services:
     Real mode: the SQLite hospital repository when DATABASE_URL is set. Other services stay not_configured."""
     if not settings.is_mock:
         repo = SqliteHospitalRepository(_sqlite_path(settings.database_url)) if settings.database_url else None
+        routing = OsrmRoutingClient(settings.osrm_url) if settings.osrm_url else None
+        navigation = (
+            RealNavigationService(repo, routing, settings.dataset_version)
+            if repo is not None and routing is not None
+            else None
+        )
         return V2Services(
             hospital_repository=repo,
+            navigation=navigation,
             states={
                 "database": "configured" if repo is not None else "not_configured",
-                "routing": "not_configured",
+                "routing": "configured" if routing is not None else "not_configured",
                 "voice": "not_configured",
             },
         )

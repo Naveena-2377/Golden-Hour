@@ -143,19 +143,37 @@ def test_dependency_override_swaps_repository_without_touching_routes(monkeypatc
 
 
 # ---- config --------------------------------------------------------------------------------------
-def test_config_defaults_need_no_keys():
-    settings = load_settings({})
-    assert settings.service_mode == "mock"
+def test_config_defaults_to_real_mode_with_local_release_database(tmp_path):
+    release = tmp_path / "demo-001"
+    release.mkdir()
+    (release / "tamil_nadu_hospitals.db").write_bytes(b"")
+    settings = load_settings({"DATASET_DIR": str(tmp_path)})
+    assert settings.service_mode == "real"
     assert settings.demo_mode is True
     assert settings.dataset_version == "demo-001"
     assert settings.cors_origins == ("http://localhost:5173",)
-    assert settings.database_url is None
     assert settings.voice_max_session_seconds == 300
 
 
-def test_real_mode_without_database_url_fails_fast():
+def test_default_database_is_the_release_file_when_present(tmp_path):
+    release = tmp_path / "demo-001"
+    release.mkdir()
+    (release / "tamil_nadu_hospitals.db").write_bytes(b"")
+    settings = load_settings({"DATASET_DIR": str(tmp_path)})
+    assert settings.database_url == f"sqlite:///{(release / 'tamil_nadu_hospitals.db').as_posix()}"
+
+
+def test_explicit_blank_database_url_overrides_the_default(tmp_path):
+    release = tmp_path / "demo-001"
+    release.mkdir()
+    (release / "tamil_nadu_hospitals.db").write_bytes(b"")
     with pytest.raises(ConfigError, match="DATABASE_URL"):
-        load_settings({"SERVICE_MODE": "real"})
+        load_settings({"DATASET_DIR": str(tmp_path), "DATABASE_URL": "  "})
+
+
+def test_real_mode_without_database_url_fails_fast(tmp_path):
+    with pytest.raises(ConfigError, match="DATABASE_URL"):
+        load_settings({"SERVICE_MODE": "real", "DATASET_DIR": str(tmp_path)})
     with pytest.raises(ConfigError, match="DATABASE_URL"):
         install(FastAPI(), load_settings({"SERVICE_MODE": "real", "DATABASE_URL": "  "}))
 

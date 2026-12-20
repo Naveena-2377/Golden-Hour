@@ -8,7 +8,9 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVICE_MODES = ("mock", "real")
 _TRUE = {"1", "true", "yes", "on"}
 _FALSE = {"0", "false", "no", "off"}
@@ -20,12 +22,13 @@ class ConfigError(RuntimeError):
 
 @dataclass(frozen=True)
 class V2Settings:
-    service_mode: str = "mock"
+    service_mode: str = "mock"  # direct construction (tests); application startup uses load_settings()
     demo_mode: bool = True
     dataset_version: str = "demo-001"
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     database_url: str | None = None
     voice_max_session_seconds: int = 300
+    osrm_url: str | None = None
 
     @property
     def is_mock(self) -> bool:
@@ -41,10 +44,23 @@ def _bool(name: str, raw: str) -> bool:
     raise ConfigError(f"{name} must be true or false")
 
 
+def _default_database_url(source: Mapping[str, str], dataset_version: str) -> str | None:
+    """Local release database for the dataset version, when one has been built. Otherwise None.
+
+    An explicit DATABASE_URL, even a blank one, always wins over this default.
+    """
+    base_raw = (source.get("DATASET_DIR") or "").strip()
+    base = Path(base_raw) if base_raw else REPO_ROOT / "data" / "statewide" / "releases"
+    if not base.is_absolute():
+        base = REPO_ROOT / base
+    candidate = base / dataset_version / "tamil_nadu_hospitals.db"
+    return f"sqlite:///{candidate.as_posix()}" if candidate.is_file() else None
+
+
 def load_settings(env: Mapping[str, str] | None = None) -> V2Settings:
     source = os.environ if env is None else env
 
-    mode = (source.get("SERVICE_MODE") or "mock").strip().lower()
+    mode = (source.get("SERVICE_MODE") or "real").strip().lower()
     if mode not in SERVICE_MODES:
         raise ConfigError(f"SERVICE_MODE must be one of {', '.join(SERVICE_MODES)}")
 
@@ -56,9 +72,14 @@ def load_settings(env: Mapping[str, str] | None = None) -> V2Settings:
 
     origins = tuple(o.strip() for o in (source.get("CORS_ORIGINS") or "http://localhost:5173").split(",") if o.strip())
 
-    database_url = (source.get("DATABASE_URL") or "").strip() or None
+    if "DATABASE_URL" in source:
+        database_url = (source.get("DATABASE_URL") or "").strip() or None
+    else:
+        database_url = _default_database_url(source, dataset_version)
     if mode == "real" and database_url is None:
-        raise ConfigError("DATABASE_URL is required when SERVICE_MODE=real")
+        raise ConfigError(
+            "DATABASE_URL is required when SERVICE_MODE=real (no local release database found)"
+        )
 
     raw_seconds = (source.get("VOICE_MAX_SESSION_SECONDS") or "300").strip()
     try:
@@ -68,7 +89,10 @@ def load_settings(env: Mapping[str, str] | None = None) -> V2Settings:
     if seconds <= 0:
         raise ConfigError("VOICE_MAX_SESSION_SECONDS must be positive")
 
+    osrm_url = (source.get("OSRM_URL") or "").strip() or None
+
     return V2Settings(
+        osrm_url=osrm_url,
         service_mode=mode,
         demo_mode=demo,
         dataset_version=dataset_version,
