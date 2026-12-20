@@ -1,6 +1,7 @@
 // OWNER: M4. M4-04: GPS watch. Raw coordinates stay in memory on the device (NFR-08): nothing here logs or sends them.
 export interface Fix { lat: number; lon: number; accuracy_m: number; heading: number | null }
-export type GpsError = 'denied' | 'unavailable';
+/** denied = permission blocked; unavailable = phone location service is off; timeout = still searching (watch keeps running). */
+export type GpsError = 'denied' | 'unavailable' | 'timeout';
 export interface GpsHandle { stop: () => void }
 
 /** Demo/test only: ?lat=12.945&lon=80.065&acc=20 simulates a fix (used when pack.demo is true). */
@@ -27,7 +28,7 @@ export function startGps(o: { onFix: (f: Fix) => void; onError: (e: GpsError) =>
       o.onFix({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy_m: p.coords.accuracy, heading: moving && p.coords.heading !== null && !Number.isNaN(p.coords.heading) ? p.coords.heading : null });
       if (p.coords.accuracy <= GOOD_ENOUGH_M) stop();
     },
-    (e) => o.onError(e.code === 1 ? 'denied' : 'unavailable'),
+    (e) => o.onError(e.code === 1 ? 'denied' : e.code === 2 ? 'unavailable' : 'timeout'),
     { enableHighAccuracy: true, timeout: 10_000, maximumAge: 5_000 },
   );
   limit = setTimeout(stop, WATCH_LIMIT_MS);

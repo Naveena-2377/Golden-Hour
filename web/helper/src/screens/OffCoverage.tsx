@@ -8,7 +8,7 @@ export function OffCoverageScreen({ onKm, onRestart }: { onKm: () => void; onRes
   const t = useT(); const call = useCallSimulation();
   return (
     <Shell screen="OFF_COVERAGE" footer={<>
-      <BigButton variant="secondary" data-testid="enter-km" onClick={onKm}>{t('result.enter_km')}</BigButton>
+      <BigButton data-testid="enter-km" onClick={onKm}>{t('offcoverage.pick')}</BigButton>
       <BigButton variant="secondary" data-testid="restart" onClick={onRestart}>{t('common.back')}</BigButton>
     </>}>
       <h1 data-testid="offcoverage-title">{t('offcoverage.title')}</h1>

@@ -14,6 +14,7 @@ import { Chip } from '../components/Chip';
 import { useCallSimulation } from '../components/CallSimulation';
 import { IconBack, IconCheck, IconChevron, IconAmbulance, IconNavigate } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
+import { plainDirKey } from '../geo/kmLookup';
 import { buildResultView, pickSaferPoint, type LegView } from '../lib/resultView';
 import { CLAIMS, documentedFacts } from '../lib/evidence';
 import { EtaText } from '../components/EtaText';
@@ -64,14 +65,15 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   // 2. could not tell which side of the road
   if (loc.ambiguousWith) {
     const a = loc.point!, b = loc.ambiguousWith;
-    const pick = (p: PackPoint) => <PillButton key={p.dir} variant="secondary" data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{pack.corridor.dir_labels[p.dir as Dir][dataLang(lang)]}</PillButton>;
+    const pick = (p: PackPoint) => <PillButton key={p.dir} variant="secondary" data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{t(plainDirKey(p.dir as Dir))}</PillButton>;
     return (
       <Shell screen="RESULT" footer={<>
         {pick(a)}{pick(b)}
         <PillButton variant="ink" data-testid="side-unsure" onClick={() => onChoosePoint(pickSaferPoint({ pack, exceptions, colour: tri.colour!, now, p1: a, p2: b }))}>{t('common.not_sure')}</PillButton>
       </>}>
         {backButton}
-        <h1 data-testid="dir-ask">{t('dir.ask')}</h1>
+        <h1 data-testid="dir-ask">{t('side.ask')}</h1>
+        <p className="gh-small">{t('side.why')}</p>
       </Shell>
     );
   }

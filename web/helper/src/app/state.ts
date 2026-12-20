@@ -3,7 +3,7 @@ import { triage, type Answers, type PackPoint } from 'engine';
 import type { Lang } from '../i18n';
 
 export type Screen = 'HOME' | 'ASKING' | 'RESULT' | 'HANDOVER' | 'KM_ENTRY' | 'OFF_COVERAGE';
-export type LocStatus = 'IDLE' | 'LOCATING' | 'FIXED' | 'MANUAL' | 'OFF_COVERAGE' | 'DENIED' | 'INACCURATE';
+export type LocStatus = 'IDLE' | 'LOCATING' | 'FIXED' | 'MANUAL' | 'OFF_COVERAGE' | 'DENIED' | 'INACCURATE' | 'UNAVAILABLE';
 
 export interface Location {
   status: LocStatus;
@@ -25,7 +25,8 @@ export type Action =
   | { type: 'GOTO'; screen: Screen }
   | { type: 'LOC_FIXED'; point: PackPoint; coords: { lat: number; lon: number }; accuracy_m: number; ambiguousWith?: PackPoint }
   | { type: 'LOC_MANUAL'; point: PackPoint }
-  | { type: 'LOC_STATUS'; status: 'OFF_COVERAGE' | 'DENIED' | 'INACCURATE' }
+  | { type: 'GPS_RETRY'; now: number }
+  | { type: 'LOC_STATUS'; status: 'OFF_COVERAGE' | 'DENIED' | 'INACCURATE' | 'UNAVAILABLE'; coords?: { lat: number; lon: number }; accuracy_m?: number }
   | { type: 'CHOOSE_POINT'; point: PackPoint }
   | { type: 'RESET'; caseId: string };
 
@@ -77,7 +78,10 @@ export function reducer(s: State, a: Action): State {
     case 'LOC_STATUS':
       // A manual or fixed location is never overwritten by a late GPS error.
       if (s.loc.status === 'MANUAL' || s.loc.status === 'FIXED') return s;
-      return { ...s, loc: { ...s.loc, status: a.status } };
+      return { ...s, loc: { ...s.loc, status: a.status, coords: a.coords ?? s.loc.coords, accuracy_m: a.accuracy_m ?? s.loc.accuracy_m } };
+    case 'GPS_RETRY':
+      // Person asked for GPS again: a manual or denied location is replaced by a new watch (the watch decides the fix).
+      return { ...s, loc: { status: 'LOCATING', startedAt: a.now } };
     case 'CHOOSE_POINT': return { ...s, loc: { ...s.loc, point: a.point, ambiguousWith: undefined } };
     case 'RESET': return initState(s.lang, a.caseId);
   }

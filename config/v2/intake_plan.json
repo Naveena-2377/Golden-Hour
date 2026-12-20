@@ -1,0 +1,171 @@
+{
+  "version": "0.1-draft",
+  "status": "draft, clinical review pending (see docs/v2/intake/INTAKE_PLAN.md)",
+  "max_questions": 6,
+  "languages": [
+    "en",
+    "ta",
+    "tanglish"
+  ],
+  "engine_questions": {
+    "casualties": {
+      "options": [
+        "one",
+        "two",
+        "three_plus",
+        "unsure"
+      ],
+      "text": "How many people are hurt?"
+    },
+    "awake": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "text": "Is the person awake and responding?"
+    },
+    "breathing": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "text": "Is the person breathing normally?"
+    },
+    "canWalk": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "text": "Can the person walk?"
+    },
+    "signs": {
+      "multi": true,
+      "options": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "none",
+        "unsure"
+      ],
+      "text": "Which of these are happening? (tiles T01 to T11, or none)"
+    }
+  },
+  "situation_questions": {
+    "head_impact": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "trigger": "head, helmet, skull, fell on head, hit head",
+      "text": "Did the head hit something hard? Is there bleeding from the ear, nose or mouth?"
+    },
+    "bleeding_amount": {
+      "options": [
+        "heavy_not_stopping",
+        "slowing",
+        "unsure"
+      ],
+      "trigger": "bleeding, blood, cut, wound",
+      "text": "How much bleeding is there, and is it stopping?"
+    },
+    "chest_spread": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "trigger": "chest pain, heart, chest",
+      "text": "Is the chest pain spreading to the arm, jaw or back?"
+    },
+    "crash_mechanism": {
+      "options": [
+        "thrown",
+        "trapped",
+        "neither",
+        "unsure"
+      ],
+      "trigger": "accident, crash, bike, lorry, car, thrown, trapped",
+      "text": "Was the person thrown out of the vehicle, or trapped?"
+    },
+    "fracture": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "trigger": "fracture, bone, leg, arm, broken",
+      "text": "Is a bone sticking out, or is the limb bent?"
+    },
+    "burn_area": {
+      "options": [
+        "small",
+        "large",
+        "unsure"
+      ],
+      "trigger": "burn, fire, scald",
+      "text": "Roughly how much of the body is burnt?"
+    },
+    "pregnancy_state": {
+      "options": [
+        "labour",
+        "bleeding",
+        "neither",
+        "unsure"
+      ],
+      "trigger": "pregnant, pregnancy, baby, labour",
+      "text": "Is the person in labour, or bleeding?"
+    },
+    "poison_detail": {
+      "options": [
+        "free_text",
+        "unsure"
+      ],
+      "trigger": "poison, tablets, drank, swallowed",
+      "text": "What was taken, and when?"
+    },
+    "fit_ongoing": {
+      "options": [
+        "yes",
+        "no",
+        "unsure"
+      ],
+      "trigger": "fit, seizure, convulsion",
+      "text": "Is the fit still going on now?"
+    }
+  },
+  "logistics": {
+    "transport": {
+      "options": [
+        "ambulance",
+        "self",
+        "unsure"
+      ],
+      "text": "Is an ambulance here or coming, or are you taking them yourself?"
+    }
+  },
+  "tiles": {
+    "T01": "Heavy bleeding",
+    "T02": "Very pale, cold, sweaty or fainting",
+    "T03": "Struggling to breathe",
+    "T04": "Head hit with vomiting, fits, or blood/fluid from ear, nose or mouth; or deep head wound",
+    "T05": "Deep wound or hard blow to chest or belly",
+    "T06": "Neck hurt and bleeding",
+    "T07": "Hip, pelvis or thigh badly hurt",
+    "T08": "Bone through skin, or more than one broken bone",
+    "T09": "Arm, leg, hand or foot cut off",
+    "T10": "Cannot move or feel a body part; hand or foot cold or blue",
+    "T11": "Thrown out of vehicle, or trapped"
+  }
+}

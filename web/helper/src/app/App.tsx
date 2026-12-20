@@ -33,6 +33,8 @@ import { Shell } from '../components/Shell';
 import { BigButton } from '../components/BigButton';
 import { useT } from '../i18n';
 import { initState, reducer } from './state';
+import { IntakeScreen } from '../intake/IntakeScreen';
+import { API_BASE } from '../lib/api';
 
 const newCaseId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -68,6 +70,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const chosenDir = useRef<'F' | 'R' | null>(null);
   const [wf, wfDispatch] = useReducer(workflowReducer, lang, initialWorkflow);
   const [referralNow] = useState(() => new Date());
+  const [facts, setFacts] = useState<Record<string, string>>({});
 
   const handleFix = useCallback((f: Fix) => {
     const cur = stateRef.current.loc;
@@ -79,29 +82,44 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       if (chosenDir.current && other) { if (other.dir === chosenDir.current) point = other; other = undefined; }
       if (cur.status !== 'FIXED') track('location_fixed', { point_id: point.id, accuracy_bucket: accuracyBucket(f.accuracy_m) });
       dispatch({ type: 'LOC_FIXED', point, coords: { lat: f.lat, lon: f.lon }, accuracy_m: f.accuracy_m, ambiguousWith: other });
-    } else if (r.status === 'off_coverage') { track('off_coverage'); dispatch({ type: 'LOC_STATUS', status: 'OFF_COVERAGE' }); }
-    else dispatch({ type: 'LOC_STATUS', status: 'INACCURATE' });
+    } else if (r.status === 'off_coverage') { track('off_coverage'); dispatch({ type: 'LOC_STATUS', status: 'OFF_COVERAGE', coords: { lat: f.lat, lon: f.lon }, accuracy_m: f.accuracy_m }); }
+    else dispatch({ type: 'LOC_STATUS', status: 'INACCURATE', coords: { lat: f.lat, lon: f.lon }, accuracy_m: f.accuracy_m });
   }, [pack]);
 
+  const startWatch = () => {
+    gps.current?.stop();
+    gps.current = startGps({
+      sim: pack.demo ? parseSim(window.location.search) : null,           // simulated GPS only while the pack is a demo pack
+      onFix: handleFix,
+      onError: (e) => {
+        if (e === 'timeout') return;                                       // still searching: the watch keeps running
+        if (e === 'denied') track('gps_denied');
+        dispatch({ type: 'LOC_STATUS', status: e === 'denied' ? 'DENIED' : 'UNAVAILABLE' });
+      },
+    });
+  };
   const onStart = () => {
     gps.current?.stop(); chosenDir.current = null;
     dispatch({ type: 'START', now: Date.now() });
     wfDispatch({ type: 'START', incident: { id: state.caseId, createdAt: Date.now(), datasetVersion: pack.version, rulesVersion: pack.rules_version } });
     track('session_start', { lang: state.lang });
-    gps.current = startGps({
-      sim: pack.demo ? parseSim(window.location.search) : null,           // simulated GPS only while the pack is a demo pack
-      onFix: handleFix,
-      onError: (e) => { if (e === 'denied') track('gps_denied'); dispatch({ type: 'LOC_STATUS', status: e === 'denied' ? 'DENIED' : 'INACCURATE' }); },
-    });
+    startWatch();
   };
-  const restart = () => { gps.current?.stop(); dispatch({ type: 'RESET', caseId: newCaseId() }); wfDispatch({ type: 'RESET' }); };
+  // "Use my GPS": clears a manual or denied location, starts a new watch, and goes back to the screen that asked.
+  const retryGps = () => {
+    chosenDir.current = null;
+    dispatch({ type: 'GPS_RETRY', now: Date.now() });
+    dispatch({ type: 'BACK' });
+    startWatch();
+  };
+  const restart = () => { gps.current?.stop(); dispatch({ type: 'RESET', caseId: newCaseId() }); wfDispatch({ type: 'RESET' }); setFacts({}); };
   useEffect(() => () => gps.current?.stop(), []);
 
   // Result needs a usable location: route to km entry / off-coverage instead of guessing.
   useEffect(() => {
     if (state.screen !== 'RESULT') return;
     if (state.loc.status === 'OFF_COVERAGE') dispatch({ type: 'GOTO', screen: 'OFF_COVERAGE' });
-    else if (state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE') dispatch({ type: 'GOTO', screen: 'KM_ENTRY' });
+    else if (state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' || state.loc.status === 'UNAVAILABLE') dispatch({ type: 'GOTO', screen: 'KM_ENTRY' });
   }, [state.screen, state.loc.status]);
 
   const ctx = useRef({ caseId: state.caseId, packVersion: pack.version, rulesVersion: pack.rules_version });
@@ -131,17 +149,23 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
     if (state.screen === 'ASKING' && answered === 0) wfDispatch({ type: 'BACK_TO_DETAILS' });
     else dispatch({ type: 'BACK' });
   };
-  const locProblem = state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' ? state.loc.status : undefined;
+  const locProblem = state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' || state.loc.status === 'UNAVAILABLE' ? state.loc.status : undefined;
   const assessment = () => {
     switch (state.screen) {
       case 'HOME':
       case 'ASKING': {
+        // With a server configured, the bystander talks to the intake model. Without one, the tap questions below are used.
+        if (API_BASE) {
+          return <IntakeScreen answers={state.answers} facts={facts} onFacts={setFacts} onBack={onAssessBack}
+            offCoverage={state.loc.status === 'OFF_COVERAGE'} onPickLandmark={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
+            onAnswer={(key, value) => onAnswer(key, value, 'intake')} />;
+        }
         const next = triage(state.answers).next ?? 'Q1';
-        return <QuestionScreen key={next} q={next} n={answered + 1} onAnswer={onAnswer} locationProblem={locProblem} answers={state.answers} revisions={wf.revisions}
+        return <QuestionScreen key={next} q={next} n={Number(next.replace(/\D/g, '')) || answered + 1} onAnswer={onAnswer} locationProblem={locProblem} answers={state.answers} revisions={wf.revisions}
           onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onBack={onAssessBack} />;
       }
       case 'KM_ENTRY':
-        return <KmEntryScreen pack={pack} hint={locProblem} onBack={() => dispatch({ type: 'BACK' })}
+        return <KmEntryScreen pack={pack} hint={locProblem} onBack={() => dispatch({ type: 'BACK' })} onRetryGps={retryGps}
           onSubmit={(p) => { chosenDir.current = p.dir; track('location_manual', { point_id: p.id }); dispatch({ type: 'LOC_MANUAL', point: p }); }} />;
       case 'OFF_COVERAGE': return <OffCoverageScreen onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onRestart={restart} />;
       case 'RESULT':
@@ -182,20 +206,25 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   else if (wf.tab === 'report') body = <ReportScreen wf={wf} onStart={onStart} onResume={() => onTab('home')} />;
   else if (wf.tab === 'profile') body = <ProfileScreen pack={pack} />;
   else if (wf.stage === 'landing') body = <HomeScreen staleDays={staleDays} onStart={onStart} onFindHospitals={() => onTab('map')} />;
-  else if (wf.stage === 'details' && state.screen !== 'KM_ENTRY') {
+  else if (wf.stage === 'details' && state.screen === 'KM_ENTRY') {
+    // Manual location opened from the Details screen. Without this branch nothing rendered (blank page).
+    body = <KmEntryScreen pack={pack} hint={locProblem} onBack={() => dispatch({ type: 'BACK' })} onRetryGps={retryGps}
+      onSubmit={(p) => { chosenDir.current = p.dir; track('location_manual', { point_id: p.id }); dispatch({ type: 'LOC_MANUAL', point: p }); }} />;
+  }
+  else if (wf.stage === 'details') {
     body = <DetailsScreen pack={pack} loc={state.loc} contact={wf.contact} onContact={(contact: ContactStatus) => wfDispatch({ type: 'SET_CONTACT', contact })}
       onBack={restart} onChangeLocation={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onContinue={() => wfDispatch({ type: 'CONTINUE_DETAILS' })} />;
   } else if (wf.stage === 'assess') body = assessment();
   else if (wf.stage === 'way2' || wf.stage === 'nav') body = wayTwo();
   else if (wf.stage === 'way1') {
-    body = <WayOneScreen wf={wf} referral={referral} state={state}
+    body = <WayOneScreen wf={wf} referral={referral} state={state} facts={facts}
       onStatus={(status) => wfDispatch({ type: 'SET_AMBULANCE', status, at: Date.now() })}
       onSelect={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })}
       onOverride={(id, advisor) => wfDispatch({ type: 'OVERRIDE_DESTINATION', hospitalId: id, advisor, at: Date.now() })}
       onOpenHandover={() => wfDispatch({ type: 'OPEN_HANDOVER' })} onBack={() => wfDispatch({ type: 'BACK' })} />;
   }
   else if (wf.stage === 'handover') {
-    body = <HandoverScreen state={state} pack={pack} wf={wf} referral={referral} onView={(view) => wfDispatch({ type: 'SET_HANDOVER_VIEW', view })}
+    body = <HandoverScreen state={state} pack={pack} wf={wf} referral={referral} facts={facts} onView={(view) => wfDispatch({ type: 'SET_HANDOVER_VIEW', view })}
       onEntrance={(text) => wfDispatch({ type: 'SET_ENTRANCE', text })}
       onBack={() => wfDispatch({ type: 'BACK' })} onClose={() => wfDispatch({ type: 'OPEN_CLOSE' })} />;
   }

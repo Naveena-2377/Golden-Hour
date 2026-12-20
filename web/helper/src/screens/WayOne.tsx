@@ -1,5 +1,6 @@
 // Way 1 (workflow steps 14-15): ambulance status, each one labelled user-reported (never EMS-confirmed),
 // the referral candidates, and a handover summary the reporter can share. Nothing is sent to a hospital from here.
+import { FirstAidCards } from '../intake/FirstAidCards';
 import { useState } from 'react';
 import { triage } from 'engine';
 import { ADVISOR_KEYS } from './WayTwo';
@@ -25,7 +26,8 @@ const ADVISORS: AdvisorRole[] = ['ems_control', 'professional', 'other'];
 type ShareNote = 'shared' | 'copied' | 'shown';
 const NOTE_KEY: Record<ShareNote, string> = { shared: 'way1.shared', copied: 'way1.copied', shown: 'way1.shownBelow' };
 
-export function WayOneScreen({ state, wf, referral, onStatus, onSelect, onOverride, onOpenHandover, onBack }: {
+export function WayOneScreen({ state, wf, referral, onStatus, onSelect, onOverride, onOpenHandover, onBack, facts = {} }: {
+  facts?: Record<string, string>;
   state: State; wf: WorkflowState; referral: Referral | null;
   onStatus: (s: AmbulanceStatus) => void; onSelect: (id: string) => void;
   /** Changing a destination that was already chosen needs a recorded EMS or professional instruction (step 18). */
@@ -101,6 +103,7 @@ export function WayOneScreen({ state, wf, referral, onStatus, onSelect, onOverri
         {wf.ambulance && <Chip tone="neutral" testId="amb-recorded">{t('way1.source')} · {formatTime(wf.ambulance.at, lang)}</Chip>}
       </section>
 
+      <FirstAidCards answers={state.answers} facts={facts} />
       <section className="gh-stack" aria-label={t('way1.candidates')} data-testid="way1-candidates">
         <h2 className="gh-card__title">{t('way1.candidates')}</h2>
         {candidates.length === 0 && <p className="gh-small">{t('referral.none')}</p>}
