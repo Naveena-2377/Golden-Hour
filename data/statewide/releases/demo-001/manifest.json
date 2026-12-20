@@ -10,13 +10,13 @@
    "bytes": 99258368,
    "name": "tamil_nadu_hospitals.db",
    "role": "db",
-   "sha256": "7976c7a1cb88979a569fdb4c38ab44cce1cefb4aaea3150fef7e672a1fe589d3"
+   "sha256": "5f38941f44d8dd60a4b62e1ea690ac530ab55d76a0fe598a5e2ac42aca85c12b"
   },
   {
-   "bytes": 33924632,
+   "bytes": 33924633,
    "name": "tamil_nadu_hospitals.json",
    "role": "json",
-   "sha256": "1b804497b1893103736f470f7d1335d70d39009d2a16db6ec661662f30760a9b"
+   "sha256": "7b7ea219b9ab02c506d4b4b05f0f23e9c9c60603aed391d854f0378ba0f73297"
   },
   {
    "bytes": 13667,
@@ -56,7 +56,7 @@
   "sources": 9
  },
  "dataset_version": "demo-001",
- "demo": true,
+ "demo": false,
  "generated_at": "2026-12-19T00:00:00Z",
  "label": "DEMO / PROTOTYPE. No clinical or operational reviewer exists for this build. Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted.",
  "manifest_version": "1",

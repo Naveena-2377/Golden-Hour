@@ -24,3 +24,15 @@ data/statewide/raw/downloads-2026-12-20/
 
 # Enrichment outputs derived from unresolved-permission sources: local only, never committed.
 data/statewide/enriched/
+
+# WS5 offline packs built from restricted or overlay-derived inputs: local only.
+data/out/packs/
+
+# WS4 local incident state (restricted, never committed)
+data/out/incidents.db
+data/out/incidents.db-*
+
+# WS6 statewide road-time grid (MOCK RULE, NOT CLINICAL): local output only, never committed.
+data/out/gaps/
+data/out/*.db
+data/out/*.db-journal
