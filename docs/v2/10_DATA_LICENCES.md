@@ -60,3 +60,29 @@ Checked on 2026-12-20. This section records status only. It does not grant any l
 Aggregators, review sites and news reports were not used as capability evidence.
 
 Result: no web snapshot passed the verification rules in `scripts/v2/enrich_sources_web.py` on 2026-12-20. Scheme-specialty rows come from the local CMCHIS list only. No emergency or trauma capability has documented evidence yet.
+
+## Status update 2026-12-20: second enrichment pass for trauma and emergency evidence
+
+Checked on 2026-12-20. Status only. No licence is granted by this section.
+
+Searches used: 6 of 40 (standard mode only; extended not needed for this pass).
+
+| Route tried | Host | Robots / terms | Outcome |
+|---|---|---|---|
+| TN NHM ECRC page (mental-health facilities, not trauma) | nhm.tn.gov.in | robots allows the page | Snapshot saved as context only. Not a trauma or emergency source. Not registered. |
+| Coimbatore district health page | coimbatore.nic.in/health/ | robots 204 (no rules). Policies: reproduction only with permission by email | Registered. Names "24 hours Trauma Care Service" at GHQH Pollachi and GH Mettupalayam. No row written: identity not high. |
+| Coimbatore hospital page, Government Hospital Mettupalayam | coimbatore.nic.in/public-utility/... | same as above | Registered. Address (120, Coimbatore Main Road) conflicts with the directory address (Ooty Main Road). Not high. |
+| Tiruvarur DMRHS district page | tiruvarur.nic.in | robots 204. Policies: reproduction only with permission by email | Registered. "Trauma Care & Emergency Ward" (12 beds) under the Mannargudi headquarters hospital. No row written: identity is name plus district only (no entity code on the page). |
+| DMRHS facility profile cards | tncea.dmrhs.tn.gov.in | root robots returns 404 (no file). Terms not read | Not used. Cards show bed strength and district only, no trauma wording. |
+| NHM TAEI pages and G.O.s | nhm.tn.gov.in | robots allows | Counts only (for example 132 TAEI centres). No named hospital list. Not used as row evidence. |
+| NABH accredited lists | portal.nabh.co and mirrors | not read | Accreditation is not a trauma or emergency capability. Not used. |
+| NQAS lists | not located | n/a | No official NQAS list was found. |
+| MoHFW trauma list, TN medical college sites | (earlier pass) | blocked earlier | Not retried. |
+
+Rows written by capability code: 0. Hospitals with documented emergency or trauma evidence: 0.
+
+Candidates pending high identity (not written): NK48-182 (Mannargudi headquarters, trauma_care). NK48-3 (Mettupalayam, trauma_care) has a conflicting address. TAEI-048 (Pollachi) is still identity_review_required. To make a row possible, an official page must carry the CMCHIS entity code or an exact name plus address match.
+
+Local files (git-ignored): `data/statewide/raw/downloads-2026-12-20/web/` (snapshots with sha256 in Source_Registry.csv), `data/statewide/enriched/web_evidence_input.json`. The overlay was rebuilt in the documented order (enrich_hospitals.py, load_enrichment_overlay.py --release-db, enrich_sources_web.py).
+
+Pack: the statewide overlay pack is written only under `data/out/packs/overlay/` (git-ignored). It is redistribution unresolved. It carries 19 hospitals with documented overlay fields.

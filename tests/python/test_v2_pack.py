@@ -16,10 +16,12 @@ import pytest
 
 import pipeline.v2_pack as vp
 from pipeline._common import PackValidationError, RoutingError, haversine_m
+from api.v2.enrichment import load_overlay
 from pipeline.v2_pack import (
     MOCK_RULE_LABEL,
     PackOSRMTableClient,
     build_region_pack,
+    overlay_for_scope,
     validate_region_pack,
     verify_manifest,
 )
@@ -408,6 +410,89 @@ def test_overlay_field_names_and_values_are_checked(release, draft_rules, out_di
     with pytest.raises(PackValidationError, match="scalar"):
         _build(release, draft_rules, out_dir, version="2026.12.1",
                overlay={"H-001": {"nested": {"a": 1}}})
+
+
+def _overlay_db(path: Path, *, release_version: str = "demo-test", links=True) -> Path:
+    """Synthetic overlay with the tables the loader reads. T-1 and T-4 link to H-001 and H-004."""
+    con = sqlite3.connect(path)
+    con.executescript(
+        """
+        CREATE TABLE hospital_enrichment (hospital_id TEXT PRIMARY KEY);
+        CREATE TABLE capability_evidence (evidence_seq INTEGER PRIMARY KEY, hospital_id TEXT, field TEXT,
+            value TEXT, status TEXT, source_id TEXT, source_period TEXT, page TEXT, note TEXT);
+        CREATE TABLE identity_review (review_seq INTEGER PRIMARY KEY, source_id TEXT, decision TEXT,
+            candidate_hospital_id TEXT);
+        CREATE TABLE release_link (hospital_id TEXT PRIMARY KEY, release_hospital_id TEXT,
+            release_dataset_version TEXT, method TEXT);
+        CREATE TABLE source_registry (source_id TEXT PRIMARY KEY);
+        """
+    )
+    if links:
+        con.executemany(
+            "INSERT INTO release_link VALUES (?, ?, ?, 'test')",
+            [("T-1", "H-001", release_version), ("T-4", "H-004", release_version)],
+        )
+    con.executemany(
+        "INSERT INTO capability_evidence (hospital_id, field, value, status, source_id) VALUES (?,?,?,?,?)",
+        [
+            ("T-1", "ct_scanner_centre", "listed", "documented_directory", "SRC_A"),
+            ("T-1", "directory_phone", "0000-000001", "documented_directory", "SRC_A"),
+            ("T-1", "mri_centre", "listed", "unverified_note", "SRC_A"),
+            ("T-2", "ct_128_slice_centre", "listed", "documented_directory", "SRC_B"),
+            ("T-4", "mri_centre", "listed", "documented_directory", "SRC_A"),
+        ],
+    )
+    con.executemany(
+        "INSERT INTO identity_review (source_id, decision, candidate_hospital_id) VALUES (?,?,?)",
+        [
+            ("SRC_A", "matched_unambiguous", "T-1"),
+            ("SRC_A", "matched_unambiguous", "T-4"),
+            ("SRC_B", "ambiguous_review", "T-2"),
+        ],
+    )
+    con.commit()
+    con.close()
+    return path
+
+
+def test_overlay_scope_attaches_only_identity_matched_documented_fields(tmp_path, release):
+    index = load_overlay(_overlay_db(tmp_path / "overlay.sqlite"))
+    mapping = overlay_for_scope(index, release, district="Chennai")
+    # H-001 only. The unverified note and the ambiguous T-2 row never become fields.
+    assert mapping == {"H-001": {"ct_scanner_centre": "listed", "directory_phone": "0000-000001"}}
+    statewide = overlay_for_scope(index, release)
+    assert set(statewide) == {"H-001", "H-004"}
+    assert statewide["H-004"] == {"mri_centre": "listed"}
+
+
+def test_overlay_scope_not_configured_gives_no_overlay(tmp_path, release):
+    assert overlay_for_scope(load_overlay(None), release) == {}
+    assert overlay_for_scope(load_overlay(tmp_path / "missing.sqlite"), release) == {}
+
+
+def test_overlay_scope_refuses_unlinked_or_unreadable_overlay(tmp_path, release):
+    unlinked = load_overlay(_overlay_db(tmp_path / "unlinked.sqlite", links=False))
+    with pytest.raises(PackValidationError, match="unavailable"):
+        overlay_for_scope(unlinked, release)
+    broken = tmp_path / "broken.sqlite"
+    broken.write_bytes(b"not a sqlite database")
+    with pytest.raises(PackValidationError, match="unavailable"):
+        overlay_for_scope(load_overlay(broken), release)
+
+
+def test_overlay_scope_refuses_a_different_release_version(tmp_path, release):
+    index = load_overlay(_overlay_db(tmp_path / "overlay.sqlite", release_version="other-release"))
+    with pytest.raises(PackValidationError, match="different release"):
+        overlay_for_scope(index, release)
+
+
+def test_overlay_pack_built_from_scope_is_unresolved_and_counts_hospitals(tmp_path, release, draft_rules, out_dir):
+    index = load_overlay(_overlay_db(tmp_path / "overlay.sqlite"))
+    mapping = overlay_for_scope(index, release, district="Chennai")
+    result = _build(release, draft_rules, out_dir, version="2026.12.1", overlay=mapping)
+    assert result["redistribution"] == "unresolved"
+    assert result["hospitals_with_overlay"] == 1
+    assert _pack(result)["overlay_fields"] == ["ct_scanner_centre", "directory_phone"]
 
 
 # ---------------------------------------------------------------------------

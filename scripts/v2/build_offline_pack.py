@@ -4,8 +4,12 @@ Usage (from the repo root):
   .venv/Scripts/python.exe scripts/v2/build_offline_pack.py --district Chennai
   .venv/Scripts/python.exe scripts/v2/build_offline_pack.py --bbox 79.8,8.0,80.4,13.6
 
+Overlay-derived fields are attached by default when the local enrichment overlay is configured
+(data/statewide/enriched/overlay.sqlite, or --overlay-db). Only identity-matched, documented values
+linked through release_link reach the pack. Use --no-overlay for a release-only pack.
+
 Output goes to data/out/packs/<pack_id>/ (git-ignored). Overlay-derived packs are
-not produced by this script until the enrichment overlay loader is wired in.
+redistribution unresolved and may only be written under data/out/packs.
 Only OSRM_URL is read from the environment or .env; no other secret is touched.
 """
 
@@ -21,9 +25,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pipeline._common import PackValidationError, RoutingError  # noqa: E402
-from pipeline.v2_pack import build_region_pack, make_osrm_client  # noqa: E402
+from api.v2.enrichment import load_overlay  # noqa: E402
+from pipeline.v2_pack import build_region_pack, make_osrm_client, overlay_for_scope  # noqa: E402
 
 DEFAULT_RELEASE_DB = ROOT / "data" / "statewide" / "releases" / "demo-001" / "tamil_nadu_hospitals.db"
+DEFAULT_OVERLAY_DB = ROOT / "data" / "statewide" / "enriched" / "overlay.sqlite"
 
 
 def _osrm_url() -> str | None:
@@ -49,12 +55,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", help="YYYY.MM.N; defaults to the build month")
     parser.add_argument("--rules", type=Path, default=None, help="rules YAML (default config/rules.yaml)")
     parser.add_argument("--output-dir", type=Path, default=None, help="default data/out/packs")
+    parser.add_argument("--overlay-db", type=Path, default=DEFAULT_OVERLAY_DB, help="local enrichment overlay")
+    parser.add_argument("--no-overlay", action="store_true", help="build a release-only pack")
     args = parser.parse_args(argv)
 
     url = _osrm_url()
     try:
         client = make_osrm_client(url)
         bbox = tuple(float(x) for x in args.bbox.split(",")) if args.bbox else None
+        overlay = None
+        if not args.no_overlay:
+            overlay = overlay_for_scope(
+                load_overlay(args.overlay_db),
+                args.release_db,
+                district=args.district,
+                bbox=bbox,
+            )
         result = build_region_pack(
             args.release_db,
             routing_client=client,
@@ -64,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             bbox=bbox,
             k=args.k,
             version=args.version,
+            overlay=overlay,
         )
     except (PackValidationError, RoutingError, ValueError) as exc:
         print(f"pack build refused: {exc}", file=sys.stderr)
@@ -71,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"pack: {result['pack_path']}")
     print(f"manifest: {result['manifest_path']}")
     print(f"sha256: {result['sha256']} size_bytes: {result['size_bytes']}")
+    print(f"hospitals_with_overlay_fields: {result.get('hospitals_with_overlay', 0)}")
     print(
         f"hospitals: {result['hospitals']} travel_pairs: {result['travel_pairs']} "
         f"unroutable_pairs: {result['unroutable_pairs']} "

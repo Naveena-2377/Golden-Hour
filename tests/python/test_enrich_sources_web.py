@@ -211,3 +211,24 @@ def test_web_input_absent_writes_nothing(esw, tmp_path, monkeypatch):
     monkeypatch.setattr(esw, "WEB_INPUT", tmp_path / "missing.json")
     rows, registry, stats = esw.load_web_input(tmp_path / "missing.json", set(), VOCAB)
     assert rows == [] and registry == [] and stats["input_present"] is False
+
+
+def test_html_entity_in_snapshot_matches_decoded_quote(web_env, tmp_path):
+    """Official Tamil Nadu pages encode '&' as '&amp;'. The quote in the rule is the visible text."""
+    esw, inp = web_env
+    (esw.WEB_RAW / "snap.html").write_text(
+        "<html><body><table><tr><td>Trauma Care &amp; Emergency Ward</td><td>12</td></tr></table></body></html>",
+        encoding="utf-8",
+    )
+    data = {
+        "sources": [{
+            "source_id": "WEB_TEST_SOURCE", "url": "https://example.nic.in/health/", "retrieved_on": "2026-12-20",
+            "snapshot_file": "snap.html", "licence_status": "UNKNOWN", "robots_checked": True, "terms_checked": True,
+        }],
+        "rows": [_row(capability_code="trauma_care", quote="Trauma Care & Emergency Ward")],
+        "checked": [{"hospital_id": "T-1", "source_id": "WEB_TEST_SOURCE"}],
+    }
+    inp.write_text(json.dumps(data), encoding="utf-8")
+    rows, _, stats = esw.load_web_input(inp, {"T-1"}, VOCAB | {"trauma_care": "emergency"})
+    assert len(rows) == 1 and rows[0]["capability_code"] == "trauma_care"
+    assert stats["rejected"] == {}

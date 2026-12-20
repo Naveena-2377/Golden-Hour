@@ -316,11 +316,49 @@ def build_region_pack(
         "sha256": sha,
         "size_bytes": size,
         "hospitals": len(hospitals),
+        "hospitals_with_overlay": sum(1 for h in hospitals if "overlay" in h),
         "travel_pairs": len(travel),
         "unroutable_pairs": unroutable,
         "excluded_without_coordinates": without_coords,
         "redistribution": redistribution,
     }
+
+
+def overlay_for_scope(
+    index: Any,
+    release_db: str | os.PathLike[str],
+    *,
+    district: str | None = None,
+    bbox: Sequence[float] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Documented overlay fields per release hospital id, limited to the pack scope.
+
+    Only fields the loader reports as documented_in_source with a value are returned. Unknown, conflicting
+    and unattached fields are left out (never written as rows). An overlay that is not configured gives {}.
+    An overlay that is unreadable, or was linked to another release, refuses the build.
+    """
+    state = getattr(index, "state", "not_configured")
+    if state == "not_configured":
+        return {}
+    if state != "configured":
+        _fail("enrichment overlay is unavailable; rebuild it with --release-db")
+    with _readonly(release_db) as conn:
+        release = load_release(conn)
+        hospitals, _ = _select_hospitals(conn, district, bbox)
+    if not index.usable_for(release["dataset_version"]):
+        _fail("enrichment overlay was linked to a different release dataset version")
+    mapping: dict[str, dict[str, Any]] = {}
+    for h in hospitals:
+        if not index.is_attached(h["id"]):
+            continue
+        fields = {
+            f.field: f.value
+            for f in index.fields_for(h["id"])
+            if f.evidence_status == "documented_in_source" and f.value is not None
+        }
+        if fields:
+            mapping[h["id"]] = fields
+    return mapping
 
 
 def _validate_overlay_fields(overlay: Mapping[str, Mapping[str, Any]], hospitals: list[dict[str, Any]]) -> None:
