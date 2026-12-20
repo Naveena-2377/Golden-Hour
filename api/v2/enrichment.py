@@ -36,7 +36,9 @@ from typing import Any
 EVIDENCE_STATUSES = ("documented_in_source", "unknown", "conflicting")
 REDISTRIBUTION_UNRESOLVED = "unresolved"
 MATCHED_DECISION = "matched_unambiguous"
-DOCUMENTED_SOURCE_STATUSES = frozenset({"documented_directory", "historical_documented"})
+# documented_in_source: CMCHIS EDC annexure rows (scripts/v2/enrich_edc_evidence.py). documented_limitation
+# is deliberately not listed: a stated limitation is stored for review and never becomes a positive fact.
+DOCUMENTED_SOURCE_STATUSES = frozenset({"documented_directory", "historical_documented", "documented_in_source"})
 # Fields always reported, even when no fact exists, so the consumer sees them as unknown.
 BASE_FIELDS = (
     "ct_scanner_centre",

@@ -67,6 +67,16 @@ REQUIREMENTS_SOURCE = "user_selected"
 # Overlay fields that name one capability each. Only documented, non-empty overlay values become positive
 # evidence. The overlay has no absent status, so it never produces an absence.
 OVERLAY_FIELD_TO_CAPABILITY = {"ct_scanner_centre": "ct", "mri_centre": "mri"}
+# CMCHIS EDC annexure rows (scripts/v2/enrich_edc_evidence.py) store the capability code as the overlay field.
+# Only codes that the EDC script can write are listed here. Their limitation rows never reach this mapping.
+OVERLAY_FIELD_TO_CAPABILITY.update({
+    code: code
+    for code in (
+        "ct", "mri", "icu", "ventilator", "operation_theatre", "emergency_department", "blood_storage",
+        "xray", "ultrasound", "neurosurgery", "vascular_surgeries", "plastic_surgery",
+        "cardiothoracic_surgeries", "general_medicine", "general_surgery", "anaesthesia", "orthopaedics",
+    )
+})
 
 READINESS_WARNING = (
     "Capability is documented in the static release. Live readiness, schedules and outages are not confirmed in this build."
