@@ -99,10 +99,11 @@ def test_v1_health_is_unchanged():
     assert response.json()["status"] == "ok"
 
 
-def test_v1_unknown_route_keeps_fastapi_default_shape():
+def test_v1_unknown_route_keeps_v1_error_envelope():
+    # api/errors_v1.py: v1 errors use the v1 envelope with code NOT_FOUND (v2 errors are unaffected).
     response = TestClient(main_app).get("/v1/does-not-exist")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Not Found"}
+    assert response.json()["error"]["code"] == "NOT_FOUND"
 
 
 def test_real_mode_reports_database_configured_and_never_ready(monkeypatch):

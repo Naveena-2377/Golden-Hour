@@ -16,6 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "v2" / "merge_hospital_sources.py"
 STAGING = ROOT / "data" / "statewide" / "staging"
+BOUNDARY = ROOT / "data" / "raw" / "boundaries" / "tamil_nadu_admin1.geojson"
 
 
 def _load():
@@ -146,6 +147,7 @@ def test_no_usable_name_is_unmatched():
 # --------------------------------------------------------------------------- coordinates
 
 
+@pytest.mark.skipif(not BOUNDARY.exists(), reason="Tamil Nadu boundary absent (data/raw is git-ignored)")
 def test_out_of_state_coordinate_is_flagged_and_not_usable():
     # Bengaluru, Karnataka: outside the Tamil Nadu polygon.
     c = m.check_coord("12.9716", "77.5946", "test")
@@ -154,6 +156,7 @@ def test_out_of_state_coordinate_is_flagged_and_not_usable():
     assert c["lat"] == pytest.approx(12.9716)
 
 
+@pytest.mark.skipif(not BOUNDARY.exists(), reason="Tamil Nadu boundary absent (data/raw is git-ignored)")
 def test_in_state_coordinate_is_usable():
     c = m.check_coord("13.0827", "80.2707", "test")  # Chennai
     assert c["usable"] is True

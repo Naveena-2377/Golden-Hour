@@ -2,6 +2,8 @@
 // "Finding your location"). Once a fix exists, the limit still stops the watch to save battery.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { startGps, WATCH_LIMIT_MS } from '../src/geo/gps';
+// CI runs this file in a plain Node environment (no navigator): provide an empty one so the mock can be defined.
+if (!('navigator' in globalThis)) Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
 
 type Ok = (p: { coords: { latitude: number; longitude: number; accuracy: number; speed: number | null; heading: number | null } }) => void;
 

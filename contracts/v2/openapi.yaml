@@ -658,6 +658,103 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ApiError" }
 
+  /v2/first-aid/cards/{card_id}:
+    get:
+      tags: [first-aid]
+      operationId: getFirstAidCard
+      summary: First-aid card by id (text served from the server only)
+      parameters:
+        - { name: card_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: First-aid card
+          content:
+            application/json:
+              schema: { type: object }
+        "422":
+          description: Invalid card id
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v2/intake/turn:
+    post:
+      tags: [intake]
+      operationId: postIntakeTurn
+      summary: One bystander intake turn (model extracts facts, approved question only)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Turn result
+          content:
+            application/json:
+              schema: { type: object }
+        "422":
+          description: Invalid request
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v2/intake/transcribe:
+    post:
+      tags: [intake]
+      operationId: postIntakeTranscribe
+      summary: Speech to text for one recording (raw pcm_s16le, 16 kHz)
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v2/intake/speak:
+    post:
+      tags: [intake]
+      operationId: postIntakeSpeak
+      summary: Text to speech, returned as one WAV (24 kHz)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: WAV audio
+          content:
+            audio/wav:
+              schema: { type: string, format: binary }
+        "422":
+          description: Invalid request
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v2/intake/speak-stream:
+    post:
+      tags: [intake]
+      operationId: postIntakeSpeakStream
+      summary: Text to speech, streamed as raw PCM (X-Sample-Rate header, 24 kHz)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Raw PCM stream
+          headers:
+            X-Sample-Rate:
+              schema: { type: integer }
+          content:
+            audio/pcm:
+              schema: { type: string, format: binary }
+        "422":
+          description: Invalid request
+          content:
+            application/json:
+              schema: { type: object }
+
 components:
   schemas:
     HealthResponse: { $ref: "domain.schema.json#/$defs/healthResponse" }
