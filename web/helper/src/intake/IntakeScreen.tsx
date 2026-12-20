@@ -34,12 +34,14 @@ function coreQuestion(answers: Answers): keyof Answers | null {
   return next ? ENGINE_KEY_FOR_Q[next] : null;
 }
 
-export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCoverage = false, onPickLandmark }: {
+export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCoverage = false, onPickLandmark, onTransport }: {
   answers: Answers; facts: Record<string, string>;
   onAnswer: (key: keyof Answers, value: Answers[keyof Answers]) => void;
   onFacts: (facts: Record<string, string>) => void;
   onBack: () => void;
   offCoverage?: boolean; onPickLandmark?: () => void;
+  /** Only when the bystander said it: "ambulance", "self" or "unsure". The app never asks it. */
+  onTransport?: (value: string) => void;
 }) {
   const t = useT(); const lang = useLang(); const call = useCallSimulation();
   const speech = useSpeech(lang);
@@ -59,7 +61,8 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
   const transcriptRef = useRef(''); transcriptRef.current = speech.transcript;
   const lastBot = [...messages].reverse().find((m) => m.role === 'bot')?.text ?? '';
 
-  useEffect(() => { if (speakOn) void speakReply(t('intake.greeting'), lang); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  // The greeting is spoken in a line the voice reads well (English for Tanglish); the screen still shows the Tanglish text.
+  useEffect(() => { if (speakOn) void speakReply(t('intake.greetingSpoken'), lang); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const core = coreQuestion(answers);
   // The question on screen: an engine question first (triage cannot finish without it), then the model's question.
@@ -102,6 +105,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     }
     setOffline(false);
     for (const u of engineUpdates(res.extracted as Extracted[])) onAnswer(u.key, u.value as never);
+    for (const e of res.extracted as Extracted[]) if (e.id === 'transport') onTransport?.(e.value);
     if (res.signs.length) onAnswer('signs', mergeSigns(answersRef.current.signs, res.signs) as never);
     const newFacts = situationFacts(res.extracted as Extracted[]);
     if (Object.keys(newFacts).length) {

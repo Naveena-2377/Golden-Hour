@@ -20,6 +20,8 @@ from typing import Any
 
 import httpx
 
+from core_v2 import http_pool
+
 from core_v2.errors import ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import ENABLE_REAL_LLM_ENV, PROVIDER_TIMEOUT_S, real_provider_enabled
 from core_v2.providers.llm import ANTHROPIC_URL, ANTHROPIC_VERSION, InvalidModelOutput
@@ -194,6 +196,17 @@ def _history_block(history: list[dict[str, str]]) -> list[dict[str, str]]:
 
 async def run_turn(*, transcript: str, language: str, known: dict[str, Any], history: list[dict[str, str]],
                    transport: httpx.AsyncBaseTransport | None = None, timeout_s: float = PROVIDER_TIMEOUT_S) -> dict[str, Any]:
+    """One turn. A reply that fails schema validation (the model left out a required field, measured about 1 in 5 on a
+    long message) is asked for once more. Nothing is guessed: the second failure is raised as before."""
+    kwargs = dict(transcript=transcript, language=language, known=known, history=history, transport=transport, timeout_s=timeout_s)
+    try:
+        return await _run_turn_once(**kwargs)
+    except InvalidModelOutput:
+        return await _run_turn_once(**kwargs)
+
+
+async def _run_turn_once(*, transcript: str, language: str, known: dict[str, Any], history: list[dict[str, str]],
+                         transport: httpx.AsyncBaseTransport | None = None, timeout_s: float = PROVIDER_TIMEOUT_S) -> dict[str, Any]:
     if not real_provider_enabled(ENABLE_REAL_LLM_ENV):
         raise ProviderUnavailable("intake model is not_configured: ENABLE_REAL_LLM is false",
                                   details={"reason": "provider_disabled"})
@@ -208,18 +221,21 @@ async def run_turn(*, transcript: str, language: str, known: dict[str, Any], his
         "known": known,
         "history": _history_block(history),
     }, ensure_ascii=False)
+    # The system prompt and tool schema are the same every turn: cache them so the model does not re-read them.
+    system_block = [{"type": "text", "text": system_prompt(plan), "cache_control": {"type": "ephemeral"}}]
+    tools = [tool_schema(plan)]
+    tools[-1] = {**tools[-1], "cache_control": {"type": "ephemeral"}}
     body = {
         "model": model,
         "max_tokens": MAX_OUTPUT_TOKENS,
-        "system": system_prompt(plan),
-        "tools": [tool_schema(plan)],
+        "system": system_block,
+        "tools": tools,
         "tool_choice": {"type": "tool", "name": TOOL_NAME},
         "messages": [{"role": "user", "content": user_block}],
     }
     headers = {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION, "content-type": "application/json"}
     try:
-        async with httpx.AsyncClient(timeout=timeout_s, transport=transport) as client:
-            response = await client.post(ANTHROPIC_URL, headers=headers, json=body)
+        response = await http_pool.post(ANTHROPIC_URL, transport=transport, timeout_s=timeout_s, headers=headers, json=body)
     except httpx.TimeoutException as exc:
         raise RequestTimeout("intake model timed out", details={"reason": "timeout"}) from exc
     except httpx.HTTPError as exc:

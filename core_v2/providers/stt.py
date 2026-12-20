@@ -14,6 +14,8 @@ from typing import Any
 
 import httpx
 
+from core_v2 import http_pool
+
 from core_v2.errors import InvalidRequest, ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import (
     ENABLE_REAL_VOICE_ENV,
@@ -91,8 +93,8 @@ class SarvamSTT:
         form: dict[str, Any] = {"model": model, "input_audio_codec": "pcm_s16le"}
         files = {"file": ("turn.pcm", pcm, "application/octet-stream")}
         try:
-            async with httpx.AsyncClient(timeout=self._timeout_s, transport=self._transport) as client:
-                response = await client.post(SARVAM_STT_URL, headers=headers, data=form, files=files)
+            response = await http_pool.post(SARVAM_STT_URL, transport=self._transport, timeout_s=self._timeout_s,
+                                            headers=headers, data=form, files=files)
         except httpx.TimeoutException as exc:
             raise RequestTimeout("Sarvam STT timed out") from exc
         except httpx.HTTPError as exc:

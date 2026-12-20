@@ -20,7 +20,7 @@ from core_v2.errors import InvalidRequest, ProviderUnavailable
 from core_v2.intake import MAX_TRANSCRIPT_CHARS, allowed_options, run_turn
 from core_v2.providers.base import ENABLE_REAL_VOICE_ENV, PCM_SAMPLE_RATE_HZ, real_provider_enabled
 from core_v2.providers.stt import SarvamSTT
-from core_v2.providers.tts import SarvamTTS
+from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ, SarvamTTS
 
 router = APIRouter(tags=["intake"])
 
@@ -109,7 +109,7 @@ async def post_intake_speak(body: SpeakRequest, request: Request) -> Response:
     pcm = b"".join(chunks)
     if not pcm:
         raise ProviderUnavailable("speech returned no audio", details={"reason": "empty"})
-    return Response(content=_wav(pcm), media_type="audio/wav")
+    return Response(content=_wav(pcm, TTS_SAMPLE_RATE_HZ), media_type="audio/wav")
 
 
 @router.get("/v2/first-aid/cards/{card_id}", summary="One sourced English first-aid card (passages from the local source file)")

@@ -3,8 +3,8 @@
 Endpoint (docs.sarvam.ai text-to-speech, fetched 2026-12-19): POST https://api.sarvam.ai/text-to-speech,
 JSON body with text, language_code, model, output_audio_codec and speech_sample_rate; header
 api-subscription-key. The response is JSON with base64 audio in "audios". This adapter requests linear16
-at 16000 Hz, which matches the protocol's output format. The live check in scripts/v2/verify_providers.py
-returned raw PCM without a header, 16 kHz was requested, and the sample rate was not independently proven.
+at TTS_SAMPLE_RATE_HZ (24000 Hz) with speaker shubh, pace 1.0, loudness 1.0 and pitch 0.0. The live check in
+scripts/v2/verify_providers.py returned raw PCM without a header; the sample rate was not independently proven.
 """
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ import os
 from collections.abc import AsyncIterator
 
 import httpx
+
+from core_v2 import http_pool
 
 from core_v2.errors import InvalidRequest, ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import (
@@ -28,6 +30,14 @@ from core_v2.providers.base import (
 SARVAM_TTS_URL = "https://api.sarvam.ai/text-to-speech"
 # Documented Sarvam language codes. Tanglish is romanised Tamil; it is spoken with the en-IN voice here.
 LANGUAGE_CODES = {"en": "en-IN", "ta": "ta-IN", "tanglish": "en-IN"}
+# Voice settings from the Sarvam playground defaults (pace 1.00x, loudness 1.0x, pitch 0.0, 24 kHz,
+# default codec) on bulbul:v4-flash. Speaker deven_en_conversation: "shubh" is not a v4-flash speaker.
+# Output is linear16 PCM, so no bitrate applies.
+TTS_SPEAKER = "deven_en_conversation"
+TTS_PACE = 1.0
+TTS_LOUDNESS = 1.0
+TTS_PITCH = 0.0
+TTS_SAMPLE_RATE_HZ = 24_000
 
 
 def pcm_from_response_audio(audio: bytes) -> bytes:
@@ -72,12 +82,16 @@ class SarvamTTS:
             "text": text,
             "language_code": LANGUAGE_CODES[language],
             "model": model,
+            "speaker": TTS_SPEAKER,
+            "pace": TTS_PACE,
+            "loudness": TTS_LOUDNESS,
+            "pitch": TTS_PITCH,
             "output_audio_codec": "linear16",
-            "speech_sample_rate": PCM_SAMPLE_RATE_HZ,
+            "speech_sample_rate": TTS_SAMPLE_RATE_HZ,
         }
         try:
-            async with httpx.AsyncClient(timeout=self._timeout_s, transport=self._transport) as client:
-                response = await client.post(SARVAM_TTS_URL, headers=headers, json=body)
+            response = await http_pool.post(SARVAM_TTS_URL, transport=self._transport, timeout_s=self._timeout_s,
+                                            headers=headers, json=body)
         except httpx.TimeoutException as exc:
             raise RequestTimeout("Sarvam TTS timed out") from exc
         except httpx.HTTPError as exc:

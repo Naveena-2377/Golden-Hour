@@ -15,7 +15,8 @@ import { HospitalsScreen } from '../screens/Hospitals';
 import { DetailsScreen } from '../screens/Details';
 import { WayTwoScreen } from '../screens/WayTwo';
 import { LiveNavigationScreen, type NavTarget } from '../screens/LiveNavigation';
-import { initialWorkflow, navigationBlock, workflowReducer, type AdvisorRole, type ContactStatus, type Tab, type Way } from './workflow';
+import { initialWorkflow, likelyWay, navigationBlock, workflowReducer, type AdvisorRole, type ContactStatus, type Tab, type Way } from './workflow';
+import { PillButton } from '../components/PillButton';
 import { referralOf } from '../lib/referral';
 import { dataLang } from '../i18n';
 import { BottomNav, NavVisibleContext } from '../components/BottomNav';
@@ -71,6 +72,8 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const [wf, wfDispatch] = useReducer(workflowReducer, lang, initialWorkflow);
   const [referralNow] = useState(() => new Date());
   const [facts, setFacts] = useState<Record<string, string>>({});
+  const [transportHint, setTransportHint] = useState<string | null>(null);
+  const t = useT();
 
   const handleFix = useCallback((f: Fix) => {
     const cur = stateRef.current.loc;
@@ -158,7 +161,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
         if (API_BASE) {
           return <IntakeScreen answers={state.answers} facts={facts} onFacts={setFacts} onBack={onAssessBack}
             offCoverage={state.loc.status === 'OFF_COVERAGE'} onPickLandmark={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
-            onAnswer={(key, value) => onAnswer(key, value, 'intake')} />;
+            onAnswer={(key, value) => onAnswer(key, value, 'intake')} onTransport={setTransportHint} />;
         }
         const next = triage(state.answers).next ?? 'Q1';
         return <QuestionScreen key={next} q={next} n={Number(next.replace(/\D/g, '')) || answered + 1} onAnswer={onAnswer} locationProblem={locProblem} answers={state.answers} revisions={wf.revisions}
@@ -170,6 +173,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       case 'OFF_COVERAGE': return <OffCoverageScreen onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })} onRestart={restart} />;
       case 'RESULT':
         return <ResultScreen state={state} pack={pack} exceptions={exceptions} onBack={() => dispatch({ type: 'BACK' })} onKm={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
+          likely={likelyWay(transportHint)}
           onChoosePoint={(p) => { chosenDir.current = p.dir; dispatch({ type: 'CHOOSE_POINT', point: p }); }}
           onChooseWay={(w: Way) => wfDispatch({ type: 'CHOOSE_WAY', way: w })} onPick={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })} pickedId={wf.destinationId} />;
       default: return null;
@@ -180,6 +184,12 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
     () => (state.loc.ambiguousWith ? null : referralOf({ pack, exceptions, answers: state.answers, point: state.loc.point, now: referralNow })),
     [pack, exceptions, state.answers, state.loc.point, state.loc.ambiguousWith, referralNow],
   );
+  // No-ambulance path: the primary hospital is preselected so the route can start with one tap.
+  useEffect(() => {
+    if (wf.stage !== 'way2' || wf.destinationId || !referral?.candidates[0]) return;
+    wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: referral.candidates[0].id });
+  }, [wf.stage, wf.destinationId, referral]);
+
   const wayTwo = () => {
     const candidates = referral?.candidates ?? [];
     const dest = candidates.find((c) => c.id === wf.destinationId) ?? null;
@@ -191,10 +201,8 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
         backups={candidates.filter((c) => c.id !== dest.id).map(toTarget)}
         onStop={() => wfDispatch({ type: 'STOP_NAV' })} onReport={() => { track('nav_report_tap'); wfDispatch({ type: 'OPEN_HANDOVER' }); }} />;
     }
-    return <WayTwoScreen candidates={candidates} advice={wf.advice} destinationId={wf.destinationId} confirmed={wf.destinationConfirmed} block={block}
-      onRecord={(advisor: AdvisorRole) => wfDispatch({ type: 'RECORD_ADVICE', advisor, at: Date.now() })}
+    return <WayTwoScreen candidates={candidates} destinationId={wf.destinationId} block={block}
       onSelect={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })}
-      onConfirm={() => wfDispatch({ type: 'CONFIRM_DESTINATION' })}
       onStart={() => wfDispatch({ type: 'START_NAV' })}
       onBack={() => wfDispatch({ type: 'BACK' })} />;
   };
@@ -233,6 +241,18 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   }
   else if (wf.stage === 'closed') body = <ClosedScreen reason={wf.closeReason ?? ''} onNew={restart} />;
   else body = null;
+  // The other path (ambulance or no ambulance) is one tap away on the ambulance and live-navigation screens.
+  if (wf.tab === 'home' && (wf.stage === 'way1' || wf.stage === 'way2')) {
+    const other: Way = wf.stage === 'way1' ? 'way2' : 'way1';
+    body = <>
+      <div style={{ padding: '8px 16px' }}>
+        <PillButton variant="secondary" data-testid="switch-way" onClick={() => wfDispatch({ type: 'SWITCH_WAY' })}>
+          {t(other === 'way1' ? 'referral.way1' : 'referral.way2')}
+        </PillButton>
+      </div>
+      {body}
+    </>;
+  }
   const showNav = wf.stage === 'landing' || wf.tab !== 'home';
   return (
     <LangSetContext.Provider value={onLang}>

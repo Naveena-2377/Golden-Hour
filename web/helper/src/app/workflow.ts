@@ -15,6 +15,11 @@ export type AdvisorRole = 'ems_control' | 'professional' | 'other';
 export type HandoverView = 'ambulance' | 'driver' | 'clinician';
 export type Way = 'way1' | 'way2';
 
+/** The likely path without asking the bystander: "self" (no ambulance) goes to way2, anything else to way1. */
+export function likelyWay(transportHint: string | null): Way {
+  return transportHint === 'self' ? 'way2' : 'way1';
+}
+
 export interface Incident { id: string; createdAt: number; datasetVersion: string; rulesVersion: string }
 export interface Advice { advisor: AdvisorRole; at: number }
 /** A destination changed after one was chosen. Only a recorded EMS or professional instruction does this (step 18). */
@@ -56,6 +61,7 @@ export type WorkflowAction =
   | { type: 'BACK_TO_LANDING' }
   | { type: 'BACK_TO_DETAILS' }
   | { type: 'CHOOSE_WAY'; way: Way }
+  | { type: 'SWITCH_WAY' }
   | { type: 'SELECT_DESTINATION'; hospitalId: string }
   | { type: 'SET_AMBULANCE'; status: AmbulanceStatus; at: number }
   | { type: 'RECORD_ADVICE'; advisor: AdvisorRole; at: number }
@@ -83,7 +89,9 @@ export function initialWorkflow(lang: Lang): WorkflowState {
 export type NavBlock = 'advice' | 'destination';
 
 /** Way 2 precondition (step 20). Returns the first missing step, or null when navigation may start. */
-export function navigationBlock(s: Pick<WorkflowState, 'advice' | 'destinationId' | 'destinationConfirmed'>): NavBlock | null {
+export function navigationBlock(s: Pick<WorkflowState, 'advice' | 'destinationId' | 'destinationConfirmed' | 'way'>): NavBlock | null {
+  // No-ambulance path (way2): the bystander takes the patient to a hospital they can pick. No EMS advice is needed.
+  if (s.way === 'way2') return s.destinationId ? null : 'destination';
   if (!s.advice) return 'advice';
   if (!s.destinationId || !s.destinationConfirmed) return 'destination';
   return null;
@@ -125,6 +133,12 @@ export function workflowReducer(s: WorkflowState, a: WorkflowAction): WorkflowSt
     case 'CHOOSE_WAY':
       if (s.stage !== 'assess') return s;
       return { ...s, way: a.way, stage: a.way === 'way1' ? 'way1' : 'way2', record: log(s, `way_chosen:${a.way}`) };
+    case 'SWITCH_WAY': {
+      // Both final outputs stay one tap away: ambulance (way1) and no ambulance (way2).
+      if (s.stage !== 'way1' && s.stage !== 'way2') return s;
+      const way: Way = s.stage === 'way1' ? 'way2' : 'way1';
+      return { ...s, way, stage: way, record: log(s, `way_switched:${way}`) };
+    }
     case 'SELECT_DESTINATION':
       return { ...s, destinationId: a.hospitalId, destinationConfirmed: false };
     case 'SET_ENTRANCE':

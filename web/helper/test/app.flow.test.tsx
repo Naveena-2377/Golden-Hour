@@ -103,18 +103,14 @@ describe('helper app, end to end (jsdom)', () => {
 });
 
 describe('Way 2 precondition (jsdom)', () => {
-  it('live navigation stays disabled until EMS advice is recorded and the destination is confirmed', async () => {
+  it('no-ambulance route starts with the preselected hospital; no EMS advice is asked', async () => {
     await boot(SIM_KM42);
     click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue'); await pickSideF();
     await screen.findByTestId('choose-way2'); click('choose-way2');
     const start = () => screen.getByTestId('way2-start') as HTMLButtonElement;
-    expect(start().disabled).toBe(true);
-    expect(screen.getByTestId('nav-block').textContent).toMatch(/Record EMS advice/);
-    click('advice-ems_control'); click('advice-record');
-    expect(start().disabled).toBe(true);
-    expect(screen.getByTestId('nav-block').textContent).toMatch(/Confirm the destination/);
-    click('dest-H119'); click('destination-confirm');
-    expect(start().disabled).toBe(false);
+    await waitFor(() => expect(start().disabled).toBe(false));
+    expect(screen.queryByTestId('advice-card')).toBeNull();
+    expect(screen.queryByTestId('destination-confirm')).toBeNull();
     click('way2-start');
     await screen.findByTestId('nav-sheet'); has108();
   });
@@ -189,7 +185,8 @@ describe('live navigation report action (jsdom)', () => {
     await boot(SIM_KM42);
     click('start'); click('details-continue'); click('answer-one'); click('answer-yes'); click('tile-T07'); click('q4-continue'); await pickSideF();
     await screen.findByTestId('choose-way2'); click('choose-way2');
-    click('advice-ems_control'); click('advice-record'); click('dest-H119'); click('destination-confirm'); click('way2-start');
+    await waitFor(() => expect((screen.getByTestId('way2-start') as HTMLButtonElement).disabled).toBe(false));
+    click('way2-start');
     await screen.findByTestId('nav-sheet');
     if (screen.getByTestId('nav-sheet').getAttribute('data-snap') !== 'expanded') fireEvent.click(screen.getByTestId('sheet-grab'));   // sheet starts expanded; actions show there
     fireEvent.click(screen.getByRole('button', { name: 'Report' }));
