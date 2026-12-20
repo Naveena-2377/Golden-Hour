@@ -21,7 +21,7 @@
           "captured_at": "2026-12-19T10:00:00Z",
           "source": "gps"
         },
-        "dataset_version": "demo-001",
+        "dataset_version": "statewide-001",
         "rules_version": "2.0-draft-001",
         "required_capabilities": [
           "ct"
@@ -145,7 +145,7 @@
         ],
         "destination_authorized": true,
         "generated_at": "2026-12-19T10:05:00Z",
-        "dataset_version": "demo-001",
+        "dataset_version": "statewide-001",
         "rules_version": "2.0-draft-001",
         "demo": true
       }
@@ -302,7 +302,7 @@
         ],
         "destination_authorized": false,
         "generated_at": "2026-12-19T10:05:00Z",
-        "dataset_version": "demo-001",
+        "dataset_version": "statewide-001",
         "rules_version": "2.0-draft-001",
         "demo": true
       }
@@ -342,7 +342,7 @@
       "instance": {
         "status": "ok",
         "api_version": "2.0",
-        "dataset_version": "demo-001",
+        "dataset_version": "statewide-001",
         "services": {
           "database": "ok",
           "routing": "ready",

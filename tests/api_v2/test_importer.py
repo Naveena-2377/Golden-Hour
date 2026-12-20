@@ -1,6 +1,6 @@
 """Tests for api/v2/importer.py and scripts/v2/import_release.py. Synthetic releases only (see release_builder).
 
-The statewide release test runs only when data/statewide/releases/demo-001/tamil_nadu_hospitals.json exists.
+The statewide release test runs only when data/statewide/releases/statewide-001/tamil_nadu_hospitals.json exists.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from core_v2.errors import DatasetVersionMismatch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CLI = REPO_ROOT / "scripts" / "v2" / "import_release.py"
-STATEWIDE_RELEASE = REPO_ROOT / "data" / "statewide" / "releases" / "demo-001"
+STATEWIDE_RELEASE = REPO_ROOT / "data" / "statewide" / "releases" / "statewide-001"
 SCENARIO_IDS = [f"SYN-H-{letter}" for letter in "ABCDEFGH"]
 
 
@@ -52,8 +52,8 @@ def paths(tmp_path: Path) -> dict[str, Path]:
 
 @pytest.fixture()
 def active_db(paths: dict[str, Path]) -> Path:
-    """Import demo-001 as the active release."""
-    release = write_release(paths["root"] / "release-demo-001", synthetic_release("demo-001"))
+    """Import statewide-001 as the active release."""
+    release = write_release(paths["root"] / "release-statewide-001", synthetic_release("statewide-001"))
     result = import_release(release, paths["db"])
     assert result.status == "activated"
     return paths["db"]
@@ -66,13 +66,13 @@ def _mutate(mutator: Callable[[dict], None], name: str, paths: dict[str, Path], 
 
 
 def test_valid_release_imports_and_every_hospital_is_retrievable(paths: dict[str, Path]) -> None:
-    doc = synthetic_release("demo-001")
+    doc = synthetic_release("statewide-001")
     release = write_release(paths["root"] / "release", doc)
 
     result = import_release(release, paths["db"])
 
     assert result.status == "activated"
-    assert result.dataset_version == "demo-001"
+    assert result.dataset_version == "statewide-001"
     assert result.counts["hospitals"] == 8
     assert result.counts["spatial_points"] == 7  # SYN-H-F has no coordinates and is not indexed
     assert result.db_sha256 == _sha(paths["db"])
@@ -80,7 +80,7 @@ def test_valid_release_imports_and_every_hospital_is_retrievable(paths: dict[str
     for hospital_id in SCENARIO_IDS:
         assert repo.get(hospital_id)["hospital_id"] == hospital_id
     assert repo.get_manifest()["hospital_count"] == 8
-    assert repo.active_dataset_version() == "demo-001"
+    assert repo.active_dataset_version() == "statewide-001"
     ids = [h["hospital_id"] for h in repo.search({"lat": 13.0, "lon": 80.2}, {"max_distance_m": 200_000})]
     assert "SYN-H-F" not in ids
     assert ids[0] == "SYN-H-A"
@@ -91,17 +91,17 @@ def test_valid_release_imports_and_every_hospital_is_retrievable(paths: dict[str
 
 def test_same_version_same_content_is_idempotent(paths: dict[str, Path], active_db: Path) -> None:
     before = _sha(active_db)
-    result = import_release(paths["root"] / "release-demo-001", active_db)
+    result = import_release(paths["root"] / "release-statewide-001", active_db)
     assert result.status == "unchanged"
     assert _sha(active_db) == before
 
 
 def test_same_version_different_content_is_rejected(paths: dict[str, Path], active_db: Path) -> None:
     def rename(doc: dict) -> None:
-        doc["dataset_version"] = "demo-001"
+        doc["dataset_version"] = "statewide-001"
         _hospital(doc, "SYN-H-A")["name"]["en"] = "SYNTHETIC RENAMED"
 
-    release = _mutate(rename, "renamed", paths, version="demo-001")
+    release = _mutate(rename, "renamed", paths, version="statewide-001")
     before = _sha(active_db)
     with pytest.raises(ReleaseRejected, match="already active with different content"):
         import_release(release, active_db)
@@ -115,7 +115,7 @@ def test_new_version_replaces_active_release(paths: dict[str, Path], active_db: 
     repo = SqliteHospitalRepository(active_db)
     assert repo.active_dataset_version() == "demo-002"
     with pytest.raises(DatasetVersionMismatch):
-        repo.get("SYN-H-A", dataset_version="demo-001")
+        repo.get("SYN-H-A", dataset_version="statewide-001")
 
 
 def _mutation_cases() -> list[tuple[str, Callable[[dict], None], str]]:
@@ -191,8 +191,8 @@ def test_invalid_release_is_rejected_and_previous_release_still_served(
     assert _sha(active_db) == before
     assert not list(paths["active_dir"].glob(".*.tmp"))
     repo = SqliteHospitalRepository(active_db)
-    assert repo.active_dataset_version() == "demo-001"
-    assert repo.get("SYN-H-A", dataset_version="demo-001")["hospital_id"] == "SYN-H-A"
+    assert repo.active_dataset_version() == "statewide-001"
+    assert repo.get("SYN-H-A", dataset_version="statewide-001")["hospital_id"] == "SYN-H-A"
 
 
 def test_manifest_demo_flag_mismatch_is_rejected(paths: dict[str, Path], active_db: Path) -> None:
@@ -206,7 +206,7 @@ def test_manifest_demo_flag_mismatch_is_rejected(paths: dict[str, Path], active_
 
 
 def test_manifest_hospital_count_mismatch_is_rejected(paths: dict[str, Path]) -> None:
-    release = write_release(paths["root"] / "count", synthetic_release("demo-001"),
+    release = write_release(paths["root"] / "count", synthetic_release("statewide-001"),
                             manifest_overrides={"counts": {"hospitals": 9}})
     with pytest.raises(ReleaseRejected, match="hospital count mismatch"):
         import_release(release, paths["db"])
@@ -221,7 +221,7 @@ def test_hash_mismatch_is_rejected(paths: dict[str, Path], active_db: Path) -> N
 
 
 def test_missing_listed_asset_is_rejected(paths: dict[str, Path]) -> None:
-    release = write_release(paths["root"] / "missing", synthetic_release("demo-001"))
+    release = write_release(paths["root"] / "missing", synthetic_release("statewide-001"))
     (release / RELEASE_JSON).unlink()
     with pytest.raises(ReleaseRejected, match="asset missing"):
         import_release(release, paths["db"])
@@ -255,7 +255,7 @@ def test_failure_during_transaction_leaves_old_database_untouched(
 
     assert _sha(active_db) == before
     assert not list(paths["active_dir"].glob(".*.tmp"))
-    assert SqliteHospitalRepository(active_db).active_dataset_version() == "demo-001"
+    assert SqliteHospitalRepository(active_db).active_dataset_version() == "statewide-001"
 
 
 def test_failed_atomic_replace_leaves_old_database_untouched(
@@ -276,7 +276,7 @@ def test_failed_atomic_replace_leaves_old_database_untouched(
 
 
 def test_cli_prints_json_and_exits_zero_on_success(paths: dict[str, Path]) -> None:
-    release = write_release(paths["root"] / "cli-release", synthetic_release("demo-001"))
+    release = write_release(paths["root"] / "cli-release", synthetic_release("statewide-001"))
     proc = subprocess.run(
         [sys.executable, str(CLI), "--release-dir", str(release), "--db-path", str(paths["db"])],
         capture_output=True, text=True, cwd=REPO_ROOT, check=False,
@@ -284,14 +284,14 @@ def test_cli_prints_json_and_exits_zero_on_success(paths: dict[str, Path]) -> No
     assert proc.returncode == 0, proc.stdout + proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["status"] == "activated"
-    assert payload["dataset_version"] == "demo-001"
+    assert payload["dataset_version"] == "statewide-001"
     assert payload["counts"]["hospitals"] == 8
     assert payload["db_sha256"] == _sha(paths["db"])
 
 
 def test_cli_exits_nonzero_on_rejection(paths: dict[str, Path]) -> None:
     release = _mutate(lambda doc: _hospital(doc, "SYN-H-A").__setitem__("ownership", "bogus"), "cli-bad", paths,
-                      version="demo-001")
+                      version="statewide-001")
     proc = subprocess.run(
         [sys.executable, str(CLI), "--release-dir", str(release), "--db-path", str(paths["db"])],
         capture_output=True, text=True, cwd=REPO_ROOT, check=False,
@@ -305,7 +305,7 @@ def test_cli_exits_nonzero_on_rejection(paths: dict[str, Path]) -> None:
 
 @pytest.mark.skipif(
     not (STATEWIDE_RELEASE / RELEASE_JSON).exists(),
-    reason="statewide release data/statewide/releases/demo-001 is not built in this checkout",
+    reason="statewide release data/statewide/releases/statewide-001 is not built in this checkout",
 )
 def test_real_statewide_release_imports_when_present(paths: dict[str, Path]) -> None:
     # The release database is a git-ignored build product. CI has no copy of it, so the test

@@ -27,7 +27,7 @@ from api.v2.routes.health import health_payload
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "contracts" / "v2" / "fixtures"
 DOMAIN = json.loads((ROOT / "contracts" / "v2" / "domain.schema.json").read_text(encoding="utf-8"))
-DATASET = "demo-001"
+DATASET = "statewide-001"
 CHENNAI = {"lat": 13.0827, "lon": 80.2707}
 UNREACHABLE = "SYN-H-E"
 HOSPITAL_IDS = [s["hospital"]["hospital_id"] for s in json.loads(
@@ -334,12 +334,12 @@ def test_real_mode_detail_and_health_with_overlay(tmp_path, monkeypatch):
 
     from api.v2.importer import import_release
 
-    release_dir = write_release(tmp_path / "release-demo-001", synthetic_release("demo-001"))
+    release_dir = write_release(tmp_path / "release-statewide-001", synthetic_release("statewide-001"))
     db = tmp_path / "golden-v2.db"
     result = import_release(release_dir, db)
     assert result.status == "activated"
 
-    ids = [h["hospital_id"] for h in synthetic_release("demo-001")["hospitals"]]
+    ids = [h["hospital_id"] for h in synthetic_release("statewide-001")["hospitals"]]
     attached_id, ambiguous_id = ids[0], ids[1]
     con = sqlite3.connect(db)
     con.executemany(

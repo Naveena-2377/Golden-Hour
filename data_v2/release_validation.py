@@ -1,4 +1,4 @@
-"""Validation for the demo-001 release: JSON Schema, references, SQLite integrity, leakage scan."""
+"""Validation for the statewide-001 release: JSON Schema, references, SQLite integrity, leakage scan."""
 
 from __future__ import annotations
 

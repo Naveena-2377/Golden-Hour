@@ -1,4 +1,4 @@
-"""Build the demo-001 statewide hospital release from the raw inputs (data contract sections 5-7).
+"""Build the statewide-001 hospital release from the raw inputs (data contract sections 5-7).
 
 Everything here is derived from one in-memory set of canonical records:
 - ``tamil_nadu_hospitals.json``: validated against ``contracts/v2/dataset.schema.json``. Holds the
@@ -9,7 +9,7 @@ Everything here is derived from one in-memory set of canonical records:
 - ``tamil_nadu_hospitals.csv``: flat projection, one row per canonical hospital.
 - ``data_quality_report.md`` and ``manifest.json``.
 
-Labels: demo and prototype only. No clinical or operational review exists for this build, no live
+Labels: no clinical or operational review exists for this build, no live
 availability is asserted, and ``referral_eligible_demo`` is a directory flag, not clinical approval.
 """
 
@@ -47,7 +47,7 @@ from data_v2.registry_link import (
 )
 from data_v2.release_validation import scrub_contact_numbers
 
-DATASET_VERSION = "demo-001"
+DATASET_VERSION = "statewide-001"
 SCHEMA_VERSION = "2.0.0"
 DEFAULT_GENERATED_AT = "2026-12-19T00:00:00Z"
 RELEASE_DIR = REPO_ROOT / "data" / "statewide" / "releases" / DATASET_VERSION
@@ -76,7 +76,7 @@ SOURCE_REDISTRIBUTION_STATUS: dict[str, str] = {
 }
 PUBLIC_DISTRIBUTION_STATUSES = frozenset({"permitted", "permitted with attribution"})
 DEMO_LABEL = (
-    "DEMO / PROTOTYPE. No clinical or operational reviewer exists for this build. "
+    "Statewide release. No clinical or operational reviewer exists for this build. "
     "Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted."
 )
 
@@ -115,7 +115,7 @@ def capability_catalog() -> list[dict[str, Any]]:
                 "category": category,
                 "unit": None,
                 "description": (
-                    f"Catalog term '{label}'. Definition only: demo-001 records no hospital "
+                    f"Catalog term '{label}'. Definition only: statewide-001 records no hospital "
                     "capability of this type because no evidence was extracted."
                 ),
             }
@@ -245,7 +245,7 @@ class ReleaseData:
             "generated_at": self.generated_at,
             "source_cutoff": None,
             "state": "Tamil Nadu",
-            "demo": True,
+            "demo": False,
             "synthetic": False,
             "sources": self.sources,
             "evidence": self.evidence_export,
@@ -490,7 +490,7 @@ def quality_report(data: ReleaseData, manifest_note: str) -> str:
         return ", ".join(f"`{k or '(blank)'}` x{v}" for k, v in sorted(counter.items())) or "none"
 
     lines = [
-        "# Golden Hour v2 statewide hospital release demo-001: data quality report",
+        "# Golden Hour v2 statewide hospital release statewide-001: data quality report",
         "",
         f"> {DEMO_LABEL}",
         "",
@@ -554,7 +554,7 @@ def quality_report(data: ReleaseData, manifest_note: str) -> str:
         "|---|---:|",
         *[f"| {k} | {v} |" for k, v in sorted(field_counts.items())],
         "",
-        ("Always missing in demo-001 (no source supports them): taluk, city, locality, "
+        ("Always missing in statewide-001 (no source supports them): taluk, city, locality, "
         "district code, entrance coordinates, operational status, contacts, emergency phone, beds, "
         "ICU/NICU/PICU and operating theatre counts, schedules and capabilities."),
         "",
@@ -597,7 +597,7 @@ def quality_report(data: ReleaseData, manifest_note: str) -> str:
         "",
         "## 6. Known limitations",
         "",
-        ("1. Prototype only. No clinical or operational reviewer. Nothing here is clinical "
+        ("1. No clinical or operational reviewer. Nothing here is clinical "
         "approval, and `referral_eligible_demo` is a directory flag for the demo engine only."),
         ("2. No live operational data: no bed vacancy, blood stock, on-duty staff, outages or "
         "acceptance. `availability` is empty by contract. Bed totals are not in the sources."),
@@ -667,7 +667,7 @@ def manifest(
         "generated_at": data.generated_at,
         "source_cutoff": None,
         "state": "Tamil Nadu",
-        "demo": True,
+        "demo": False,
         "synthetic": False,
         "label": DEMO_LABEL,
         "public_distribution_allowed": gate["public_distribution_allowed"],
@@ -730,7 +730,7 @@ def write_release(
     shutil.copyfile(SCHEMA_PATH, paths["schema"])
     report_note = (
         f"Build: scripts/v2/build_statewide_release.py, generated_at {data.generated_at}. "
-        f"Dataset {DATASET_VERSION} is a demo release."
+        f"Dataset {DATASET_VERSION} is a statewide release."
     )
     paths["report"].write_text(quality_report(data, report_note), encoding="utf-8", newline="\n")
 

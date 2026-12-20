@@ -28,7 +28,7 @@ from api.v2.enrichment import load_overlay
 from pipeline._common import PackValidationError, RoutingError
 from pipeline.v2_pack import build_region_pack, make_osrm_client, overlay_for_scope
 
-DEFAULT_RELEASE_DB = ROOT / "data" / "statewide" / "releases" / "demo-001" / "tamil_nadu_hospitals.db"
+DEFAULT_RELEASE_DB = ROOT / "data" / "statewide" / "releases" / "statewide-001" / "tamil_nadu_hospitals.db"
 DEFAULT_OVERLAY_DB = ROOT / "data" / "statewide" / "enriched" / "overlay.sqlite"
 
 

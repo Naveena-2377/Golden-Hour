@@ -28,7 +28,7 @@ from pipeline.statewide_gap import (
     summarise_statewide,
 )
 
-REAL_RELEASE = Path(__file__).resolve().parents[2] / "data/statewide/releases/demo-001/tamil_nadu_hospitals.db"
+REAL_RELEASE = Path(__file__).resolve().parents[2] / "data/statewide/releases/statewide-001/tamil_nadu_hospitals.db"
 SPEED_MPS = 15.0
 
 

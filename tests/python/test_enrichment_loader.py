@@ -57,7 +57,7 @@ REVIEW_FIELDS = [
 SOURCE_FIELDS = ["source_id", "file", "sha256", "bytes", "licence_status", "use_in_this_run"]
 
 
-def _release_db(path: Path, version: str = "demo-001") -> Path:
+def _release_db(path: Path, version: str = "statewide-001") -> Path:
     """Minimal release stand-in: the two tables the producer reads. R-4 maps to two hospitals, so it is not linked."""
     con = sqlite3.connect(path)
     con.execute("CREATE TABLE v2_dataset_release (dataset_version TEXT)")
@@ -214,7 +214,7 @@ def test_conflicting_values_are_not_rendered_as_a_value(built_overlay):
 def test_unlinked_hospital_is_never_attached(built_overlay):
     index = load_overlay(built_overlay)
     assert not index.is_attached("R-4")
-    assert index.release_dataset_version == "demo-001"
+    assert index.release_dataset_version == "statewide-001"
 
 
 def test_unknown_is_a_value_for_every_base_field(built_overlay):
@@ -282,6 +282,6 @@ def test_overlay_built_without_release_link_is_unavailable(producer, tmp_path, b
 
 def test_overlay_is_usable_only_for_the_release_it_was_linked_against(built_overlay):
     index = load_overlay(built_overlay)
-    assert index.usable_for("demo-001") is True
+    assert index.usable_for("statewide-001") is True
     assert index.usable_for("demo-002") is False
-    assert enrichment.OverlayIndex(state="not_configured").usable_for("demo-001") is False
+    assert enrichment.OverlayIndex(state="not_configured").usable_for("statewide-001") is False

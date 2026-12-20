@@ -6,7 +6,7 @@ version, hospital_count, district_count, assets[filename, url, sha256, size_byte
 to_dataset_manifest() is the only conversion. Its output is checked against api.v2.models.DatasetManifest.
 
 Fields that the release does not provide are null where the contract allows null (source_cutoff). No
-contract field is missing from demo-001. Nothing here reads the database or the asset bytes.
+contract field is missing from statewide-001. Nothing here reads the database or the asset bytes.
 
 A release folder that exists but cannot be converted raises ReleaseManifestError. install() treats that as
 a startup failure. The synthetic fixture is never served in its place.

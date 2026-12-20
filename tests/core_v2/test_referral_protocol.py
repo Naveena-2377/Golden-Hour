@@ -16,7 +16,7 @@ def test_real_referral_engine_satisfies_the_core_protocol():
     from api.v2.referral_engine import ClinicalGate, ReferralConfig
 
     service = RealReferralService(
-        None, None, dataset_version="demo-001", rules_version="2.0-draft-001",
+        None, None, dataset_version="statewide-001", rules_version="2.0-draft-001",
         gate=ClinicalGate(approval_requested=False, rules_version="2.0-draft-001"),
         config=ReferralConfig(radii_m=(10_000.0,), max_route_checks=1, max_ranked_candidates=1, max_exclusions_listed=1),
         capability_codes=load_capability_codes(),

@@ -160,7 +160,7 @@ def test_redaction_removes_sensitive_values(raw, leaked):
     "safe",
     [
         "request completed in 42 ms",
-        "version 2.0 on dataset demo-001",
+        "version 2.0 on dataset statewide-001",
         "sequence 12 type session.start",
         "coordinates rounded to 13.08",
         "date 2026-12-19 10:00",

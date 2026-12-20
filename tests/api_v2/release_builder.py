@@ -124,7 +124,7 @@ def _hospital(src: Record) -> Record:
     }
 
 
-def synthetic_release(dataset_version: str = "demo-001") -> Record:
+def synthetic_release(dataset_version: str = "statewide-001") -> Record:
     """A full dataset.schema.json document with scenarios A to H (all synthetic, demo true)."""
     scenarios = json.loads(SCENARIOS_PATH.read_text(encoding="utf-8"))
     evidence = [

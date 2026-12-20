@@ -146,7 +146,7 @@ class _FakeRouting:
 
 def _navigate(service, **overrides):
     request = {
-        "dataset_version": "demo-001",
+        "dataset_version": "statewide-001",
         "destination_hospital_id": "H-SYN-1",
         "origin": ORIGIN,
     }
@@ -156,7 +156,7 @@ def _navigate(service, **overrides):
 
 def test_real_navigation_returns_osrm_geometry_without_mock_warning():
     service = RealNavigationService(
-        _FakeRepo(), _FakeRouting(), "demo-001", clock=lambda: "2026-12-20T00:00:00Z"
+        _FakeRepo(), _FakeRouting(), "statewide-001", clock=lambda: "2026-12-20T00:00:00Z"
     )
     body = _navigate(service)
     assert body["geometry"]["coordinates"] == [[78.0, 9.0], [77.5, 8.5]]
@@ -168,13 +168,13 @@ def test_real_navigation_returns_osrm_geometry_without_mock_warning():
 
 def test_real_navigation_propagates_routing_unavailable():
     service = RealNavigationService(
-        _FakeRepo(), _FakeRouting(RoutingUnavailable("OSRM is not reachable")), "demo-001"
+        _FakeRepo(), _FakeRouting(RoutingUnavailable("OSRM is not reachable")), "statewide-001"
     )
     with pytest.raises(RoutingUnavailable):
         _navigate(service)
 
 
 def test_real_navigation_rejects_other_dataset_version():
-    service = RealNavigationService(_FakeRepo(), _FakeRouting(), "demo-001")
+    service = RealNavigationService(_FakeRepo(), _FakeRouting(), "statewide-001")
     with pytest.raises(DatasetVersionMismatch):
         _navigate(service, dataset_version="demo-999")

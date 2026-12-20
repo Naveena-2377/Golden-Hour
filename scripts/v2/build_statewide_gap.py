@@ -9,7 +9,7 @@ The grid is masked to the Tamil Nadu polygon by default (data/raw/boundaries/tam
 Earth admin-1, public domain; see data/raw/boundaries/natural_earth/LICENCE.txt). The run refuses to start when
 that file is missing, so an unmasked bounding-box grid is never written by accident.
 
-Inputs: data/statewide/releases/demo-001/tamil_nadu_hospitals.db (read-only), OSRM at OSRM_URL
+Inputs: data/statewide/releases/statewide-001/tamil_nadu_hospitals.db (read-only), OSRM at OSRM_URL
 (environment or .env; default http://127.0.0.1:5000). Output goes to data/out/gaps/statewide/
 (git-ignored). Only OSRM_URL is read from .env; no other value is printed.
 
@@ -32,7 +32,7 @@ if str(REPO_ROOT) not in sys.path:
 from pipeline._common import RoutingError
 from pipeline.statewide_gap import DEFAULT_SPACING_DEG, run_statewide_gap
 
-DEFAULT_RELEASE_DB = REPO_ROOT / "data/statewide/releases/demo-001/tamil_nadu_hospitals.db"
+DEFAULT_RELEASE_DB = REPO_ROOT / "data/statewide/releases/statewide-001/tamil_nadu_hospitals.db"
 DEFAULT_OUT_DIR = REPO_ROOT / "data/out/gaps/statewide"
 DEFAULT_OSRM_URL = "http://127.0.0.1:5000"
 DEFAULT_BOUNDARY = REPO_ROOT / "data/raw/boundaries/tamil_nadu_admin1.geojson"

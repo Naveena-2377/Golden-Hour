@@ -32,7 +32,7 @@ def _build_overlay(path: Path, release_hospital_id: str) -> Path:
             CREATE TABLE hospital_enrichment (hospital_id TEXT PRIMARY KEY);
             """
         )
-        con.execute("INSERT INTO release_link VALUES ('OVL-NEAR', ?, 'demo-001')", (release_hospital_id,))
+        con.execute("INSERT INTO release_link VALUES ('OVL-NEAR', ?, 'statewide-001')", (release_hospital_id,))
         con.execute("INSERT INTO identity_review VALUES (?, 'matched_unambiguous', 'OVL-NEAR')", (OVERLAY_SOURCE,))
         con.execute("INSERT INTO capability_evidence VALUES (1, 'OVL-NEAR', 'ct_scanner_centre', 'Available',"
                     " 'documented_directory', ?, '2026')", (OVERLAY_SOURCE,))

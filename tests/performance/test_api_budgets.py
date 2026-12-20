@@ -33,7 +33,7 @@ from api.v2.referral_engine import build_real_referral_service, load_rules_versi
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_DB = REPO_ROOT / "data" / "out" / "golden-v2.db"
 STATEWIDE_PACK = REPO_ROOT / "data" / "out" / "packs" / "tn-statewide" / "2026.12.1.json"
-DATASET = "demo-001"
+DATASET = "statewide-001"
 CHENNAI = {"lat": 13.0827, "lon": 80.2707}
 INCIDENT = "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90"
 TS = "2026-12-20T10:00:00Z"

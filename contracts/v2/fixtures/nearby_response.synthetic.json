@@ -165,7 +165,7 @@
     }
   ],
   "search_complete": true,
-  "dataset_version": "demo-001",
+  "dataset_version": "statewide-001",
   "warnings": [
     "Informational directory search, not a clinical referral",
     "SYNTHETIC fixture"

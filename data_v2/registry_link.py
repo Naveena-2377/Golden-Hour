@@ -1,4 +1,4 @@
-"""Link clinical-establishment registry records to CSV hospitals (demo-001 release).
+"""Link clinical-establishment registry records to CSV hospitals (statewide-001 release).
 
 Decision per registry record (data contract sections 2, 3 and 6):
 - ``matched``: exactly one compatible CSV hospital has the same normalized name and the same

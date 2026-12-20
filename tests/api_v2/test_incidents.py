@@ -15,7 +15,7 @@ from api.v2.config import REPO_ROOT, V2Settings, load_settings
 from api.v2.incidents import IncidentService, IncidentStore
 from core_v2.errors import RoutingUnavailable
 
-DATASET = "demo-001"
+DATASET = "statewide-001"
 RULES = "2.0-draft-001"
 T0 = datetime(2026, 12, 20, 10, 0, 0, tzinfo=UTC)
 TS = "2026-12-20T10:00:00Z"

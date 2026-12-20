@@ -24,7 +24,7 @@ class ConfigError(RuntimeError):
 class V2Settings:
     service_mode: str = "mock"  # direct construction (tests); application startup uses load_settings()
     demo_mode: bool = True
-    dataset_version: str = "demo-001"
+    dataset_version: str = "statewide-001"
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     database_url: str | None = None
     voice_max_session_seconds: int = 300
@@ -74,7 +74,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> V2Settings:
 
     demo = _bool("DEMO_MODE", source.get("DEMO_MODE") or "true")
 
-    dataset_version = (source.get("DATASET_VERSION") or "demo-001").strip()
+    dataset_version = (source.get("DATASET_VERSION") or "statewide-001").strip()
     if not dataset_version:
         raise ConfigError("DATASET_VERSION must not be empty")
 

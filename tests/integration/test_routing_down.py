@@ -18,7 +18,7 @@ from api.v2.incidents import IncidentService, IncidentStore
 from core_v2.errors import RoutingUnavailable
 from tests.integration.support import T0, TS, Clock, create_incident, fix, iso
 
-DATASET = "demo-001"
+DATASET = "statewide-001"
 HOSPITAL = "SYN-H-A"  # in the synthetic mock repository, the same id the incident tests use
 
 

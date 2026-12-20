@@ -14,7 +14,7 @@ from pathlib import Path
 from api.v2.release_manifest import REPO_ROOT
 
 SCHEMA_SQL = (REPO_ROOT / "db" / "v2" / "schema.sql").read_text(encoding="utf-8")
-DATASET = "demo-001"
+DATASET = "statewide-001"
 RULES = "2.0-draft-001"
 TS = "2026-12-19T10:00:00Z"
 ORIGIN_LAT, ORIGIN_LON = 13.0000, 80.0000

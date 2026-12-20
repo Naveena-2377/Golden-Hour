@@ -21,7 +21,7 @@ OUT = ROOT / "contracts" / "v2" / "fixtures"
 TS = "2026-12-19T10:00:00Z"
 TS_LATER = "2026-12-19T10:05:00Z"
 INCIDENT = "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90"
-DATASET = "demo-001"
+DATASET = "statewide-001"
 RULES = "2.0-draft-001"
 EV = ["EV-SYN-001"]
 

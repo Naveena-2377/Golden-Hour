@@ -2,7 +2,7 @@
 
 Covers: mock boot with no keys, every REST endpoint once, one mock voice turn over the WebSocket, health without
 secret values, REST and WebSocket rate limits, the dataset manifest adapter, and the import-then-serve flow on the
-real demo-001 release (skipped when the release folder is absent).
+real statewide-001 release (skipped when the release folder is absent).
 
 Run:  PYTHONPATH=. pytest tests/api_v2/test_integration.py -q -p no:cacheprovider
 """
@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = json.loads((ROOT / "contracts" / "v2" / "domain.schema.json").read_text(encoding="utf-8"))
 FIXTURES = ROOT / "contracts" / "v2" / "fixtures"
 RELEASES = ROOT / "data" / "statewide" / "releases"
-RELEASE = RELEASES / "demo-001"
+RELEASE = RELEASES / "statewide-001"
 RELEASE_READY = (RELEASE / "manifest.json").is_file()
 SCRIPT = ROOT / "scripts" / "v2" / "import_release.py"
 
@@ -46,7 +46,7 @@ INCIDENT_ID = INCIDENT["incident_id"]
 REVISION = INCIDENT["revision"]
 TS = "2026-12-19T10:00:00Z"
 RULES = "2.0-draft-001"
-DATASET = "demo-001"
+DATASET = "statewide-001"
 CHENNAI = {"lat": 13.0827, "lon": 80.2707}
 ORIGIN = {"lat": 13.0827, "lon": 80.2707, "accuracy_m": 12.5, "heading_deg": None,
           "captured_at": TS, "source": "gps"}
@@ -271,7 +271,7 @@ def test_rest_rate_limit_returns_429_with_error_envelope(monkeypatch):
 
 # ---- dataset manifest adapter -------------------------------------------------------------------
 
-@pytest.mark.skipif(not RELEASE_READY, reason="demo-001 release folder not present")
+@pytest.mark.skipif(not RELEASE_READY, reason="statewide-001 release folder not present")
 def test_release_manifest_converts_to_contract_shape():
     release = json.loads((RELEASE / "manifest.json").read_text(encoding="utf-8"))
     converted = to_dataset_manifest(release)
@@ -290,7 +290,7 @@ def test_release_manifest_converts_to_contract_shape():
 
 
 def test_release_manifest_adapter_rejects_what_it_cannot_convert():
-    release = {"dataset_version": "demo-001", "schema_version": "2.0.0", "generated_at": TS,
+    release = {"dataset_version": "statewide-001", "schema_version": "2.0.0", "generated_at": TS,
                "synthetic": False, "demo": True, "assets": [], "counts": {}, "sqlite_row_counts": {}}
     with pytest.raises(ReleaseManifestError, match="district_count|does not convert"):
         to_dataset_manifest(release)
@@ -301,15 +301,15 @@ def test_release_manifest_adapter_rejects_what_it_cannot_convert():
 
 
 def test_load_release_manifest_checks_folder_and_version(tmp_path):
-    assert load_release_manifest(tmp_path, "demo-001") is None
-    folder = tmp_path / "demo-001"
+    assert load_release_manifest(tmp_path, "statewide-001") is None
+    folder = tmp_path / "statewide-001"
     folder.mkdir()
     (folder / "manifest.json").write_text(json.dumps({"dataset_version": "demo-002"}), encoding="utf-8")
     with pytest.raises(ReleaseManifestError, match="does not match its folder"):
-        load_release_manifest(tmp_path, "demo-001")
+        load_release_manifest(tmp_path, "statewide-001")
 
 
-@pytest.mark.skipif(not RELEASE_READY, reason="demo-001 release folder not present")
+@pytest.mark.skipif(not RELEASE_READY, reason="statewide-001 release folder not present")
 def test_mock_manifest_serves_the_configured_release_not_the_fixture(tmp_path, monkeypatch):
     clean_env(monkeypatch)
     folder = tmp_path / DATASET
@@ -329,9 +329,9 @@ def test_mock_manifest_serves_the_configured_release_not_the_fixture(tmp_path, m
     assert fixture_body["assets"] == []
 
 
-# ---- import then serve (real demo-001 release) ---------------------------------------------------
+# ---- import then serve (real statewide-001 release) ---------------------------------------------------
 
-@pytest.mark.skipif(not RELEASE_READY, reason="demo-001 release folder not present")
+@pytest.mark.skipif(not RELEASE_READY, reason="statewide-001 release folder not present")
 def test_import_release_then_serve_hospital_detail_in_real_mode(tmp_path, monkeypatch):
     # The release database is a git-ignored build product; CI does not have it.
     if not (RELEASE / "tamil_nadu_hospitals.db").exists():

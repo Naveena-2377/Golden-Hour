@@ -88,7 +88,7 @@ The app serves plain HTTP and WebSocket. It does not terminate TLS. For any shar
 - The active database is the SQLite file in `DATABASE_URL`, by default `data/out/golden-v2.db`. Its folder must be writable by the API user. Keep backups outside the repository.
 - The published release folder `data/statewide/releases/<dataset_version>/` is read-only input. The API serves only files listed in its manifest, with hash checks. Compose mounts it read-only (`./data/statewide/releases:/app/data/statewide/releases:ro`). The active database is in the named volume `golden-db` mounted at `/app/data/out`.
 - `GET /v2/dataset/manifest` in mock mode reads `DATASET_DIR/<DATASET_VERSION>/manifest.json` when that file exists (default folder `data/statewide/releases`; a relative `DATASET_DIR` is resolved from the repository root). The release manifest is converted to the contract shape by `api/v2/release_manifest.py`. The synthetic fixture is served only when no release folder is present. A release folder whose manifest cannot be converted stops startup. It does not fall back to the fixture.
-- The database file is about 99 MB for demo-001 and is not committed (see `.gitignore`). Rebuild it from the release with the import command in section 8.
+- The database file is about 99 MB for statewide-001 and is not committed (see `.gitignore`). Rebuild it from the release with the import command in section 8.
 
 ## 7. OSRM routing
 
@@ -103,7 +103,7 @@ The active database is built from a verified release with the import CLI. The co
 
 ```bash
 .venv/Scripts/python.exe -I scripts/v2/import_release.py \
-  --release-dir data/statewide/releases/demo-001 \
+  --release-dir data/statewide/releases/statewide-001 \
   --db-path data/out/golden-v2.db
 ```
 
@@ -114,13 +114,13 @@ The active database is built from a verified release with the import CLI. The co
 
 ## 9. Docker (prototype)
 
-`Dockerfile` builds a Python 3.11 image with the v2 code only: `api/`, `core_v2/`, `contracts/v2/`, `db/v2/`, `config/v2/`, `scripts/v2/`, and the demo-001 `manifest.json` and `dataset.schema.json`. The 99 MB database and the CSV and JSON release files are not copied into the image. The container runs as a non-root user. `docker-compose.yml` runs the API and an OSRM container.
+`Dockerfile` builds a Python 3.11 image with the v2 code only: `api/`, `core_v2/`, `contracts/v2/`, `db/v2/`, `config/v2/`, `scripts/v2/`, and the statewide-001 `manifest.json` and `dataset.schema.json`. The 99 MB database and the CSV and JSON release files are not copied into the image. The container runs as a non-root user. `docker-compose.yml` runs the API and an OSRM container.
 
 ```bash
 docker build -t golden-hour-api .
 docker compose up -d osrm api
 docker compose run --rm api python -I scripts/v2/import_release.py \
-  --release-dir /app/data/statewide/releases/demo-001 --db-path /app/data/out/golden-v2.db
+  --release-dir /app/data/statewide/releases/statewide-001 --db-path /app/data/out/golden-v2.db
 ```
 
 Compose does not publish any host port (section 5). Check the API from inside the network, for example `docker compose exec api python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/v2/health').read())"`.

@@ -1,7 +1,7 @@
 """Fixtures for the transport scenario tests (WS4).
 
 Rules for this folder:
-- The real demo-001 release database is used when present. Otherwise the test is SKIPPED with that reason.
+- The real statewide-001 release database is used when present. Otherwise the test is SKIPPED with that reason.
 - Live road routing (OSRM at OSRM_URL, default http://127.0.0.1:5000) is opt-in. When it does not answer, the
   test is SKIPPED with that reason. It never passes silently and never falls back to a straight-line estimate.
 - Incident state always lives in a tmp_path SQLite file. The clock is injected.
@@ -31,8 +31,8 @@ from tests.integration.support import (
 @pytest.fixture
 def release_db() -> Path:
     if RELEASE_DB is None:
-        pytest.skip("real demo-001 release database not present (data/out/golden-v2.db or "
-                    "data/statewide/releases/demo-001/tamil_nadu_hospitals.db); scenario skipped")
+        pytest.skip("real statewide-001 release database not present (data/out/golden-v2.db or "
+                    "data/statewide/releases/statewide-001/tamil_nadu_hospitals.db); scenario skipped")
     return RELEASE_DB
 
 

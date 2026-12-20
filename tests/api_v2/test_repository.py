@@ -17,7 +17,7 @@ from core_v2.errors import DatasetVersionMismatch, HospitalNotFound, InvalidRequ
 from core_v2.geo import haversine_m
 from core_v2.interfaces import HospitalRepository
 
-VERSION = "demo-001"
+VERSION = "statewide-001"
 DOMAIN_SCHEMA = Path(__file__).resolve().parents[2] / "contracts" / "v2" / "domain.schema.json"
 HOSPITAL_COLUMNS = (
     "hospital_id, name_en, state, district, lat, lon, coordinates_verified, entrance_coordinates_verified, "

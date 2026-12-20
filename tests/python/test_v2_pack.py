@@ -27,7 +27,7 @@ from pipeline.v2_pack import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-REAL_RELEASE = ROOT / "data" / "statewide" / "releases" / "demo-001" / "tamil_nadu_hospitals.db"
+REAL_RELEASE = ROOT / "data" / "statewide" / "releases" / "statewide-001" / "tamil_nadu_hospitals.db"
 
 HOSPITALS = [
     # id, name, district, lat, lon, coords_source, coords_verified
@@ -551,5 +551,5 @@ def test_real_release_builds_validates_with_fake_routing(tmp_path, out_dir, draf
     pack = _pack(result)
     validate_region_pack(pack, release_db=REAL_RELEASE)
     assert result["size_bytes"] < vp.MAX_PACK_BYTES
-    assert pack["release"]["dataset_version"] == "demo-001"
+    assert pack["release"]["dataset_version"] == "statewide-001"
     assert math.isfinite(sum(h["lat"] for h in pack["hospitals"]))
