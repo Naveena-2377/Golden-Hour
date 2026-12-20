@@ -1,4 +1,4 @@
-"""SQLite writer for the demo-001 release (data contract section 5).
+"""SQLite writer for the statewide-001 release (data contract section 5).
 
 Populated tables follow section 5. Deviations are deliberate and listed in the quality report:
 - ``v2_district``: 38-row lookup so district foreign keys are enforced.
@@ -296,7 +296,7 @@ def _insert_all(con: sqlite3.Connection, data: ReleaseData, counts: dict[str, in
     many(
         "v2_dataset_release",
         "INSERT INTO v2_dataset_release VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [("demo-001", "2.0.0", data.generated_at, None, "Tamil Nadu", 1, 0)],
+        [("statewide-001", "2.0.0", data.generated_at, None, "Tamil Nadu", 0, 0)],
     )
     many(
         "v2_source",

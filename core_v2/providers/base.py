@@ -80,6 +80,7 @@ class ExtractionResult:
 
     observations: tuple[Wire, ...]
     state: Literal["proposed"] = "proposed"
+    dropped: int = 0  # model proposals removed for falling outside the controlled vocabulary
 
 
 @runtime_checkable

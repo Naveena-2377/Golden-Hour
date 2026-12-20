@@ -67,6 +67,7 @@ def test_empty_candidate_list_returns_none(pack):
             "alternatives": [],
             "reason": "NONE",
             "skipped": [],
+            "stabilise_option": None,
         }
 
 
@@ -75,8 +76,9 @@ def test_only_one_candidate(pack):
     assert _run(pack, colour="red") == {
         "plan": [{"hospital_id": "H001", "seconds": 1320, "metres": 18400, "from": None}],
         "alternatives": [],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": [],
+        "stabilise_option": None,
     }
 
     _point(pack)["cands"] = [["H002", 480, 6000]]
@@ -85,6 +87,7 @@ def test_only_one_candidate(pack):
         "alternatives": [],
         "reason": "PREFERRED",
         "skipped": [],
+        "stabilise_option": None,
     }
 
 
@@ -117,6 +120,7 @@ def test_all_candidates_excluded(pack):
         "plan": [],
         "alternatives": [],
         "reason": "NONE",
+        "stabilise_option": None,
         "skipped": [
             {"hospital_id": hid, "capability": "emergency", "until_ts": "2026-12-17T00:00:00Z"}
             for hid in ("H003", "H002", "H001", "H004")
@@ -159,42 +163,42 @@ def test_complete_tie_orders_by_hospital_id(pack):
         {"hospital_id": "H000", "seconds": 300, "metres": 7000, "from": None}
     ]
     assert result["alternatives"] == ["H001"]
-    assert result["reason"] == "L1_WITHIN_RANGE"
+    assert result["reason"] == "L1_NEAREST"
 
 
-@pytest.mark.parametrize(
-    ("metres", "expected_reason", "expected_plan"),
-    [
-        (19999, "L1_WITHIN_RANGE", ["H001"]),
-        (20000, "L1_WITHIN_RANGE", ["H001"]),
-        (20001, "STABILISE_FIRST", ["H002", "H001"]),
-    ],
-)
-def test_distance_threshold_boundaries(pack, metres, expected_reason, expected_plan):
-    _point(pack)["cands"] = [
-        ["H001", 1320, metres],
-        ["H002", 480, 6000],
-    ]
+def test_nearest_level1_is_chosen_without_distance_cutoff(pack):
+    _point(pack)["cands"] = [["H001", 2400, 90000]]
     result = _run(pack, colour="red")
-    assert result["reason"] == expected_reason
-    assert [leg["hospital_id"] for leg in result["plan"]] == expected_plan
-    if expected_reason == "L1_WITHIN_RANGE":
-        assert result["plan"][0]["metres"] == metres
-    else:
-        # The second leg uses the h2h route distance, not the candidate distance.
-        assert result["plan"][1]["metres"] == 24000
-        assert result["plan"][1]["from"] == "H002"
-
-
-def test_configurable_threshold_is_read_from_rules(pack):
-    pack["rules"]["thresholds"]["red_l1_max_km"] = 10
-    result = _run(pack, colour="red")
-    assert result["reason"] == "STABILISE_FIRST"
+    assert result["reason"] == "L1_NEAREST"
     assert result["plan"] == [
-        {"hospital_id": "H003", "seconds": 300, "metres": 3500, "from": None},
-        {"hospital_id": "H001", "seconds": 1400, "metres": 22000, "from": "H003"},
+        {"hospital_id": "H001", "seconds": 2400, "metres": 90000, "from": None}
     ]
-    assert result["alternatives"] == ["H002", "H004"]
+
+
+def test_stabilise_hospital_is_an_option_not_the_plan(pack):
+    _point(pack)["cands"] = [["H001", 1320, 20001], ["H002", 480, 6000]]
+    result = _run(pack, colour="red")
+    assert result["reason"] == "L1_NEAREST"
+    assert [leg["hospital_id"] for leg in result["plan"]] == ["H001"]
+    option = result["stabilise_option"]
+    assert option["hospital_id"] == "H002"
+    assert option["status"] == "requires_protocol"
+    assert option["transfer"]["hospital_id"] == "H001"
+    assert option["transfer"]["metres"] == 24000
+    assert option["transfer"]["from"] == "H002"
+
+
+def test_removed_distance_key_is_not_read(pack):
+    # The former red_l1_max_km threshold no longer exists in rules; the result
+    # must not depend on it.
+    pack["rules"]["thresholds"].pop("red_l1_max_km", None)
+    result = _run(pack, colour="red")
+    assert result["reason"] == "L1_NEAREST"
+    assert result["plan"] == [
+        {"hospital_id": "H001", "seconds": 1320, "metres": 18400, "from": None},
+    ]
+    assert result["stabilise_option"]["hospital_id"] == "H003"
+    assert result["alternatives"] == ["H003", "H002"]
 
 
 def test_configurable_destination_preferences_are_read_from_rules(pack):
@@ -212,11 +216,11 @@ def test_configurable_destination_preferences_are_read_from_rules(pack):
     assert [leg["hospital_id"] for leg in result["plan"]] == ["H003"]
     assert result["reason"] == "PREFERRED"
 
-    pack["rules"]["thresholds"]["red_l1_max_km"] = 10
     pack["rules"]["destination"]["red"]["stabilise_levels"] = [3]
     result = _run(pack, colour="red")
-    assert result["reason"] == "STABILISE_FIRST"
-    assert [leg["hospital_id"] for leg in result["plan"]] == ["H002", "H001"]
+    assert result["reason"] == "L1_NEAREST"
+    assert [leg["hospital_id"] for leg in result["plan"]] == ["H001"]
+    assert result["stabilise_option"]["hospital_id"] == "H002"
 
 
 def test_missing_hospital_reference_rejected(pack):
@@ -317,7 +321,7 @@ def test_invalid_colour_rejected(pack, colour):
 
 def test_empty_exception_list_works(pack):
     result = _run(pack, colour="red", exceptions=[])
-    assert result["reason"] == "L1_WITHIN_RANGE"
+    assert result["reason"] == "L1_NEAREST"
     assert result["skipped"] == []
 
 
@@ -343,11 +347,17 @@ def test_second_leg_rounds_half_away(pack, route_seconds, expected_seconds):
     ]
     pack["h2h"]["H002"]["H001"] = [route_seconds, 24000]
     result = _run(pack, colour="red", point_id="P0800F")
-    assert result["reason"] == "STABILISE_FIRST"
+    assert result["reason"] == "L1_NEAREST"
     assert result["plan"] == [
-        {"hospital_id": "H002", "seconds": 3, "metres": 7000, "from": None},
-        {"hospital_id": "H001", "seconds": expected_seconds, "metres": 24000, "from": "H002"},
+        {"hospital_id": "H001", "seconds": 1350, "metres": 41000, "from": None},
     ]
+    assert result["stabilise_option"]["seconds"] == 3
+    assert result["stabilise_option"]["transfer"] == {
+        "hospital_id": "H001",
+        "seconds": expected_seconds,
+        "metres": 24000,
+        "from": "H002",
+    }
 
 
 def test_fractional_adjusted_duration_rounds_to_integer(pack):
@@ -375,7 +385,7 @@ def test_input_objects_are_not_mutated(pack):
     exceptions = [_active_exception("H002", capability="ct")]
     exceptions_before = copy.deepcopy(exceptions)
     result = select("red", point, pack, exceptions, NOW, "day")
-    assert result["reason"] == "STABILISE_FIRST"
+    assert result["reason"] == "L1_NEAREST"
     assert pack == pack_before
     assert point == point_before
     assert exceptions == exceptions_before

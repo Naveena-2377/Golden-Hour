@@ -13,3 +13,8 @@ dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.4", "black>=24"]
 packages = ["pipeline", "api"]
 [tool.ruff]
 line-length = 100
+
+[tool.pytest.ini_options]
+markers = [
+  "live: needs a running external service (OSRM, provider keys, local release DB). Opt-in: run with -m live. CI deselects it.",
+]

@@ -110,6 +110,33 @@ paths:
         "422":
           $ref: "#/components/responses/InvalidRequest"
 
+  /v2/directory/nearby:
+    post:
+      tags: [directory]
+      operationId: postDirectoryNearby
+      summary: General hospital directory near a location (independent of clinical eligibility)
+      description: >-
+        Lists hospitals in the active release within radius_m. Never filtered on capabilities. Designations are
+        listings in official sources, not verified equipment or current availability. Road ETA is from OSRM only
+        and is unavailable (never straight-line) when routing fails. clinically_eligible_candidates is null.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DirectoryNearbyRequest" }
+      responses:
+        "200":
+          description: General directory records, separate from clinical candidates
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DirectoryNearbyResponse" }
+        "409":
+          $ref: "#/components/responses/DatasetVersionMismatch"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
   /v2/hospitals/{hospital_id}:
     get:
       tags: [hospitals]
@@ -217,13 +244,19 @@ paths:
     post:
       tags: [guidance]
       operationId: postGuidance
-      summary: Reviewed guidance content
-      description: Approved content only when DEMO_MODE is false. In demo mode, draft items carry review_status draft and a warning.
+      summary: Reviewed guidance content, or a sourced bystander first-aid card selection
+      description: |
+        Two forms, one per request (GuidanceRouteRequest). Reviewed guidance: guidance_ids, language, rules_version.
+        Approved content only when DEMO_MODE is false; in demo mode draft items carry review_status draft and a warning.
+        First-aid report: report and language. The model selects one sourced card id or none and never writes text.
+        Returns state selected, unavailable, not_configured or error. not_configured with the reason
+        "first-aid text is not licensed for distribution in this build; local source content missing" when the local
+        passage file is absent (licence: no distribution permission for the IFRC 2020 text).
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/GuidanceRequest" }
+            schema: { $ref: "#/components/schemas/GuidanceRouteRequest" }
       responses:
         "200":
           description: Guidance items
@@ -234,6 +267,377 @@ paths:
           $ref: "#/components/responses/RulesVersionMismatch"
         "422":
           $ref: "#/components/responses/InvalidRequest"
+
+  # ---- incident workflow (WS4). Bodies and responses are objects; validation is in api/v2/models.py.
+  /v2/incidents:
+    post:
+      tags: [incidents]
+      operationId: postIncident
+      summary: Start an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "201":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}:
+    get:
+      tags: [incidents]
+      operationId: getIncident
+      summary: Incident state
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/patients:
+    post:
+      tags: [incidents]
+      operationId: postIncidentPatient
+      summary: Add a patient (up to 20)
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "201":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/patients/{patient_id}/observations/{observation_id}:
+    put:
+      tags: [incidents]
+      operationId: putIncidentObservation
+      summary: Record or update an observation (new revision)
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+        - {name: patient_id, in: path, required: true, schema: {type: string}}
+        - {name: observation_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/patients/{patient_id}/observations/{observation_id}/correct:
+    post:
+      tags: [incidents]
+      operationId: postIncidentObservationCorrection
+      summary: Correct an observation (new revision, reason required)
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+        - {name: patient_id, in: path, required: true, schema: {type: string}}
+        - {name: observation_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/patients/{patient_id}/referral:
+    post:
+      tags: [incidents]
+      operationId: postIncidentReferral
+      summary: Run the referral seam for one patient (Way 1 candidates)
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+        - {name: patient_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/ems-status:
+    post:
+      tags: [incidents]
+      operationId: postIncidentEmsStatus
+      summary: Record ambulance status and EMS transport advice
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/destination:
+    post:
+      tags: [incidents]
+      operationId: postIncidentDestination
+      summary: Confirm a candidate destination or change it with a recorded instruction
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/navigation/start:
+    post:
+      tags: [incidents]
+      operationId: postIncidentNavigationStart
+      summary: Start live navigation (409 with reasons until EMS advice and destination exist)
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/navigation/self-transport/start:
+    post:
+      tags: [incidents]
+      operationId: postIncidentSelfTransportStart
+      summary: Start self-transport navigation (no ambulance). Destination is a current referral candidate or a release hospital. EMS advice is not required. Recorded as user_directed and never EMS-authorised.
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "domain.schema.json#/$defs/selfTransportStartRequest"}
+      responses:
+        "200":
+          description: Incident state. navigation.transport_mode is self_transport, source is user_directed, warnings include not_ems_authorised.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED with reasons (navigation_already_active, navigation_already_finished, ambulance_path_in_use)
+        "404":
+          description: INCIDENT_NOT_FOUND or HOSPITAL_NOT_FOUND (unknown release hospital)
+        "422":
+          description: INVALID_REQUEST (a candidate that is not in the current referral result)
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/navigation/update:
+    post:
+      tags: [incidents]
+      operationId: postIncidentNavigationUpdate
+      summary: Report GPS fix, permission and network state
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/navigation/arrive:
+    post:
+      tags: [incidents]
+      operationId: postIncidentNavigationArrive
+      summary: Record arrival; tracking stops
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/handover:
+    get:
+      tags: [incidents]
+      operationId: getIncidentHandover
+      summary: Structured handover JSON with three views and text
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/pre-arrival-notification:
+    post:
+      tags: [incidents]
+      operationId: postIncidentPreArrival
+      summary: MOCK pre-arrival notification (mock mode only)
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
+  /v2/incidents/{incident_id}/close:
+    post:
+      tags: [incidents]
+      operationId: postIncidentClose
+      summary: Close the incident with a reason; the record is kept
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        "200":
+          description: Incident state or result. Errors use the apiError envelope.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED, STALE_REVISION or DATASET_VERSION_MISMATCH with reasons in details
+        "404":
+          description: INCIDENT_NOT_FOUND
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
 
   /v2/ws/voice:
     get:
@@ -260,6 +664,8 @@ components:
     DatasetManifest: { $ref: "domain.schema.json#/$defs/datasetManifest" }
     NearbyRequest: { $ref: "domain.schema.json#/$defs/nearbyRequest" }
     NearbyResponse: { $ref: "domain.schema.json#/$defs/nearbyResponse" }
+    DirectoryNearbyRequest: { $ref: "domain.schema.json#/$defs/directoryRequest" }
+    DirectoryNearbyResponse: { $ref: "domain.schema.json#/$defs/directoryResponse" }
     HospitalDetailsResponse: { $ref: "domain.schema.json#/$defs/hospitalDetailsResponse" }
     AssessmentRequest: { $ref: "domain.schema.json#/$defs/assessmentRequest" }
     AssessmentResponse: { $ref: "domain.schema.json#/$defs/assessmentResponse" }
@@ -268,6 +674,27 @@ components:
     NavigationRequest: { $ref: "domain.schema.json#/$defs/navigationRequest" }
     NavigationRoute: { $ref: "domain.schema.json#/$defs/navigationRoute" }
     GuidanceRequest: { $ref: "domain.schema.json#/$defs/guidanceRequest" }
+    # Typed body of POST /v2/guidance. Mirrors api/v2/models.py GuidanceRouteRequest (checked by
+    # tests/contracts_v2/test_openapi_requestbodies.py). Exactly one form: report+language, or
+    # guidance_ids+language+rules_version. Other fields are rejected.
+    GuidanceRouteRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        report: { type: string, minLength: 1, maxLength: 1000 }
+        language: { $ref: "domain.schema.json#/$defs/language" }
+        guidance_ids:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items: { $ref: "domain.schema.json#/$defs/stableId" }
+        rules_version: { $ref: "domain.schema.json#/$defs/rulesVersion" }
+      oneOf:
+        - required: [report, language]
+          not: { anyOf: [{ required: [guidance_ids] }, { required: [rules_version] }] }
+        - required: [guidance_ids, language, rules_version]
+          not: { required: [report] }
     GuidanceResponse: { $ref: "domain.schema.json#/$defs/guidanceResponse" }
     ApiError: { $ref: "domain.schema.json#/$defs/apiError" }
 

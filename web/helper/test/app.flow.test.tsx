@@ -60,10 +60,12 @@ describe('helper app, end to end (jsdom)', () => {
     await boot('?lat=12.945&lon=80.065&acc=20'); click('start'); click('details-continue'); click('answer-one'); click('answer-no'); click('answer-unsure');
     await screen.findByTestId('tell-108');
   });
-  it('Red at km 80 shows the staged plan (stabilise, then Level 1)', async () => {
+  it('Red at km 80 shows the nearest Level 1 as primary, with no automatic staged plan', async () => {
+    // Engine rule (2026-12-19): the plan is the nearest Level 1 hospital. A sooner
+    // Level 2/3 hospital is a protocol-gated option, never an automatic staged plan.
     await boot('?lat=12.99&lon=80.01&acc=20'); click('start'); click('details-continue'); click('answer-two');
-    const plan = await screen.findByTestId('staged-plan');
-    await waitFor(() => expect(within(plan).getAllByRole('article').map((a) => a.getAttribute('data-hospital'))).toEqual(['H002', 'H001']));
+    await waitFor(() => expect(screen.getByTestId('hospital-primary').getAttribute('data-hospital')).toBe('H001'));
+    expect(screen.queryByTestId('staged-plan')).toBeNull();
   });
   it('GPS denied -> kilometre entry -> result; bad km is refused, never guessed', async () => {
     vi.stubGlobal('navigator', { ...navigator, onLine: true, geolocation: { watchPosition: (_ok: unknown, err: (e: { code: number }) => void) => { setTimeout(() => err({ code: 1 }), 10); return 1; }, clearWatch: () => {} } });

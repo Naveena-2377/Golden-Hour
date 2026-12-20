@@ -5,7 +5,7 @@
 # - OSRM needs data/raw/osm/tamil-nadu.osrm prepared first (docs/v2/07_DEPLOYMENT.md section 7).
 # - Import the release once before real mode (docs/v2/07_DEPLOYMENT.md section 8):
 #     docker compose run --rm api python -I scripts/v2/import_release.py \
-#       --release-dir /app/data/statewide/releases/demo-001 --db-path /app/data/out/golden-v2.db
+#       --release-dir /app/data/statewide/releases/statewide-001 --db-path /app/data/out/golden-v2.db
 services:
   api:
     build: .

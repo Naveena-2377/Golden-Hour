@@ -14,7 +14,7 @@ const clonePack = () => structuredClone(basePack);
 const point = (pack: any, id: string) => pack.points.find((p: any) => p.id === id);
 
 describe('M4 integration handoff scenarios (synthetic pack)', () => {
-  it('selects red within range with frozen sample output', () => {
+  it('selects the nearest Level 1 for red and reports a sooner stabilise hospital as an option', () => {
     const pack = clonePack();
     const result = select({
       colour: 'red',
@@ -27,8 +27,16 @@ describe('M4 integration handoff scenarios (synthetic pack)', () => {
     expect(result).toEqual({
       plan: [{ hospital_id: 'H001', seconds: 1320, metres: 18400, from: null }],
       alternatives: ['H003', 'H002'],
-      reason: 'L1_WITHIN_RANGE',
+      reason: 'L1_NEAREST',
       skipped: [],
+      stabilise_option: {
+        hospital_id: 'H003',
+        seconds: 300,
+        metres: 3500,
+        from: null,
+        status: 'requires_protocol',
+        transfer: { hospital_id: 'H001', seconds: 1400, metres: 22000, from: 'H003' },
+      },
     });
   });
 
@@ -51,12 +59,17 @@ describe('M4 integration handoff scenarios (synthetic pack)', () => {
       period: 'day',
     });
     expect(scenario).toEqual({
-      plan: [
-        { hospital_id: 'H004', seconds: 900, metres: 11000, from: null },
-        { hospital_id: 'H001', seconds: 1200, metres: 21000, from: 'H004' },
-      ],
-      alternatives: ['H003'],
-      reason: 'STABILISE_FIRST',
+      plan: [{ hospital_id: 'H001', seconds: 2700, metres: 41000, from: null }],
+      alternatives: ['H004', 'H003'],
+      reason: 'L1_NEAREST',
+      stabilise_option: {
+        hospital_id: 'H004',
+        seconds: 900,
+        metres: 11000,
+        from: null,
+        status: 'requires_protocol',
+        transfer: { hospital_id: 'H001', seconds: 1200, metres: 21000, from: 'H004' },
+      },
       skipped: [
         {
           hospital_id: 'H002',
@@ -73,8 +86,9 @@ describe('M4 integration handoff scenarios (synthetic pack)', () => {
       now: '2026-12-17T00:00:00Z',
       period: 'day',
     });
-    expect(expired.reason).toBe('STABILISE_FIRST');
-    expect(expired.plan.map((leg) => leg.hospital_id)).toEqual(['H002', 'H001']);
+    expect(expired.reason).toBe('L1_NEAREST');
+    expect(expired.plan.map((leg) => leg.hospital_id)).toEqual(['H001']);
+    expect(expired.stabilise_option?.hospital_id).toBe('H002');
     expect(expired.skipped).toEqual([]);
   });
 
@@ -94,6 +108,13 @@ describe('M4 integration handoff scenarios (synthetic pack)', () => {
       seconds: 1980,
       metres: 18400,
       from: null,
+    });
+    expect(result.stabilise_option?.seconds).toBe(450);
+    expect(result.stabilise_option?.transfer).toEqual({
+      hospital_id: 'H001',
+      seconds: 2100,
+      metres: 22000,
+      from: 'H003',
     });
   });
 

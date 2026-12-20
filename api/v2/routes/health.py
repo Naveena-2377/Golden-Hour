@@ -8,6 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 
 from api.v2.dependencies import V2Services, get_services
+from api.v2.enrichment import overlay_for_path
 from api.v2.models import ApiError, HealthResponse
 
 router = APIRouter(tags=["system"])
@@ -21,6 +22,12 @@ def health_payload(settings, services: V2Services) -> HealthResponse:
         "routing": services.states.get("routing", "not_configured"),
         "voice": services.states.get("voice", "not_configured"),
     }
+    if getattr(settings, "service_mode", "mock") == "real":
+        # Overlay state is reported in real mode only. 'configured' means set and readable, not verified.
+        index = overlay_for_path(settings.hospital_overlay_path)
+        states["overlay"] = index.state
+        if index.state == "configured" and not index.usable_for(settings.dataset_version):
+            states["overlay"] = "unavailable"  # built for another release
     if "unavailable" in states.values():
         status = "unavailable"
     elif "not_configured" in states.values():
@@ -38,6 +45,7 @@ def health_payload(settings, services: V2Services) -> HealthResponse:
 @router.get(
     "/v2/health",
     response_model=HealthResponse,
+    response_model_exclude_unset=True,
     operation_id="getHealth",
     summary="Dependency readiness",
     responses={503: {"model": ApiError}},

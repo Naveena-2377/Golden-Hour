@@ -10,19 +10,19 @@
    "bytes": 99258368,
    "name": "tamil_nadu_hospitals.db",
    "role": "db",
-   "sha256": "7976c7a1cb88979a569fdb4c38ab44cce1cefb4aaea3150fef7e672a1fe589d3"
+   "sha256": "fff4d8bc3cc2c38e2b1e92e1a4538ba480303971f020c89d707f47f393969377"
   },
   {
-   "bytes": 33924632,
+   "bytes": 33924808,
    "name": "tamil_nadu_hospitals.json",
    "role": "json",
-   "sha256": "1b804497b1893103736f470f7d1335d70d39009d2a16db6ec661662f30760a9b"
+   "sha256": "bd47db6b4c9894f11d04776c9158fbaee8275d6135b63576fe859c012cc8abfe"
   },
   {
-   "bytes": 13667,
+   "bytes": 13677,
    "name": "data_quality_report.md",
    "role": "report",
-   "sha256": "2676b7a5259a2b47fce60402b40c588561042622367c9aa5acc3bbac6c546338"
+   "sha256": "912e6d49df3f186270131be5004200af260e5eb3693b7f48159b67041a81cf21"
   },
   {
    "bytes": 28657,
@@ -30,6 +30,17 @@
    "role": "schema",
    "sha256": "afd4392f0aa468582b06caa3d13dd13dd41fd0a10ad0e8522625e06b3a9e0e54"
   }
+ ],
+ "blocking_sources": [
+  "cmchis_empanelment_csv",
+  "cmchis_nk48_csv",
+  "cmchis_speciality_csv",
+  "mohfw_ce_part1",
+  "mohfw_ce_part2",
+  "mohfw_ce_part3",
+  "mohfw_ce_part4",
+  "mohfw_ce_part5",
+  "mohfw_ce_part6"
  ],
  "checks": {
   "contact_pattern_hits": 0,
@@ -55,11 +66,12 @@
   "registry_unmatched": 53303,
   "sources": 9
  },
- "dataset_version": "demo-001",
- "demo": true,
+ "dataset_version": "statewide-001",
+ "demo": false,
  "generated_at": "2026-12-19T00:00:00Z",
- "label": "DEMO / PROTOTYPE. No clinical or operational reviewer exists for this build. Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted.",
+ "label": "Statewide release. No clinical or operational reviewer exists for this build. Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted.",
  "manifest_version": "1",
+ "public_distribution_allowed": false,
  "schema_version": "2.0.0",
  "source_cutoff": null,
  "sqlite_row_counts": {

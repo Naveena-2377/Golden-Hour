@@ -262,13 +262,11 @@ def _validate_rules(rules: Any) -> Mapping[str, Any]:
     thresholds = _require_keys(
         obj["thresholds"],
         "rules.thresholds",
-        {"red_l1_max_km", "off_corridor_m", "gps_max_error_m", "stale_data_days"},
-        {"red_l1_max_km", "off_corridor_m", "gps_max_error_m", "stale_data_days"},
+        {"off_corridor_m", "gps_max_error_m", "stale_data_days"},
+        {"off_corridor_m", "gps_max_error_m", "stale_data_days"},
     )
-    for key in ("red_l1_max_km", "off_corridor_m", "gps_max_error_m", "stale_data_days"):
+    for key in ("off_corridor_m", "gps_max_error_m", "stale_data_days"):
         value = _require_number(thresholds[key], f"rules.thresholds.{key}", non_negative=True)
-        if key == "red_l1_max_km" and value <= 0:
-            _fail("rules.thresholds.red_l1_max_km must be positive")
         if key == "gps_max_error_m" and value <= 0:
             _fail("rules.thresholds.gps_max_error_m must be positive")
 

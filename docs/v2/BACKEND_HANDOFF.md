@@ -29,7 +29,7 @@ Set these in `.env` (never commit it). The template is `.env.example`.
 |---|---|
 | `SERVICE_MODE` | `mock` (default) or `real` |
 | `DEMO_MODE` | `true` by default. Labels outputs as demo |
-| `DATASET_VERSION` | Active release version (default `demo-001`) |
+| `DATASET_VERSION` | Active release version (default `statewide-001`) |
 | `DATASET_DIR` | Folder holding `<version>/manifest.json`. Default `data/statewide/releases` |
 | `DATABASE_URL` | SQLite URL of the imported release. Required in real mode |
 | `OSRM_URL` | Routing server. Required in real mode. Not wired to a client yet (section 7) |
@@ -56,7 +56,7 @@ Set these in `.env` (never commit it). The template is `.env.example`.
 | `POST /v2/hospitals/nearby` | core_v2 mock repository | Implemented from the imported database (SQLite repository) |
 | `GET /v2/hospitals/{hospital_id}` | core_v2 mock repository | Implemented from the imported database |
 | `POST /v2/assessment` | core_v2 mock rule. MOCK RULE, NOT CLINICAL | 503 `PROVIDER_UNAVAILABLE` (not wired) |
-| `POST /v2/referrals/evaluate` | core_v2 mock. Not the real referral rules | 503 (not wired) |
+| `POST /v2/referrals/evaluate` | Real mode: `api/v2/referral_engine.py`. Explicit `care_requirements` (user_selected, vocabulary only, never inferred from observations). Capability comparison (documented / absent / unknown / conflicting, with evidence IDs), progressive radius from `config/v2/referral.yaml`, OSRM road ETA (`eta_status: unavailable` when routing is down, never a straight-line ETA). `CLINICAL_RULES_APPROVED` defaults to false: ranked candidates and exclusions only, `clinical_rules: not_approved`, no primary. Approval true with no approved rules file fails closed with 503. Mock mode: core_v2 mock, placeholder rules. | Real mode: 503 not_configured when the release DB or OSRM is not configured. Approval true without an approved rules file: 503 PROVIDER_UNAVAILABLE. Contract change request to the lead: additive optional fields and a nullable `route` in `contracts/v2/domain.schema.json` and the `api.types.ts` mirror. |
 | `POST /v2/navigation/route` | core_v2 mock routing. No real OSRM client | 503 (not wired) |
 | `POST /v2/guidance` | core_v2 mock guidance | 503 (not wired) |
 | `WS /v2/ws/voice` | Mock voice service (synthetic transcript and audio, labelled MOCK) | Not wired. The handler raises, so the socket fails |
@@ -68,7 +68,7 @@ voice WebSocket sends the same error shape as events. Rate limits return `RATE_L
 
 ```bash
 .venv/Scripts/python.exe -I scripts/v2/import_release.py \
-  --release-dir data/statewide/releases/demo-001 --db-path data/out/golden-v2.db
+  --release-dir data/statewide/releases/statewide-001 --db-path data/out/golden-v2.db
 ```
 
 One JSON line on stdout. Exit 0 means activated or unchanged. Exit 1 means rejected or failed, and the active database is
@@ -105,9 +105,9 @@ hospital data.
 - Real voice is not wired. `get_voice_service_for_ws` refuses anything except mock, and no real `VoiceService` adapter exists.
 - Real providers: the Haiku model (LLM extraction) was verified live. Sarvam TTS was verified live. Sarvam STT was not verified (`09_PROVIDERS.md`).
 - Routing: no OSRM client is wired. Navigation and ETA are mock. The routing server needs a manually prepared graph (`07_DEPLOYMENT.md` section 7).
-- Data: redistribution terms are UNKNOWN for all data sources. The demo-001 release carries a referral-eligible directory flag. That flag is not clinical approval, and no live bed, stock or staff availability is asserted.
+- Data: redistribution terms are UNKNOWN for all data sources. The statewide-001 release carries a referral-eligible directory flag. That flag is not clinical approval, and no live bed, stock or staff availability is asserted.
 - The release manifest has no `source_cutoff` (null). The adapter passes null through, which the contract allows.
-- Mock mode mixes sources: with a release manifest present, `/v2/dataset/manifest` describes demo-001 while hospital endpoints still serve the synthetic fixture. Real mode avoids this.
+- Mock mode mixes sources: with a release manifest present, `/v2/dataset/manifest` describes statewide-001 while hospital endpoints still serve the synthetic fixture. Real mode avoids this.
 - Node 20 is not verified for the helper PWA build in this environment. CI job `node` is the first run.
 - The voice session has no per-user identity. Rate limits are per session and per client IP only.
 - Docker: see section 9 for what was built.
@@ -128,7 +128,7 @@ Note: the 556 figure is one combined run of `tests/python`, `tests/contracts_v2`
 
 ## 9. Docker
 
-`Dockerfile` copies only the v2 code and the demo-001 manifest and schema. Compose mounts the release folder read-only and keeps the
+`Dockerfile` copies only the v2 code and the statewide-001 manifest and schema. Compose mounts the release folder read-only and keeps the
 database in the `golden-db` volume. Import the release into the volume with the command in `07_DEPLOYMENT.md` section 9.
 
 ## 10. What M2 needs from M1
@@ -138,4 +138,4 @@ database in the `golden-db` volume. Import the release into the volume with the 
 - Sarvam STT live verification, with the result recorded in `09_PROVIDERS.md`.
 - Routing client interface for OSRM, so navigation and ETA can leave mock mode.
 - The approved assessment, referral and guidance rules and their owner. Until then M2 keeps the MOCK RULE services and marks them.
-- Redistribution terms for every data source, and a decision on the demo-001 referral-eligible flag before any release leaves the team.
+- Redistribution terms for every data source, and a decision on the statewide-001 referral-eligible flag before any release leaves the team.

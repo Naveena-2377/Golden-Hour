@@ -1,0 +1,26 @@
+# Golden Hour 2.0 - referral search mechanics (prototype). NOT CLINICAL.
+#
+# These values are engineering limits and search steps only. They contain no clinical threshold and no
+# protocol choice. Which hospital is a primary, stabilisation-first options and any other protocol choice
+# need clinical approval (docs/v2/13_PRODUCT_RULES_V2.md, referral.yaml). Those stay restricted.
+#
+# CLINICAL_RULES_APPROVED (environment variable, default false, read in api/v2/config.py):
+#   false  The referral result returns ranked candidates and exclusions only, with clinical_rules
+#          "not_approved" and no primary designation. Decision support only.
+#   true   Allowed only when an approved rules file exists at
+#          config/v2/clinical/referral_rules.approved.yaml with approval.status "approved". Otherwise
+#          the referral endpoint fails closed with a 503 that names the missing approval.
+#
+# Engine behaviour is documented in api/v2/referral_engine.py.
+
+search:
+  # Progressive radius steps in metres, strictly ascending. The last value is the maximum radius and must
+  # not exceed the repository limit (500000 m). The search stops at the first step that has an eligible
+  # candidate. If none is found, the result states that the maximum radius was reached.
+  radii_m: [10000, 25000, 50000, 100000, 200000, 500000]
+  # Road ETA requests per evaluation. Eligible hospitals beyond this limit are listed with ETA unavailable.
+  max_route_checks: 15
+  # Ranked candidates returned in the candidates list (decision support mode).
+  max_ranked_candidates: 20
+  # Exclusion entries returned. The count of all exclusions is always returned.
+  max_exclusions_listed: 200

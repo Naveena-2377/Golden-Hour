@@ -380,12 +380,14 @@ def test_compare_candidate_pruning_reports_errors_without_mutating_inputs(tmp_pa
     # the full candidate set triggers a Red staged plan that needs that leg.
     pack_missing_h2h = copy.deepcopy(pack)
     pack_missing_h2h["h2h"] = {}
+    # Full matrix drops the Level 1 hospital (no L1 candidate): stabilise-only plan,
+    # no hospital-to-hospital leg needed. The reduced pack view keeps H001 and so
+    # needs the missing h2h leg. That difference must be recorded.
     staged_full = {
         "P0420F": [
             ["H003", 300, 3500],
             ["H002", 480, 6000],
             ["H004", 900, 12000],
-            ["H001", 1320, 25000],
         ],
         "P0800F": [
             ["H002", 600, 8000],
@@ -797,7 +799,8 @@ def _mutations() -> list[tuple[str, Any, str]]:
         ("bad night format", setter(("speed", "night_from"), "8pm"), "HH:MM"),
         ("bad status", setter(("rules", "status"), "retired"), "draft or approved"),
         ("approved no metadata", setter(("rules", "status"), "approved"), "require approved_by"),
-        ("bad threshold", setter(("rules", "thresholds", "red_l1_max_km"), 0), "must be positive"),
+        ("bad threshold", setter(("rules", "thresholds", "gps_max_error_m"), 0), "must be positive"),
+        ("removed red distance key", setter(("rules", "thresholds", "red_l1_max_km"), 20), "unknown keys"),
         ("bad triage tiles", setter(("rules", "triage", "tiles"), []), "non-empty list"),
         ("bad red level", setter(("rules", "destination", "red", "definitive_level"), 2), "must be 1"),
         ("bad stab level", setter(("rules", "destination", "red", "stabilise_levels"), [1]), "2 or 3"),

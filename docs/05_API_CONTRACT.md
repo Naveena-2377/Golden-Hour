@@ -45,7 +45,7 @@ Sources of truth, in order: this file → `contracts/api.types.ts` → `contract
 | `capability` | `emergency`, `surgery`, `ct`, `blood` |
 | `ownership` | `gov`, `private` |
 | `verification` | `designated_not_verified`, `verified_recent`, `stale` (client may derive `stale` from `source_date` and `stale_data_days`) |
-| `reason` (select) | `L1_WITHIN_RANGE`, `STABILISE_FIRST`, `L1_NO_NEARER_OPTION`, `NO_L1_FOUND`, `PREFERRED`, `NONE` |
+| `reason` (select) | `L1_NEAREST`, `NO_L1_FOUND`, `PREFERRED`, `NONE` (Red also returns `stabilise_option`, see 14_ENGINE_PLAN.md) |
 | triage `reasons` | `multiple`, `not_responsive`, `breathing`, `T01`…`T11` |
 
 ## 3. Public endpoints (helper app)
@@ -233,8 +233,7 @@ export type Capability = 'emergency' | 'surgery' | 'ct' | 'blood';
 export type Ownership = 'gov' | 'private';
 export type Verification = 'designated_not_verified' | 'verified_recent' | 'stale';
 export type SelectReason =
-  | 'L1_WITHIN_RANGE' | 'STABILISE_FIRST' | 'L1_NO_NEARER_OPTION'
-  | 'NO_L1_FOUND' | 'PREFERRED' | 'NONE';
+  | 'L1_NEAREST' | 'NO_L1_FOUND' | 'PREFERRED' | 'NONE';
 
 // ---- data pack ----
 export interface LocalizedText { en: string; ta: string }

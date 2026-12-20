@@ -19,6 +19,7 @@ from core_v2.providers.llm import (
 from core_v2.providers.mock import MockLLMExtractor, MockSTT, MockTTS
 from core_v2.providers.stt import SarvamSTT
 from core_v2.providers.tts import SarvamTTS
+from core_v2.providers.voice import LiveVoiceService
 
 __all__ = [
     "ENABLE_REAL_LLM_ENV",
@@ -28,6 +29,7 @@ __all__ = [
     "ExtractionResult",
     "InvalidModelOutput",
     "LLMExtractor",
+    "LiveVoiceService",
     "MockLLMExtractor",
     "MockSTT",
     "MockTTS",

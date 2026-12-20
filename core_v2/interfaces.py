@@ -49,7 +49,13 @@ class AssessmentService(Protocol):
 @runtime_checkable
 class ReferralService(Protocol):
     async def evaluate(self, request: Wire) -> Wire:
-        """Recompute the care profile and rank candidates. Returns a referralResult.
+        """Compare candidates against care requirements and rank them. Returns a referralResult.
+
+        Real implementation: api/v2/referral_engine.py. Care requirements come only from the caller's
+        care_requirements field (requirements_source "user_selected"), validated against the vocabulary. They
+        are never inferred from observations or by a language model. Without them the result is
+        insufficient_information. Unknown or conflicting capability is never treated as present, and no
+        evidence is never treated as absent. Primary designation is off unless clinical rules are approved.
 
         Domain outcomes (no_eligible_candidate, insufficient_information) are results, not exceptions.
         """

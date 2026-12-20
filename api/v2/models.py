@@ -9,7 +9,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal, get_args
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 # ---- patterns copied from domain.schema.json $defs --------------------------------------------
 STABLE_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
@@ -195,11 +203,26 @@ class CareProfile(WireModel):
     assessment_status: Literal["complete", "insufficient_information", "professional_review_required"]
 
 
+def _omit_none_keys(keys: tuple[str, ...]):
+    """Wrap serializer: optional additive referral keys are left out of the output when they are None."""
+
+    def serialize(self, handler: SerializerFunctionWrapHandler) -> dict:
+        data = handler(self)
+        for key in keys:
+            if data.get(key) is None:
+                data.pop(key, None)
+        return data
+
+    return model_serializer(mode="wrap")(serialize)
+
+
 class ReferralCandidate(WireModel):
     hospital_id: StableId
     hospital_name: LocalizedText
     coordinates: Coordinates
-    route: RouteEstimate
+    # route is null when no road ETA exists (eta_status "unavailable"). A straight-line distance is never an ETA.
+    route: RouteEstimate | None
+    eta_status: Literal["road_estimate", "unavailable"] | None = None  # None is omitted on output; the engine always sets it
     matched_capabilities: Annotated[list[CapabilityCode], AfterValidator(_unique)]
     missing_capabilities: Annotated[list[CapabilityCode], AfterValidator(_unique)]
     unknown_capabilities: Annotated[list[CapabilityCode], AfterValidator(_unique)]
@@ -207,6 +230,8 @@ class ReferralCandidate(WireModel):
     evidence_ids: Annotated[list[StableId], AfterValidator(_unique)]
     reason_codes: Annotated[list[StableId], AfterValidator(_unique)]
     warnings: list[str]
+
+    _serialize = _omit_none_keys(("eta_status",))
 
 
 class AssessmentRequest(WireModel):
@@ -226,8 +251,44 @@ class AssessmentResponse(WireModel):
     guidance_ids: Annotated[list[StableId], AfterValidator(_unique)]
 
 
+class CareRequirements(WireModel):
+    """Care requirements chosen explicitly by the caller from the capability vocabulary (config/v2).
+
+    The server never infers requirements from observations or from a language model. Omitting this
+    object gives insufficient_information, not a guessed profile.
+    """
+
+    codes: Annotated[list[CapabilityCode], Field(min_length=1, max_length=20), AfterValidator(_unique)]
+    requirements_source: Literal["user_selected"]
+
+
+class ReferralExclusionReason(WireModel):
+    capability_code: CapabilityCode | None
+    reason_code: Literal["capability_absent", "capability_unknown", "capability_conflicting", "route_unavailable"]
+    plain_words: Annotated[str, Field(min_length=1, max_length=300)]
+    evidence_ids: Annotated[list[StableId], AfterValidator(_unique)]
+
+
+class ReferralExclusion(WireModel):
+    hospital_id: StableId
+    hospital_name: LocalizedText
+    reasons: Annotated[list[ReferralExclusionReason], Field(min_length=1)]
+
+
+class ReferralSearchSummary(WireModel):
+    radii_m_tried: Annotated[list[float], Field(min_length=1)]
+    final_radius_m: Annotated[float, Field(ge=0)]
+    max_radius_m: Annotated[float, Field(ge=0)]
+    reached_max_radius: bool
+    eligible_found: bool
+
+
 class ReferralRequest(WireModel):
-    """Client sends the patient and origin only. Care requirements are recomputed on the server."""
+    """Client sends the patient, origin and optional explicit care requirements.
+
+    Client-side required_capabilities and preferred_capabilities are rejected. Requirements come only
+    from care_requirements, chosen by the caller, and are never inferred from observations.
+    """
 
     incident_id: UUIDString
     incident_revision: Annotated[int, Field(ge=0)]
@@ -235,6 +296,7 @@ class ReferralRequest(WireModel):
     origin: GeoFix
     dataset_version: DatasetVersion
     rules_version: RulesVersion
+    care_requirements: CareRequirements | None = None
 
 
 class ReferralResult(WireModel):
@@ -251,6 +313,21 @@ class ReferralResult(WireModel):
     dataset_version: DatasetVersion
     rules_version: RulesVersion
     demo: bool
+    # Additive fields (contract change request, see contracts/v2/domain.schema.json). Defaults keep
+    # the mock service and older fixtures valid.
+    # None means not provided (mock output and older fixtures). The real engine always sets every key.
+    clinical_rules: Literal["not_approved", "approved"] | None = None
+    care_requirements: CareRequirements | None = None
+    eligible_count: Annotated[int, Field(ge=0)] | None = None
+    # Ranked eligible candidates. Filled when clinical_rules is not_approved (decision support only).
+    candidates: list[ReferralCandidate] | None = None
+    exclusions: list[ReferralExclusion] | None = None
+    exclusion_count: Annotated[int, Field(ge=0)] | None = None
+    search: ReferralSearchSummary | None = None
+    review_message: Annotated[str, Field(max_length=300)] | None = None
+
+    _serialize = _omit_none_keys(("clinical_rules", "care_requirements", "eligible_count", "candidates",
+                                  "exclusions", "exclusion_count", "search", "review_message"))
 
 
 class NavigationRequest(WireModel):
@@ -301,6 +378,30 @@ class NearbyRequest(WireModel):
     dataset_version: DatasetVersion
 
 
+class OverlayField(WireModel):
+    """One enrichment overlay field. Unknown is a value, not an absence. redistribution is always unresolved."""
+
+    field: Annotated[str, Field(pattern=CODE_PATTERN)]
+    value: str | None
+    evidence_status: Literal["documented_in_source", "unknown", "conflicting"]
+    source_ids: list[str]
+    source_date: str | None
+    redistribution: Literal["unresolved"]
+
+
+class HospitalOverlay(WireModel):
+    hospital_id: StableId
+    attached: bool
+    fields: list[OverlayField]
+
+
+class OverlayBlock(WireModel):
+    """Overlay view. Omitted (null) when HOSPITAL_OVERLAY_PATH is not configured."""
+
+    state: Literal["configured", "unavailable"]
+    hospitals: list[HospitalOverlay]
+
+
 class NearbyResponse(WireModel):
     hospitals: list[Hospital]
     search_complete: bool
@@ -312,6 +413,15 @@ class HospitalDetailsResponse(WireModel):
     hospital: Hospital
     evidence: list[EvidenceRecord]
     dataset_version: DatasetVersion
+
+
+# Routes return these subclasses. The base models stay unchanged for the contract fixtures.
+class NearbyResponseWithOverlay(NearbyResponse):
+    overlay: OverlayBlock | None = None
+
+
+class HospitalDetailsResponseWithOverlay(HospitalDetailsResponse):
+    overlay: OverlayBlock | None = None
 
 
 # ---- dataset ----------------------------------------------------------------------------------
@@ -343,6 +453,8 @@ class HealthServices(WireModel):
     database: DependencyState
     routing: DependencyState
     voice: DependencyState
+    # Optional. Reported only in real mode. A None overlay is left out, so mock bodies keep three keys.
+    overlay: DependencyState | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class HealthResponse(WireModel):
@@ -363,6 +475,9 @@ ApiErrorCode = Literal[
     "REQUEST_TIMEOUT",
     "RATE_LIMITED",
     "INTERNAL_ERROR",
+    "INCIDENT_NOT_FOUND",
+    "STALE_REVISION",
+    "PRECONDITION_FAILED",
 ]
 API_ERROR_CODES: tuple[str, ...] = get_args(ApiErrorCode)
 
@@ -379,3 +494,178 @@ class ApiError(WireModel):
     """Standard error envelope. Every /v2 error uses this shape."""
 
     error: ApiErrorBody
+
+
+# ---- incident workflow and handover (WS4). Request bodies only; responses are built by api.v2.incidents.
+ContactStatus = Literal["with_patient", "reporting_for_someone", "not_with_patient"]
+EmsStatusValue = Literal["requested", "on_the_way", "arrived", "not_known"]
+RecordSource = Literal["user_reported", "ems_confirmed"]
+ObservationStatus = Literal["reported", "confirmed", "unknown", "conflicting"]
+AgeGroup = Literal["child", "adult", "older_adult", "unknown"]
+ObservationValueInput = Annotated[str, Field(min_length=1, max_length=MAX_TEXT)] | int | float | bool | None
+ShortText = Annotated[str, Field(min_length=1, max_length=120)]
+
+
+class OriginLocation(WireModel):
+    """Original incident location: a GPS fix or a manual landmark, always timestamped."""
+
+    source: Literal["gps", "manual"]
+    lat: Latitude | None = None
+    lon: Longitude | None = None
+    accuracy_m: Annotated[float | None, Field(ge=0)] = None
+    landmark: Annotated[str | None, Field(min_length=1, max_length=200)] = None
+    captured_at: Timestamp
+
+    @model_validator(mode="after")
+    def _check_location(self) -> OriginLocation:
+        if (self.lat is None) != (self.lon is None):
+            raise ValueError("lat and lon must be given together")
+        if self.source == "gps" and self.lat is None:
+            raise ValueError("a gps location needs lat and lon")
+        if self.source == "manual" and not self.landmark:
+            raise ValueError("a manual location needs a landmark")
+        return self
+
+
+class IncidentCreate(WireModel):
+    dataset_version: DatasetVersion
+    rules_version: RulesVersion
+    contact_status: ContactStatus
+    language: Language
+    reporter_contact: Annotated[str | None, Field(min_length=3, max_length=40)] = None
+    original_location: OriginLocation
+
+
+class PatientCreate(WireModel):
+    patient_id: StableId
+    age_group: AgeGroup
+
+
+class ObservationWrite(WireModel):
+    code: ObservationCode
+    value: ObservationValueInput
+    status: ObservationStatus
+    source: Literal["voice", "manual", "ems"]
+    observed_at: Timestamp
+    # 0 for a new observation; otherwise the revision the change is based on. Mismatch is STALE_REVISION.
+    expected_revision: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def _check_value(self) -> ObservationWrite:
+        if self.status == "unknown" and self.value is not None:
+            raise ValueError("an unknown observation has no value; unknown is not absent")
+        if self.status != "unknown" and self.value is None:
+            raise ValueError("a reported, confirmed or conflicting observation needs a value")
+        return self
+
+
+class ObservationCorrection(ObservationWrite):
+    reason: Annotated[str, Field(min_length=1, max_length=300)]
+    expected_revision: Annotated[int, Field(ge=1)]
+
+
+class EmsAdviceWrite(WireModel):
+    advised_by: ShortText
+    advised_at: Timestamp
+
+
+class EmsStatusWrite(WireModel):
+    status: EmsStatusValue | None = None
+    source: RecordSource = "user_reported"
+    confirmed_by: ShortText | None = None
+    confirmed_at: Timestamp | None = None
+    transport_advice: EmsAdviceWrite | None = None
+
+    @model_validator(mode="after")
+    def _check_source(self) -> EmsStatusWrite:
+        if self.status is None and self.transport_advice is None:
+            raise ValueError("give an ambulance status, a transport advice, or both")
+        if self.source == "ems_confirmed":
+            if self.confirmed_by is None or self.confirmed_at is None:
+                raise ValueError("an EMS confirmation must record who confirmed and when")
+        elif self.confirmed_by is not None or self.confirmed_at is not None:
+            raise ValueError("only an ems_confirmed record can carry a confirmation")
+        return self
+
+
+class InstructionWrite(WireModel):
+    """Who gave a destination instruction, in what role, with what label, and when."""
+
+    given_by: ShortText
+    role: Literal["ems", "professional"]
+    source: RecordSource
+    given_at: Timestamp
+
+
+class DestinationWrite(WireModel):
+    hospital_id: StableId
+    # candidate: a hospital from the current referral result (user pick). instructed_override: EMS or professional.
+    selection: Literal["candidate", "instructed_override"]
+    instruction: InstructionWrite | None = None
+
+    @model_validator(mode="after")
+    def _check_selection(self) -> DestinationWrite:
+        if self.selection == "instructed_override" and self.instruction is None:
+            raise ValueError("an instructed override needs the instruction (who, when)")
+        return self
+
+
+class NavigationStartWrite(WireModel):
+    fix: GeoFix
+
+
+class NavigationUpdateWrite(WireModel):
+    # Optional: a permission or network report can arrive without a new fix.
+    fix: GeoFix | None = None
+    permission: Literal["granted", "lost"] = "granted"
+    network: Literal["online", "offline"] = "online"
+
+
+class ArriveWrite(WireModel):
+    fix: GeoFix | None = None
+
+
+class CloseWrite(WireModel):
+    reason: Annotated[str, Field(min_length=1, max_length=300)]
+
+
+# ---- transport workflow additions (WS4, self-transport and referral run). Append-only. -----------
+class ReferralRunWrite(WireModel):
+    """Optional body for the Way 1 referral run. Care requirements are the caller's explicit choice."""
+
+    care_requirements: CareRequirements | None = None
+
+
+class SelfTransportStartWrite(WireModel):
+    """Self-transport (no ambulance). The destination must be a current referral candidate, or an explicit
+    hospital from the release. EMS advice is not required. The destination is user_directed, never EMS-authorised."""
+
+    fix: GeoFix
+    hospital_id: StableId
+    selection: Literal["candidate", "dataset_hospital"]
+
+
+class GuidanceRouteRequest(WireModel):
+    """Body of POST /v2/guidance. Two forms, exactly one per request (see the model validator):
+
+    - first-aid report: report and language. guidance_ids and rules_version are not allowed.
+    - reviewed guidance: guidance_ids, language and rules_version. report is not allowed.
+    """
+
+    report: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    language: Language | None = None
+    guidance_ids: Annotated[list[StableId], Field(min_length=1, max_length=20), AfterValidator(_unique)] | None = None
+    rules_version: RulesVersion | None = None
+
+    @model_validator(mode="after")
+    def _one_form(self) -> GuidanceRouteRequest:
+        if self.report is not None:
+            if self.guidance_ids is not None or self.rules_version is not None:
+                raise ValueError("a first-aid report takes report and language only")
+            if self.language is None:
+                raise ValueError("language is required with a first-aid report")
+            return self
+        if self.guidance_ids is None or self.language is None or self.rules_version is None:
+            raise ValueError("reviewed guidance needs guidance_ids, language and rules_version")
+        return self
+

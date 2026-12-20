@@ -37,9 +37,10 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
-from core_v2.errors import VoiceProtocolError
+from core_v2.errors import CoreError, ProviderUnavailable, RequestTimeout, VoiceProtocolError
 from core_v2.interfaces import VoiceService, VoiceSession
 from core_v2.mocks.voice import MockVoiceService
+from core_v2.providers.voice import LiveVoiceService, public_message
 
 voice_router = APIRouter()
 _LOG = logging.getLogger("golden_hour.voice")
@@ -107,19 +108,27 @@ def is_valid_event(event: Any) -> bool:
 # ---- dependency ---------------------------------------------------------------
 
 _mock_service: MockVoiceService | None = None
+_live_service: LiveVoiceService | None = None
 
 
 def get_voice_service_for_ws() -> VoiceService:
-    """Return the VoiceService for /v2/ws/voice. Mock mode only until a live adapter exists (M1-05).
+    """Return the VoiceService for /v2/ws/voice.
 
+    Mock mode: the synthetic MockVoiceService. Real mode: LiveVoiceService (Sarvam STT/TTS and the Anthropic
+    extractor). It refuses every session with PROVIDER_UNAVAILABLE while ENABLE_REAL_VOICE is false.
     Tests and the app may override this dependency.
     """
-    if os.environ.get("SERVICE_MODE", "mock").strip().lower() != "mock":
-        raise RuntimeError("no live voice provider is wired; set SERVICE_MODE=mock")
-    global _mock_service
-    if _mock_service is None:
-        _mock_service = MockVoiceService()
-    return _mock_service
+    mode = os.environ.get("SERVICE_MODE", "mock").strip().lower()
+    global _mock_service, _live_service
+    if mode == "mock":
+        if _mock_service is None:
+            _mock_service = MockVoiceService()
+        return _mock_service
+    if mode == "real":
+        if _live_service is None:
+            _live_service = LiveVoiceService()
+        return _live_service
+    raise RuntimeError("SERVICE_MODE must be mock or real")
 
 
 # ---- envelopes ----------------------------------------------------------------
@@ -317,7 +326,7 @@ class _VoiceConnection:
             raise _Terminate(INVALID_REQUEST, str(exc), close_code=CLOSE_PROTOCOL) from exc
         except Exception as exc:
             _LOG.warning("voice provider failed to open type=%s", type(exc).__name__)
-            raise _Terminate(PROVIDER_UNAVAILABLE, "voice provider unavailable", close_code=CLOSE_INTERNAL,
+            raise _Terminate(PROVIDER_UNAVAILABLE, public_message(exc), close_code=CLOSE_INTERNAL,
                              retryable=True, recoverable=True) from exc
         session.expected_client_sequence += 1  # session.start consumed client sequence 0
         self._session = session
@@ -431,6 +440,9 @@ class _VoiceConnection:
         except TimeoutError:
             _LOG.warning("voice provider timed out session_id=%s", self._session_id())
             self._report(PROVIDER_UNAVAILABLE, "voice provider timed out", recoverable=True, retryable=True)
+        except (ProviderUnavailable, RequestTimeout, CoreError) as exc:
+            _LOG.warning("voice provider failed session_id=%s type=%s", self._session_id(), type(exc).__name__)
+            self._report(PROVIDER_UNAVAILABLE, public_message(exc), recoverable=True, retryable=True)
         except Exception as exc:  # noqa: BLE001 - any other failure from a provider is PROVIDER_UNAVAILABLE
             _LOG.warning("voice provider failed session_id=%s type=%s", self._session_id(), type(exc).__name__)
             self._report(PROVIDER_UNAVAILABLE, "voice provider unavailable", recoverable=True, retryable=True)

@@ -2,8 +2,17 @@ version: "0.1-demo"
 status: draft            # draft | approved
 approved_by: null
 approved_on: null
+# Red destination policy (engine behaviour, see docs/v2/14_ENGINE_PLAN.md):
+#   - Plan = nearest Level 1 hospital by road estimate. No distance or time cut-off.
+#   - A Level 2/3 hospital (destination.red.stabilise_levels) reached sooner than that
+#     Level 1 hospital is reported as stabilise_option with status "requires_protocol".
+#     It is never selected automatically. Selecting it needs an approved protocol.
+#   - Fallback only when no Level 1 candidate exists: nearest stabilise hospital, NO_L1_FOUND.
+# Removed distance threshold: former red_l1_max_km (20 km) had no accessible source; see
+# docs/v2/clinical/CLINICAL_SPEC_DRAFT.md, CQ-01. Clinical review pending (CQ-02, CQ-06, CQ-11).
+# Version note: policy changed 2026-12-19 while the version string stays 0.1-demo.
+# Bump the version when the rule set is split into separate files (Phase 2/3).
 thresholds:
-  red_l1_max_km: 20      # official range 20-30; clinician decides (OQ-4)
   off_corridor_m: 1000
   gps_max_error_m: 500
   stale_data_days: 90

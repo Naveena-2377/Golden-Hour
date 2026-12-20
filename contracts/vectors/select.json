@@ -2,7 +2,7 @@
   "description": "Shared select() vectors. Both Python and TS must match 'expected' exactly. Legs: second leg time comes from pack.h2h.",
   "cases": [
     {
-      "name": "red_l1_within_range",
+      "name": "red_stabilise_first_when_sooner_p0420f",
       "input": {
         "colour": "red",
         "point_id": "P0420F",
@@ -24,8 +24,21 @@
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
-        "skipped": []
+        "reason": "L1_NEAREST",
+        "skipped": [],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        }
       }
     },
     {
@@ -41,24 +54,31 @@
       "expected": {
         "plan": [
           {
-            "hospital_id": "H002",
-            "seconds": 600,
-            "metres": 7000,
+            "hospital_id": "H001",
+            "seconds": 2700,
+            "metres": 41000,
             "from": null
-          },
-          {
+          }
+        ],
+        "alternatives": [
+          "H002",
+          "H004"
+        ],
+        "reason": "L1_NEAREST",
+        "skipped": [],
+        "stabilise_option": {
+          "hospital_id": "H002",
+          "seconds": 600,
+          "metres": 7000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
             "hospital_id": "H001",
             "seconds": 1500,
             "metres": 24000,
             "from": "H002"
           }
-        ],
-        "alternatives": [
-          "H004",
-          "H003"
-        ],
-        "reason": "STABILISE_FIRST",
-        "skipped": []
+        }
       }
     },
     {
@@ -85,7 +105,8 @@
           "H001"
         ],
         "reason": "PREFERRED",
-        "skipped": []
+        "skipped": [],
+        "stabilise_option": null
       }
     },
     {
@@ -112,7 +133,8 @@
           "H001"
         ],
         "reason": "PREFERRED",
-        "skipped": []
+        "skipped": [],
+        "stabilise_option": null
       }
     },
     {
@@ -137,29 +159,37 @@
       "expected": {
         "plan": [
           {
-            "hospital_id": "H004",
-            "seconds": 900,
-            "metres": 11000,
-            "from": null
-          },
-          {
             "hospital_id": "H001",
-            "seconds": 1200,
-            "metres": 21000,
-            "from": "H004"
+            "seconds": 2700,
+            "metres": 41000,
+            "from": null
           }
         ],
         "alternatives": [
+          "H004",
           "H003"
         ],
-        "reason": "STABILISE_FIRST",
+        "reason": "L1_NEAREST",
         "skipped": [
           {
             "hospital_id": "H002",
             "capability": "ct",
             "until_ts": "2026-12-17T00:00:00Z"
           }
-        ]
+        ],
+        "stabilise_option": {
+          "hospital_id": "H004",
+          "seconds": 900,
+          "metres": 11000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1200,
+            "metres": 21000,
+            "from": "H004"
+          }
+        }
       }
     },
     {
@@ -183,24 +213,31 @@
       "expected": {
         "plan": [
           {
-            "hospital_id": "H002",
-            "seconds": 600,
-            "metres": 7000,
+            "hospital_id": "H001",
+            "seconds": 2700,
+            "metres": 41000,
             "from": null
-          },
-          {
+          }
+        ],
+        "alternatives": [
+          "H002",
+          "H004"
+        ],
+        "reason": "L1_NEAREST",
+        "skipped": [],
+        "stabilise_option": {
+          "hospital_id": "H002",
+          "seconds": 600,
+          "metres": 7000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
             "hospital_id": "H001",
             "seconds": 1500,
             "metres": 24000,
             "from": "H002"
           }
-        ],
-        "alternatives": [
-          "H004",
-          "H003"
-        ],
-        "reason": "STABILISE_FIRST",
-        "skipped": []
+        }
       }
     },
     {
@@ -229,8 +266,21 @@
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
-        "skipped": []
+        "reason": "L1_NEAREST",
+        "skipped": [],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 450,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 2100,
+            "metres": 22000,
+            "from": "H003"
+          }
+        }
       }
     }
   ]

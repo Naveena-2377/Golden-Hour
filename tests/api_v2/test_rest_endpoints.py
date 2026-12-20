@@ -33,7 +33,7 @@ DOMAIN = json.loads((ROOT / "contracts" / "v2" / "domain.schema.json").read_text
 INCIDENT = "3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e90"
 TS = "2026-12-19T10:00:00Z"
 RULES = "2.0-draft-001"
-DATASET = "demo-001"
+DATASET = "statewide-001"
 UNREACHABLE = "SYN-H-E"  # core_v2 mock: no road route from any origin
 CHENNAI = {"lat": 13.0827, "lon": 80.2707}
 ORIGIN = {"lat": 13.0827, "lon": 80.2707, "accuracy_m": 12.5, "heading_deg": None,
@@ -171,10 +171,10 @@ def test_asset_404_when_release_folder_is_missing(tmp_path):
 
 
 def test_asset_real_release_folder_serves_listed_file_only():
-    """The demo-001 release folder ships with the repo. A listed file is served; the manifest itself is not."""
+    """The statewide-001 release folder ships with the repo. A listed file is served; the manifest itself is not."""
     release = ROOT / "data" / "statewide" / "releases" / DATASET
     if not (release / "manifest.json").is_file():
-        pytest.skip("demo-001 release folder not present")
+        pytest.skip("statewide-001 release folder not present")
     client = TestClient(make_app())
     listed = client.get(f"/v2/assets/{DATASET}/data_quality_report.md")
     assert listed.status_code == 200

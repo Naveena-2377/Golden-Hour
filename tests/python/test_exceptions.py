@@ -67,11 +67,12 @@ def _exception(
 
 def test_active_relevant_exception_skips_hospital():
     result = _select(_pack(), exceptions=[_exception("H002", "ct")])
-    assert result["reason"] == "L1_WITHIN_RANGE"
+    assert result["reason"] == "L1_NEAREST"
     assert result["plan"] == [
         {"hospital_id": "H001", "seconds": 1320, "metres": 18400, "from": None}
     ]
     assert result["alternatives"] == ["H003", "H004"]
+    assert result["stabilise_option"]["hospital_id"] == "H003"
     assert result["skipped"] == [
         {"hospital_id": "H002", "capability": "ct", "until_ts": "2026-12-17T00:00:00Z"}
     ]
@@ -166,6 +167,7 @@ def test_every_candidate_excluded():
         "plan": [],
         "alternatives": [],
         "reason": "NONE",
+        "stabilise_option": None,
         "skipped": [
             {
                 "hospital_id": hid,
@@ -180,7 +182,7 @@ def test_every_candidate_excluded():
 def test_empty_or_unavailable_exception_data_does_not_invent_exclusions():
     result = _select(_pack(), exceptions=[])
     assert result["skipped"] == []
-    assert result["reason"] == "L1_WITHIN_RANGE"
+    assert result["reason"] == "L1_NEAREST"
 
 
 def test_stale_cached_exception_data_is_ignored():

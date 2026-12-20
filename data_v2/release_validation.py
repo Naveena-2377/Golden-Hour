@@ -1,4 +1,4 @@
-"""Validation for the demo-001 release: JSON Schema, references, SQLite integrity, leakage scan."""
+"""Validation for the statewide-001 release: JSON Schema, references, SQLite integrity, leakage scan."""
 
 from __future__ import annotations
 
@@ -100,8 +100,8 @@ def reference_problems(document: dict[str, Any]) -> list[str]:
     for e in document["evidence"]:
         if e["source_page_number"] is None and e["source_row_number"] is None:
             problems.append(f"evidence {e['evidence_id']} has no row or page")
-    if document["demo"] is not True or document["synthetic"] is not False:
-        problems.append("demo/synthetic flags must be demo=true, synthetic=false")
+    if not isinstance(document["demo"], bool) or document["synthetic"] is not False:
+        problems.append("demo must be a boolean and synthetic must be false")
     return problems
 
 

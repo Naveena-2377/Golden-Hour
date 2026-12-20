@@ -1,4 +1,4 @@
-"""Tests for the demo-001 statewide release: linkage rules, schema validation, integrity, leakage.
+"""Tests for the statewide-001 statewide release: linkage rules, schema validation, integrity, leakage.
 
 Unit tests below run without the raw inputs. Tests that build or read the release need the raw
 CMCHIS CSVs and registry PDFs under ``data/statewide/raw/`` and skip cleanly when they are absent.
@@ -240,7 +240,7 @@ def test_registry_evidence_carries_no_contact_fields() -> None:
 
 def test_validate_document_rejects_a_bad_hospital() -> None:
     doc = {
-        "schema_version": "2.0.0", "dataset_version": "demo-001",
+        "schema_version": "2.0.0", "dataset_version": "statewide-001",
         "generated_at": "2026-12-19T00:00:00Z", "source_cutoff": None, "state": "Tamil Nadu",
         "demo": True, "synthetic": False, "sources": [], "evidence": [],
         "capability_catalog": [], "hospitals": [], "blood_centres": [], "identity_review": [],
@@ -263,7 +263,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
         pytest.skip("raw inputs absent")
     from data_v2.release import DEFAULT_GENERATED_AT, build_release, write_release
 
-    out = tmp_path_factory.mktemp("demo-001")
+    out = tmp_path_factory.mktemp("statewide-001")
     data = build_release(RAW_DIR, DEFAULT_GENERATED_AT)
     manifest = write_release(data, out, validate_schema=False)
     document = json.loads((out / "tamil_nadu_hospitals.json").read_text(encoding="utf-8"))
@@ -274,8 +274,8 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
 def test_export_validates_against_schema(built: dict[str, Any]) -> None:
     document = built["document"]
     validate_document(document)  # JSON Schema 2020-12 with format checking
-    assert document["demo"] is True and document["synthetic"] is False
-    assert document["dataset_version"] == "demo-001"
+    assert document["demo"] is False and document["synthetic"] is False
+    assert document["dataset_version"] == "statewide-001"
     assert document["schema_version"] == "2.0.0"
     assert document["blood_centres"] == []
     assert all(h["availability"] == [] for h in document["hospitals"])

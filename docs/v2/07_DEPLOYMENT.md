@@ -88,7 +88,7 @@ The app serves plain HTTP and WebSocket. It does not terminate TLS. For any shar
 - The active database is the SQLite file in `DATABASE_URL`, by default `data/out/golden-v2.db`. Its folder must be writable by the API user. Keep backups outside the repository.
 - The published release folder `data/statewide/releases/<dataset_version>/` is read-only input. The API serves only files listed in its manifest, with hash checks. Compose mounts it read-only (`./data/statewide/releases:/app/data/statewide/releases:ro`). The active database is in the named volume `golden-db` mounted at `/app/data/out`.
 - `GET /v2/dataset/manifest` in mock mode reads `DATASET_DIR/<DATASET_VERSION>/manifest.json` when that file exists (default folder `data/statewide/releases`; a relative `DATASET_DIR` is resolved from the repository root). The release manifest is converted to the contract shape by `api/v2/release_manifest.py`. The synthetic fixture is served only when no release folder is present. A release folder whose manifest cannot be converted stops startup. It does not fall back to the fixture.
-- The database file is about 99 MB for demo-001 and is not committed (see `.gitignore`). Rebuild it from the release with the import command in section 8.
+- The database file is about 99 MB for statewide-001 and is not committed (see `.gitignore`). Rebuild it from the release with the import command in section 8.
 
 ## 7. OSRM routing
 
@@ -103,7 +103,7 @@ The active database is built from a verified release with the import CLI. The co
 
 ```bash
 .venv/Scripts/python.exe -I scripts/v2/import_release.py \
-  --release-dir data/statewide/releases/demo-001 \
+  --release-dir data/statewide/releases/statewide-001 \
   --db-path data/out/golden-v2.db
 ```
 
@@ -114,13 +114,13 @@ The active database is built from a verified release with the import CLI. The co
 
 ## 9. Docker (prototype)
 
-`Dockerfile` builds a Python 3.11 image with the v2 code only: `api/`, `core_v2/`, `contracts/v2/`, `db/v2/`, `config/v2/`, `scripts/v2/`, and the demo-001 `manifest.json` and `dataset.schema.json`. The 99 MB database and the CSV and JSON release files are not copied into the image. The container runs as a non-root user. `docker-compose.yml` runs the API and an OSRM container.
+`Dockerfile` builds a Python 3.11 image with the v2 code only: `api/`, `core_v2/`, `contracts/v2/`, `db/v2/`, `config/v2/`, `scripts/v2/`, and the statewide-001 `manifest.json` and `dataset.schema.json`. The 99 MB database and the CSV and JSON release files are not copied into the image. The container runs as a non-root user. `docker-compose.yml` runs the API and an OSRM container.
 
 ```bash
 docker build -t golden-hour-api .
 docker compose up -d osrm api
 docker compose run --rm api python -I scripts/v2/import_release.py \
-  --release-dir /app/data/statewide/releases/demo-001 --db-path /app/data/out/golden-v2.db
+  --release-dir /app/data/statewide/releases/statewide-001 --db-path /app/data/out/golden-v2.db
 ```
 
 Compose does not publish any host port (section 5). Check the API from inside the network, for example `docker compose exec api python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/v2/health').read())"`.
@@ -130,3 +130,21 @@ Compose does not publish any host port (section 5). Check the API from inside th
 `install()` in `api/v2/__init__.py` calls `install_security(app, settings)` before any router is included. That runs `validate_startup`, which refuses unsafe real-mode configuration before anything is wired. A refused start stops the import of `api.main`, so `uvicorn` exits with the `StartupConfigError` message naming the variables (never their values).
 
 Real mode (`SERVICE_MODE=real`) wires only the SQLite hospital repository from `DATABASE_URL`. Routing, voice, assessment, referral, navigation and guidance report `not_configured` and return 503 until their real implementations are wired.
+
+## 11. Enrichment overlay (optional, local only)
+
+The hospital enrichment overlay adds per-field evidence labels to `POST /v2/hospitals/nearby` and
+`GET /v2/hospitals/{id}`. It is a local SQLite file built by `scripts/v2/load_enrichment_overlay.py`. It
+is git-ignored and its redistribution status is unresolved, so do not copy it into a tracked file or image.
+
+- Set `HOSPITAL_OVERLAY_PATH` in `.env` to the built file. Leave it empty to disable the overlay. A
+  relative path resolves from the repository root.
+- Build it with the release it will be used with:
+  `.venv/Scripts/python.exe -I scripts/v2/load_enrichment_overlay.py --release-db <release .db>`.
+  An overlay built without `--release-db` is reported as `unavailable`.
+- `/v2/health` reports `services.overlay` in real mode: `not_configured` (unset or missing file),
+  `configured` (readable and linked to the active release), or `unavailable` (unreadable, or linked to a
+  different release). `configured` is not a connectivity or readiness check.
+- Responses carry `overlay: null` when the overlay is not configured. Every overlay field has
+  `evidence_status` (`documented_in_source`, `unknown`, or `conflicting`), its `source_ids` and `source_date`,
+  and `redistribution: unresolved`. Unknown is shown as unknown, never as absent.

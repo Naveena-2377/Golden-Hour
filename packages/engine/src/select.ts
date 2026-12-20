@@ -10,6 +10,7 @@ import type {
   SelectInput,
   SelectReason,
   SelectResult,
+  StabiliseOption,
   SkippedHospital,
 } from './types';
 import { SelectionInputError } from './errors';
@@ -96,16 +97,7 @@ function destinationRules(rules: JsonObject): JsonObject {
 function redRules(rules: JsonObject): {
   definitiveLevel: Level;
   stabiliseLevels: Set<Level>;
-  maxKm: number;
 } {
-  const thresholds = rules.thresholds;
-  if (!isObject(thresholds)) {
-    throw new SelectionInputError('rules.thresholds must be an object');
-  }
-  const maxKm = requireFiniteNonNegative(
-    thresholds.red_l1_max_km,
-    'rules.thresholds.red_l1_max_km',
-  );
   const red = destinationRules(rules).red;
   if (!isObject(red)) {
     throw new SelectionInputError('rules.destination.red must be an object');
@@ -119,7 +111,6 @@ function redRules(rules: JsonObject): {
       red.stabilise_levels,
       'rules.destination.red.stabilise_levels',
     ),
-    maxKm,
   };
 }
 
@@ -355,21 +346,33 @@ export function select(input: SelectInput): SelectResult {
   let plan: ScoredCandidate[] = [];
   let reason: SelectReason = 'NONE';
 
+  let stabilise: StabiliseOption | null = null;
   if (colour === 'red') {
-    const { definitiveLevel, stabiliseLevels, maxKm } = redRules(rules);
+    const { definitiveLevel, stabiliseLevels } = redRules(rules);
     const definitive = new Set<Level>([definitiveLevel]);
-    const near = first(ok, { levels: definitive, maxMetres: maxKm * 1000 });
-    const l1 = near ?? first(ok, { levels: definitive });
+    // Primary: nearest Level 1 by road estimate. A stabilise hospital reached
+    // sooner is reported as an option only; it is never selected here.
+    const l1 = first(ok, { levels: definitive });
     const stab = first(ok, { levels: stabiliseLevels });
-    if (near) {
-      plan = [near];
-      reason = 'L1_WITHIN_RANGE';
-    } else if (stab && (!l1 || stab.seconds < l1.seconds)) {
-      plan = l1 ? [stab, l1] : [stab];
-      reason = l1 ? 'STABILISE_FIRST' : 'NO_L1_FOUND';
-    } else if (l1) {
+    if (l1) {
       plan = [l1];
-      reason = 'L1_NO_NEARER_OPTION';
+      reason = 'L1_NEAREST';
+      if (stab && stab.seconds < l1.seconds) {
+        // Build the transfer leg through the same validated path as any second leg.
+        const [stabLeg, transferLeg] = buildLegs([stab, l1], pack, multiplier);
+        stabilise = {
+          hospital_id: stab.id,
+          seconds: stabLeg.seconds,
+          metres: stabLeg.metres,
+          from: null,
+          status: 'requires_protocol',
+          transfer: transferLeg,
+        };
+      }
+    } else if (stab) {
+      // Fallback only when no Level 1 candidate exists at all.
+      plan = [stab];
+      reason = 'NO_L1_FOUND';
     }
   } else {
     const { ownership, levels } = preferredRules(rules, colour);
@@ -389,5 +392,5 @@ export function select(input: SelectInput): SelectResult {
     .slice(0, 2)
     .map((candidate) => candidate.id);
   const legs = buildLegs(plan, pack, multiplier);
-  return { plan: legs, alternatives, reason, skipped };
+  return { plan: legs, alternatives, reason, skipped, stabilise_option: stabilise };
 }

@@ -53,6 +53,7 @@ describe('select edge cases', () => {
         alternatives: [],
         reason: 'NONE',
         skipped: [],
+        stabilise_option: null,
       });
     }
   });
@@ -62,8 +63,9 @@ describe('select edge cases', () => {
     expect(run(pack, { colour: 'red' })).toEqual({
       plan: [{ hospital_id: 'H001', seconds: 1320, metres: 18400, from: null }],
       alternatives: [],
-      reason: 'L1_WITHIN_RANGE',
+      reason: 'L1_NEAREST',
       skipped: [],
+      stabilise_option: null,
     });
 
     point(pack).cands = [['H002', 480, 6000]];
@@ -72,6 +74,7 @@ describe('select edge cases', () => {
       alternatives: [],
       reason: 'PREFERRED',
       skipped: [],
+      stabilise_option: null,
     });
   });
 
@@ -101,6 +104,7 @@ describe('select edge cases', () => {
       plan: [],
       alternatives: [],
       reason: 'NONE',
+      stabilise_option: null,
       skipped: ['H003', 'H002', 'H001', 'H004'].map((hid) => ({
         hospital_id: hid,
         capability: 'emergency',
@@ -143,38 +147,33 @@ describe('select edge cases', () => {
       { hospital_id: 'H000', seconds: 300, metres: 7000, from: null },
     ]);
     expect(result.alternatives).toEqual(['H001']);
-    expect(result.reason).toBe('L1_WITHIN_RANGE');
+    expect(result.reason).toBe('L1_NEAREST');
   });
 
-  it.each([
-    [19999, 'L1_WITHIN_RANGE', ['H001']],
-    [20000, 'L1_WITHIN_RANGE', ['H001']],
-    [20001, 'STABILISE_FIRST', ['H002', 'H001']],
-  ])('handles distance threshold boundary %i m', (metres, expectedReason, expectedPlan) => {
+  it('chooses the nearest Level 1 by road estimate with no distance cut-off', () => {
     point(pack).cands = [
-      ['H001', 1320, metres],
+      ['H001', 2400, 90000],
+    ];
+    const result = run(pack, { colour: 'red' });
+    expect(result.reason).toBe('L1_NEAREST');
+    expect(result.plan).toEqual([
+      { hospital_id: 'H001', seconds: 2400, metres: 90000, from: null },
+    ]);
+  });
+
+  it('reports a sooner stabilise hospital as a protocol option, never as the plan', () => {
+    point(pack).cands = [
+      ['H001', 1320, 20001],
       ['H002', 480, 6000],
     ];
     const result = run(pack, { colour: 'red' });
-    expect(result.reason).toBe(expectedReason);
-    expect(result.plan.map((leg: any) => leg.hospital_id)).toEqual(expectedPlan);
-    if (expectedReason === 'L1_WITHIN_RANGE') {
-      expect(result.plan[0].metres).toBe(metres);
-    } else {
-      expect(result.plan[1].metres).toBe(24000);
-      expect(result.plan[1].from).toBe('H002');
-    }
-  });
-
-  it('reads the red distance threshold from rules', () => {
-    pack.rules.thresholds.red_l1_max_km = 10;
-    const result = run(pack, { colour: 'red' });
-    expect(result.reason).toBe('STABILISE_FIRST');
-    expect(result.plan).toEqual([
-      { hospital_id: 'H003', seconds: 300, metres: 3500, from: null },
-      { hospital_id: 'H001', seconds: 1400, metres: 22000, from: 'H003' },
-    ]);
-    expect(result.alternatives).toEqual(['H002', 'H004']);
+    expect(result.reason).toBe('L1_NEAREST');
+    expect(result.plan.map((leg: any) => leg.hospital_id)).toEqual(['H001']);
+    expect(result.stabilise_option?.hospital_id).toBe('H002');
+    expect(result.stabilise_option?.status).toBe('requires_protocol');
+    expect(result.stabilise_option?.transfer.hospital_id).toBe('H001');
+    expect(result.stabilise_option?.transfer.metres).toBe(24000);
+    expect(result.stabilise_option?.transfer.from).toBe('H002');
   });
 
   it('reads destination preferences and stabilise levels from rules', () => {
@@ -189,11 +188,11 @@ describe('select edge cases', () => {
     expect(result.plan.map((leg: any) => leg.hospital_id)).toEqual(['H003']);
     expect(result.reason).toBe('PREFERRED');
 
-    pack.rules.thresholds.red_l1_max_km = 10;
     pack.rules.destination.red.stabilise_levels = [3];
     result = run(pack, { colour: 'red' });
-    expect(result.reason).toBe('STABILISE_FIRST');
-    expect(result.plan.map((leg: any) => leg.hospital_id)).toEqual(['H002', 'H001']);
+    expect(result.reason).toBe('L1_NEAREST');
+    expect(result.plan.map((leg: any) => leg.hospital_id)).toEqual(['H001']);
+    expect(result.stabilise_option?.hospital_id).toBe('H002');
   });
 
   it('rejects a missing hospital reference, even when the candidate is excluded', () => {
@@ -271,7 +270,7 @@ describe('select edge cases', () => {
 
   it('accepts an empty exception list', () => {
     const result = run(pack, { colour: 'red', exceptions: [] });
-    expect(result.reason).toBe('L1_WITHIN_RANGE');
+    expect(result.reason).toBe('L1_NEAREST');
     expect(result.skipped).toEqual([]);
   });
 
@@ -299,11 +298,17 @@ describe('select edge cases', () => {
     ];
     pack.h2h.H002.H001 = [routeSeconds, 24000];
     const result = run(pack, { colour: 'red', pointId: 'P0800F' });
-    expect(result.reason).toBe('STABILISE_FIRST');
+    expect(result.reason).toBe('L1_NEAREST');
     expect(result.plan).toEqual([
-      { hospital_id: 'H002', seconds: 3, metres: 7000, from: null },
-      { hospital_id: 'H001', seconds: expected, metres: 24000, from: 'H002' },
+      { hospital_id: 'H001', seconds: 1350, metres: 41000, from: null },
     ]);
+    expect(result.stabilise_option?.seconds).toBe(3);
+    expect(result.stabilise_option?.transfer).toEqual({
+      hospital_id: 'H001',
+      seconds: expected,
+      metres: 24000,
+      from: 'H002',
+    });
   });
 
   it('rounds fractional adjusted durations to integer seconds', () => {
@@ -343,7 +348,7 @@ describe('select edge cases', () => {
       now: NOW,
       period: 'day',
     });
-    expect(result.reason).toBe('STABILISE_FIRST');
+    expect(result.reason).toBe('L1_NEAREST');
     expect(pack).toEqual(packBefore);
     expect(point(pack, 'P0800F')).toEqual(pointBefore);
     expect(exceptions).toEqual(exceptionsBefore);

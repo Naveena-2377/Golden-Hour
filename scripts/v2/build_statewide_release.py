@@ -1,16 +1,16 @@
-"""Build the demo-001 statewide hospital release (data contract sections 5-7).
+"""Build the statewide-001 statewide hospital release (data contract sections 5-7).
 
 Usage (from the repository root):
 
     .venv/Scripts/python.exe -I scripts/v2/build_statewide_release.py
     .venv/Scripts/python.exe -I scripts/v2/build_statewide_release.py --generated-at 2026-12-19T00:00:00Z
 
-Outputs go to data/statewide/releases/demo-001/. The output is deterministic: sorted records, a fixed
+Outputs go to data/statewide/releases/statewide-001/. The output is deterministic: sorted records, a fixed
 generated_at (default 2026-12-19T00:00:00Z), and no wall-clock values. Rerunning with the same
 inputs and arguments produces byte-identical files. The build fails, and writes nothing into the
 release directory beyond the stage it reached, if any validation check fails.
 
-Labelled demo and prototype output. Not clinical approval.
+Not clinical approval. No clinical review is recorded in this output.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="UTC generated_at written into every asset (default %(default)s)")
     parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="raw input directory")
     parser.add_argument("--out-dir", type=Path, default=RELEASE_DIR,
-                        help="release directory (default data/statewide/releases/demo-001)")
+                        help="release directory (default data/statewide/releases/statewide-001)")
     args = parser.parse_args(argv)
 
     data = build_release(args.raw_dir, args.generated_at)

@@ -70,7 +70,7 @@ def _referral_body(**extra) -> dict:
         "patient": {"patient_id": "P1", "age_group": "adult", "observations": []},
         "origin": {"lat": 13.0, "lon": 80.2, "accuracy_m": 12.5, "heading_deg": None,
                    "captured_at": TS, "source": "gps"},
-        "dataset_version": "demo-001",
+        "dataset_version": "statewide-001",
         "rules_version": "2.0-draft-001",
     }
     body.update(extra)
@@ -88,7 +88,7 @@ def test_app_boots_in_mock_mode_and_health_reports_mock_states():
     body = HealthResponse.model_validate(response.json())
     assert body.status == "ok"
     assert body.api_version == "2.0"
-    assert body.dataset_version == "demo-001"
+    assert body.dataset_version == "statewide-001"
     assert body.services.model_dump() == {"database": "mock", "routing": "mock", "voice": "mock"}
 
 
@@ -109,7 +109,9 @@ def test_real_mode_reports_database_configured_and_never_ready(monkeypatch):
     monkeypatch.setenv("OSRM_URL", "http://osrm.test:5000")  # real mode refuses to start without it
     settings = V2Settings(service_mode="real", database_url="sqlite:///unused.db")
     body = TestClient(_app(settings)).get("/v2/health").json()
-    assert body["services"] == {"database": "configured", "routing": "not_configured", "voice": "not_configured"}
+    # overlay is reported in real mode. It is not_configured here because HOSPITAL_OVERLAY_PATH is unset.
+    assert body["services"] == {"database": "configured", "routing": "not_configured", "voice": "not_configured",
+                                "overlay": "not_configured"}
     assert body["dataset_version"] is None
     assert body["status"] == "degraded"
     assert "ready" not in body["services"].values()
@@ -143,19 +145,37 @@ def test_dependency_override_swaps_repository_without_touching_routes(monkeypatc
 
 
 # ---- config --------------------------------------------------------------------------------------
-def test_config_defaults_need_no_keys():
-    settings = load_settings({})
-    assert settings.service_mode == "mock"
+def test_config_defaults_to_real_mode_with_local_release_database(tmp_path):
+    release = tmp_path / "statewide-001"
+    release.mkdir()
+    (release / "tamil_nadu_hospitals.db").write_bytes(b"")
+    settings = load_settings({"DATASET_DIR": str(tmp_path)})
+    assert settings.service_mode == "real"
     assert settings.demo_mode is True
-    assert settings.dataset_version == "demo-001"
+    assert settings.dataset_version == "statewide-001"
     assert settings.cors_origins == ("http://localhost:5173",)
-    assert settings.database_url is None
     assert settings.voice_max_session_seconds == 300
 
 
-def test_real_mode_without_database_url_fails_fast():
+def test_default_database_is_the_release_file_when_present(tmp_path):
+    release = tmp_path / "statewide-001"
+    release.mkdir()
+    (release / "tamil_nadu_hospitals.db").write_bytes(b"")
+    settings = load_settings({"DATASET_DIR": str(tmp_path)})
+    assert settings.database_url == f"sqlite:///{(release / 'tamil_nadu_hospitals.db').as_posix()}"
+
+
+def test_explicit_blank_database_url_overrides_the_default(tmp_path):
+    release = tmp_path / "statewide-001"
+    release.mkdir()
+    (release / "tamil_nadu_hospitals.db").write_bytes(b"")
     with pytest.raises(ConfigError, match="DATABASE_URL"):
-        load_settings({"SERVICE_MODE": "real"})
+        load_settings({"DATASET_DIR": str(tmp_path), "DATABASE_URL": "  "})
+
+
+def test_real_mode_without_database_url_fails_fast(tmp_path):
+    with pytest.raises(ConfigError, match="DATABASE_URL"):
+        load_settings({"SERVICE_MODE": "real", "DATASET_DIR": str(tmp_path)})
     with pytest.raises(ConfigError, match="DATABASE_URL"):
         install(FastAPI(), load_settings({"SERVICE_MODE": "real", "DATABASE_URL": "  "}))
 
@@ -186,7 +206,7 @@ def test_valid_fixture_parses_and_round_trips(fixture, model):
 
 
 def test_referral_request_accepts_valid_body_and_rejects_care_requirements():
-    assert ReferralRequest.model_validate(_referral_body()).dataset_version == "demo-001"
+    assert ReferralRequest.model_validate(_referral_body()).dataset_version == "statewide-001"
     with pytest.raises(ValidationError):
         ReferralRequest.model_validate(_referral_body(required_capabilities=["ct"]))
 
@@ -210,8 +230,8 @@ def test_schema_bounds_are_enforced():
                         "observations": [{**base_obs, "observation_id": f"O{i}"} for i in range(101)]},
         })
     with pytest.raises(ValidationError):  # nearby limit max 50
-        NearbyRequest.model_validate({"origin": {"lat": 13, "lon": 80}, "limit": 51, "dataset_version": "demo-001"})
-    NearbyRequest.model_validate({"origin": {"lat": 13, "lon": 80}, "limit": 50, "dataset_version": "demo-001"})
+        NearbyRequest.model_validate({"origin": {"lat": 13, "lon": 80}, "limit": 51, "dataset_version": "statewide-001"})
+    NearbyRequest.model_validate({"origin": {"lat": 13, "lon": 80}, "limit": 50, "dataset_version": "statewide-001"})
     with pytest.raises(ValidationError):  # backups max 2
         raw = _fixture("referral_result.synthetic.json")
         raw["backups"] = [raw["backups"][0]] * 3

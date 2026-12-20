@@ -1,10 +1,10 @@
-# Golden Hour v2 statewide hospital release demo-001: data quality report
+# Golden Hour v2 statewide hospital release statewide-001: data quality report
 
-> DEMO / PROTOTYPE. No clinical or operational reviewer exists for this build. Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted.
+> Statewide release. No clinical or operational reviewer exists for this build. Not clinical approval. No live availability, bed vacancy, stock or on-duty staff is asserted.
 
-- Dataset version: `demo-001`; schema version `2.0.0`; generated_at `2026-12-19T00:00:00Z` (UTC).
+- Dataset version: `statewide-001`; schema version `2.0.0`; generated_at `2026-12-19T00:00:00Z` (UTC).
 - Source cutoff: not confirmed for the CSV exports (the manifest gives no data-as-of date). Registry data is as of 2025-06 per the printed source period. Retrieval date is not a data date.
-- Build: scripts/v2/build_statewide_release.py, generated_at 2026-12-19T00:00:00Z. Dataset demo-001 is a demo release.
+- Build: scripts/v2/build_statewide_release.py, generated_at 2026-12-19T00:00:00Z. Dataset statewide-001 is a statewide release.
 
 ## 1. Summary counts
 
@@ -149,7 +149,7 @@ Missing-field counts across all canonical hospitals (from `missing_fields`):
 | taluk | 2569 |
 | total_beds | 2569 |
 
-Always missing in demo-001 (no source supports them): taluk, city, locality, district code, entrance coordinates, operational status, contacts, emergency phone, beds, ICU/NICU/PICU and operating theatre counts, schedules and capabilities.
+Always missing in statewide-001 (no source supports them): taluk, city, locality, district code, entrance coordinates, operational status, contacts, emergency phone, beds, ICU/NICU/PICU and operating theatre counts, schedules and capabilities.
 
 ## 4. Conflicts
 
@@ -178,7 +178,7 @@ Conflicts are kept, not resolved. Speciality flags are scheme listings, not capa
 
 ## 6. Known limitations
 
-1. Prototype only. No clinical or operational reviewer. Nothing here is clinical approval, and `referral_eligible_demo` is a directory flag for the demo engine only.
+1. No clinical or operational reviewer. Nothing here is clinical approval, and `referral_eligible_demo` is a directory flag for the demo engine only.
 2. No live operational data: no bed vacancy, blood stock, on-duty staff, outages or acceptance. `availability` is empty by contract. Bed totals are not in the sources.
 3. Identity merges rest on entity code plus normalized name plus district (CSV) and name plus district plus PIN (registry). No address check is possible for most CSV rows, so branch identity is not confirmed.
 4. Coordinates exist only for NK-48 rows and are not independently verified. The 743 accepted are source claims; `coordinates_verified` is false throughout.

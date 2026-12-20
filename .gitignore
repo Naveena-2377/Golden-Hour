@@ -18,3 +18,24 @@ MY Execution Plan.md
 M2 Context Notes.md
 # demo-001 statewide release: SQLite file is ~99 MB (> 40 MB). Rebuild with scripts/v2/build_statewide_release.py
 data/statewide/releases/*/*.db
+
+# Downloaded enrichment sources with unresolved redistribution permission: local only, never committed.
+data/statewide/raw/downloads-2026-12-20/
+
+# Enrichment outputs derived from unresolved-permission sources: local only, never committed.
+data/statewide/enriched/
+
+# WS5 offline packs built from restricted or overlay-derived inputs: local only.
+data/out/packs/
+
+# WS4 local incident state (restricted, never committed)
+data/out/incidents.db
+data/out/incidents.db-*
+
+# WS6 statewide road-time grid (MOCK RULE, NOT CLINICAL): local output only, never committed.
+data/out/gaps/
+data/out/*.db
+data/out/*.db-journal
+
+# State boundary source files (Natural Earth, public domain; local copy only).
+data/raw/boundaries/

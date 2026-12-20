@@ -91,9 +91,10 @@ class SarvamSTT:
             raise ProviderUnavailable(f"Sarvam STT returned HTTP {response.status_code}",
                                       details={"reason": "http_status", "status": response.status_code})
         try:
-            transcript = response.json().get("transcript")
+            body = response.json()
         except ValueError as exc:
             raise ProviderUnavailable("Sarvam STT returned invalid JSON", details={"reason": "bad_response"}) from exc
+        transcript = body.get("transcript") if isinstance(body, dict) else None
         if not isinstance(transcript, str):
             raise ProviderUnavailable("Sarvam STT response had no transcript", details={"reason": "bad_response"})
         return transcript

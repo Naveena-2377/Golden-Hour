@@ -6,7 +6,7 @@
 
 version:
   rules_version: "2.0-draft-001"      # must equal MOCK_RULES_VERSION in core_v2/mocks/services.py
-  dataset_version: "demo-001"         # MOCK_DATASET_VERSION in core_v2/mocks/services.py
+  dataset_version: "statewide-001"         # MOCK_DATASET_VERSION in core_v2/mocks/services.py
   status: demo_only
   clinical_review: "not assigned for this build (project owner decision 2026-12-19)"
   approval: "approved by lead engineer 2026-12-19 for prototype; no clinical approval"

@@ -102,3 +102,11 @@ only `osrm` or `mock`.
 
 `data/osrm/` was added to `.gitignore` for the built routing data. The map (`*.pbf`) and
 `data/raw/osm/` were already ignored.
+
+## Statewide gap grid status (WS6, 2026-12-20)
+
+- Coverage: the running OSRM container serves the Geofabrik Southern Zone extract (Tamil Nadu, Kerala, Karnataka, Andhra Pradesh, Telangana, Puducherry). Route and nearest smoke tests succeeded at north (Chennai), south (Tirunelveli area), east (Cuddalore area), west (Erode area) and centre (Tiruchirappalli area) points. No rebuild was needed. The earlier Docker OOM blocker applies only to a fresh rebuild.
+- Build: `.venv/Scripts/python.exe -I scripts/v2/build_statewide_gap.py` reads the release DB read-only, builds a 0.1 degree (about 11 km) grid over an approximate Tamil Nadu bounding box, and calls OSRM `/table` in 50 by 50 chunks. Run time was about 8.7 minutes for 2,451 grid points and 743 hospitals.
+- Result (local only, `data/out/gaps/statewide/`, git-ignored): 1,531 points evaluated, 920 off network (no road within 1 km), 0 no-route. Median 21.6 min, worst 176.2 min. Hospitals excluded for snapping: 0.
+- Limits: there is no authoritative state boundary in the repository, so the grid is a bounding box. The evaluated area (about 186,000 km²) is larger than Tamil Nadu (about 130,000 km²), so bounding-box points in neighbouring states are included. Supply a boundary with `--boundary <geojson>` to mask it. Hospital coordinates in the demo release are not verified (`coordinates_verified = 0` for all 743). The rule is MOCK RULE, NOT CLINICAL (nearest release hospital by road time, no designation filter). OSRM base times only; the day and night multipliers are the placeholder 1.0.
+- API: `GET /v2/gaps/statewide` serves the labelled file, or returns the 503 envelope when it is absent or unlabelled.

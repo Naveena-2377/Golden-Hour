@@ -1,0 +1,150 @@
+# Bystander first-aid instruction cards. Owner: M2 (decision 2026-12-20).
+#
+# This tracked file holds card metadata only: ids, scenario labels, titles, source metadata and a sha256 of each
+# passage. The passage TEXT is not tracked. IFRC 2020 is licensed for non-commercial use with acknowledgement
+# only, and distribution of adapted or verbatim text needs permission we do not have (owner decision 2026-12-20).
+# The text lives in the git-ignored local file data/statewide/raw/downloads-2026-12-20/guidance/
+# first_aid_cards.local.yaml. The loader (api/v2/first_aid.py) reads it when present and checks each passage
+# against the sha256 below. When it is absent, POST /v2/guidance with a report returns not_configured.
+#
+# The model only SELECTS a card_id from this closed list. It never writes, edits or paraphrases text.
+# A card exists only where the source covers the scenario. No gap is filled from memory.
+schema_version: 1
+label: "Published first-aid guidance. Not clinically approved for this app. Follow the instructions of the 108 operator or the ambulance team first."
+emergency_number: "108"
+
+sources:
+  - source_id: ifrc_first_aid_guidelines_2020
+    name: "International first aid, resuscitation, and education guidelines 2020"
+    publisher: "International Federation of Red Cross and Red Crescent Societies (IFRC)"
+    url: "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf"
+    language: en
+    retrieved_on: "2026-12-20"
+    robots_check: "https://www.ifrc.org/robots.txt fetched 2026-12-20: no Disallow rule covers /sites/default/files/."
+    licence_status: >-
+      Stated in the document: copies may be made for non-commercial use providing the source is acknowledged.
+      Commercial use is not granted. Owner review required before any release beyond this prototype.
+    snapshot_pdf: "data/statewide/raw/downloads-2026-12-20/guidance/ifrc_gfarc_guidelines_2020_en.pdf"
+    snapshot_pdf_sha256: "e14ab9dbc492a5b6f61ac11cfcddbb5e327cb7690ae9006ac5f9b4c308af3ec7"
+    snapshot_text: "data/statewide/raw/downloads-2026-12-20/guidance/ifrc_gfarc_guidelines_2020_en.txt"
+    snapshot_text_sha256: "7aa6282b7cd3de32a3ced4764cd9328a07ed669b4cb14884d3d2a01109ac98b9"
+
+
+cards:
+  - card_id: fa_unconscious_breathing
+    scenario: unconscious_but_breathing
+    title: "Unresponsive and breathing normally"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Unresponsiveness: First aid steps (person breathing normally)"
+    language: en
+    passage_sha256:
+      - "b0855a5e3dc09ab39c9e7d1d3ef095089223c1a1982eb25b87dfd6d989c8574e"
+      - "ca6e066c4885b69fd5caa5599a56b3026b1c8ab22a92b0403e626427bbca41c6"
+      - "c7fb3f7f2185b14ac0ffd019830c4d75daf612b57aba4e4dfa4726eb8c8379ec"
+
+  - card_id: fa_not_breathing_cpr
+    scenario: not_breathing_cpr
+    title: "Unresponsive and abnormal breathing (adolescent and adult)"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Unresponsiveness: First aid steps (breathing abnormal or not breathing)"
+    language: en
+    passage_sha256:
+      - "e3e30b6b8c6ee234d37330a57ed5e1ab277c7fb90b75d9fbe777c692803e5764"
+      - "fcf0b5d5c35607e36f3893987c197ffaf912f8066189372a3348ca81ef139317"
+      - "2be3d2d3fc47dbd62b92a88c4b7298de6342318e86999e9b828852be20b2e9fe"
+
+  - card_id: fa_severe_bleeding
+    scenario: severe_bleeding
+    title: "Severe bleeding"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Severe bleeding: First aid steps"
+    language: en
+    passage_sha256:
+      - "47feb977b19599464c101848434c6aab2cba56c166e52d944e1065b2f84e7605"
+      - "95f5ee82908d15f0fb9eaa15373a867058c0eca16525adbbe664e0dbc5cdf598"
+      - "f38fe7ac289a4c1615a041e9535b416571388032b88e9cc2d4c6866a9ad87791"
+      - "80fcf3f834f89b190ac5968eeb2c22573f353ea08493d72bf47385771e1dab4f"
+
+  - card_id: fa_choking
+    scenario: choking
+    title: "Choking (adults and children)"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Choking: First aid steps (adults and children)"
+    language: en
+    passage_sha256:
+      - "dd400a8ee2d591a69ddb159016974fbeaa95c827bfe7d39cfedfc72dca5f368a"
+      - "5951ad7b1b3ee038854c8b233a9173e3d7a8561ef026de0f1c6f29124759ab58"
+      - "017606b271d29416d152bae1e69ec872e632637ddf00995da340bb153a4dc5e0"
+      - "9845384812619146ed553fb5d62bdd13271ae7fce1f792e3e756f3187ea16020"
+
+  - card_id: fa_burns
+    scenario: burns
+    title: "Burns"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Burns: First aid steps"
+    language: en
+    passage_sha256:
+      - "90cbc91d897015c8042c681fc480c8461e8006fc29d313058ae87ce2e7c41e67"
+      - "2cb00675c9922c3682cfafd8233264fa0af9dade879d0f76985873e8bd33e77c"
+      - "468f441391a06c392fbeea807a19e07a000a247170e315b882f4f680d9103507"
+
+  - card_id: fa_fracture
+    scenario: fracture
+    title: "Fractures, sprains and strains"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Fractures, sprains and strains: First aid steps"
+    language: en
+    passage_sha256:
+      - "678bb4387a47015b3c1b8757aa7785527371ef2d66b49462206a2e9f6eb98b26"
+      - "3451e177d52dc7a19852f225fcb08b54b746e63b43d6d4275d44d18b02a93182"
+      - "2f4e838076daa601bff94feaf2e967f079cc962e6a484ad4393c75272909a8d5"
+
+  - card_id: fa_suspected_spinal_injury
+    scenario: suspected_spinal_injury
+    title: "Spinal injury"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Spinal injury: First aid steps"
+    language: en
+    passage_sha256:
+      - "967ba4213aa4695ec06e1bed645b459433e25b7003e6a360e65f0304c882ee45"
+      - "ca6e066c4885b69fd5caa5599a56b3026b1c8ab22a92b0403e626427bbca41c6"
+      - "a41425de1094922299c93b9fc3ef2af090125193a7e88f1ec18d1340475e04cc"
+
+  - card_id: fa_seizure
+    scenario: seizure
+    title: "Seizure"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Seizure: First aid steps"
+    language: en
+    passage_sha256:
+      - "3ef16e4daedc68093da57e1d6db224c5c1d03fc66ff3ca6f7e53e0a7087d7807"
+      - "71aeb4c78dd130c7fda17287355e61e24f0152fcc64e10c7e716be2e89c4437f"
+      - "db3240f61b613da85904f2829cb2d0e6e6a9e07202903f5e333d85ca579e898e"
+      - "44eb1d3ab6bdc2fac77a93ec8e81349d4892555a28f7c32c1b4fd7437598d248"
+      - "594c9d8447cd92bd16c091d29f8bb8397a40f4cf6375d906c442fb628d2642b4"
+
+  - card_id: fa_heat_illness
+    scenario: heat_illness
+    title: "Hyperthermia (heat exhaustion and heatstroke)"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Hyperthermia: First aid steps"
+    language: en
+    passage_sha256:
+      - "11819581aa7ca5583c7da01369de9f2869a335c7056d2574796c0696885ac12d"
+      - "e12943298e886b2647a7f86facf55c51de41940204d4a239979b7b59ab71c182"
+      - "5ade412c39c9577d00862cde63b5673428750063dcef23744e4245efc73cb6f8"
+      - "c7f6b20b751ad277c4873d992d3f813bca8e9f462a5a40ed7ce7c2dd0d539b40"
+
+  - card_id: fa_poisoning
+    scenario: poisoning
+    title: "Poisoning"
+    source_id: ifrc_first_aid_guidelines_2020
+    source_section: "Poisoning: First aid steps"
+    language: en
+    passage_sha256:
+      - "3a8d074b0bb746557a42f4908dcd8ffa33a7e4c909652d63d5e3266b51b438cf"
+      - "48d93bf4df54f9dbab4e728844e755521a1ff5c3202a251a2676bd02f30138fc"
+
+# Scenarios with no sourced card (no card exists; the API returns unavailable):
+#   other_or_unsure (no source gives a sourced instruction for an unclear situation)
+#   Tamil ("ta", "tanglish") for every scenario (no official Tamil source downloaded)

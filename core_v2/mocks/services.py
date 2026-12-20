@@ -23,7 +23,7 @@ from core_v2.geo import haversine_m
 
 Wire = dict[str, Any]
 
-MOCK_DATASET_VERSION = "demo-001"
+MOCK_DATASET_VERSION = "statewide-001"
 MOCK_RULES_VERSION = "2.0-draft-001"
 # Fixed clock keeps mock outputs reproducible. Scenario D (outage until 13:00Z) depends on it.
 FIXED_NOW = "2026-12-19T10:00:00Z"

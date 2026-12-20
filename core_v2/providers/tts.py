@@ -86,9 +86,10 @@ class SarvamTTS:
             raise ProviderUnavailable(f"Sarvam TTS returned HTTP {response.status_code}",
                                       details={"reason": "http_status", "status": response.status_code})
         try:
-            audios = response.json().get("audios") or []
+            body = response.json()
+            audios = body.get("audios") if isinstance(body, dict) else None
             audio = base64.b64decode(audios[0])
-        except (ValueError, KeyError, IndexError, TypeError) as exc:
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
             raise ProviderUnavailable("Sarvam TTS response had no audio", details={"reason": "bad_response"}) from exc
         for chunk in chunk_pcm(pcm_from_response_audio(audio)):
             yield chunk
