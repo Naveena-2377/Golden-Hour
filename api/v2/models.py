@@ -9,7 +9,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal, get_args
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 # ---- patterns copied from domain.schema.json $defs --------------------------------------------
 STABLE_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
@@ -619,3 +627,19 @@ class ArriveWrite(WireModel):
 
 class CloseWrite(WireModel):
     reason: Annotated[str, Field(min_length=1, max_length=300)]
+
+
+# ---- transport workflow additions (WS4, self-transport and referral run). Append-only. -----------
+class ReferralRunWrite(WireModel):
+    """Optional body for the Way 1 referral run. Care requirements are the caller's explicit choice."""
+
+    care_requirements: CareRequirements | None = None
+
+
+class SelfTransportStartWrite(WireModel):
+    """Self-transport (no ambulance). The destination must be a current referral candidate, or an explicit
+    hospital from the release. EMS advice is not required. The destination is user_directed, never EMS-authorised."""
+
+    fix: GeoFix
+    hospital_id: StableId
+    selection: Literal["candidate", "dataset_hospital"]

@@ -38,11 +38,16 @@ from api.v2.navigation_real import (
     distance_to_route_m,
     resolve_route,
 )
-from core_v2.errors import CoreError
 
 MAX_PATIENTS = 20
 PATH_NAVIGATION = "live_navigation"
 PATH_AMBULANCE = "ambulance"
+PATH_SELF_TRANSPORT = "self_transport"
+TRANSPORT_EMS = "ems_directed"
+TRANSPORT_SELF = "self_transport"
+SELF_TRANSPORT_SOURCE = "user_directed"  # never ems_confirmed: the user chose this destination
+SELF_TRANSPORT_GIVEN_BY = "bystander"
+SELF_TRANSPORT_WARNING = "The destination was chosen by the user and is not authorised by EMS."
 ROUTING_REASONS = {
     "routing_unavailable",
     "routing_not_configured",
@@ -362,6 +367,12 @@ class IncidentService:
         if nav is None:
             return None
         warnings: list[dict[str, str]] = []
+        if nav.get("transport_mode") == TRANSPORT_SELF:
+            warnings.append({
+                "code": "not_ems_authorised",
+                "message": SELF_TRANSPORT_WARNING,
+                "still_works": "Route and ETA come from the road router only. The destination stays as chosen.",
+            })
         if nav["state"] == "active" and moving is not None:
             age = (now - _parse(moving["captured_at"])).total_seconds()
             if age > STALE_GPS_S:
@@ -408,6 +419,9 @@ class IncidentService:
             "arrived_at": nav.get("arrived_at"),
             "stopped_at": nav.get("stopped_at"),
             "tracking": nav["state"] == "active",
+            "transport_mode": nav.get("transport_mode", TRANSPORT_EMS),
+            "source": nav.get("source"),
+            "destination_authorized": False,
             "route": nav.get("route"),
             "route_state": nav.get("route_state", "none"),
             "eta": nav["eta"],
@@ -546,6 +560,12 @@ class IncidentService:
         with self.store.transaction() as conn:
             rec = self._require(conn, incident_id)
             state = rec["state"]
+            nav = state["navigation"]
+            if (body.get("status") in ("on_the_way", "arrived") and nav is not None
+                    and nav["state"] == "active" and nav.get("transport_mode") == TRANSPORT_SELF):
+                raise IncidentError("PRECONDITION_FAILED",
+                                    "Self-transport is in progress. An ambulance path cannot be started now.",
+                                    {"reasons": ["self_transport_in_progress"]})
             if body.get("status") is not None:
                 state["ems_status"] = {
                     "status": body["status"],
@@ -585,6 +605,10 @@ class IncidentService:
             current = state["destination"]
             if current is not None and current["hospital_id"] == hospital_id:
                 return self.get(incident_id)  # no change, nothing recorded
+            if nav is not None and nav["state"] == "active" and nav.get("transport_mode") == TRANSPORT_SELF:
+                raise IncidentError("PRECONDITION_FAILED",
+                                    "Self-transport is in progress. The destination is fixed for this trip.",
+                                    {"reasons": ["self_transport_destination_fixed"]})
             rank = None
             if body["selection"] == "candidate":
                 rank = self._candidate_rank(rec, hospital_id)
@@ -599,13 +623,17 @@ class IncidentService:
                     "A confirmed destination can only change with a recorded instruction (who and when).",
                     {"reasons": ["override_requires_instruction"]},
                 )
-            if current is not None and nav is not None and nav["state"] == "active":
-                if instruction["role"] != "ems" or instruction["source"] != "ems_confirmed":
-                    raise IncidentError(
-                        "PRECONDITION_FAILED",
-                        "Changing the hospital during live navigation needs a renewed EMS confirmation.",
-                        {"reasons": ["renewed_ems_confirmation_required"]},
-                    )
+            if (
+                current is not None
+                and nav is not None
+                and nav["state"] == "active"
+                and (instruction["role"] != "ems" or instruction["source"] != "ems_confirmed")
+            ):
+                raise IncidentError(
+                    "PRECONDITION_FAILED",
+                    "Changing the hospital during live navigation needs a renewed EMS confirmation.",
+                    {"reasons": ["renewed_ems_confirmation_required"]},
+                )
             instruction_index = None
             if instruction is not None:
                 state["instructions"].append({
@@ -620,27 +648,32 @@ class IncidentService:
                 })
                 instruction_index = len(state["instructions"]) - 1
             hospital = repo.get(hospital_id, self.dataset_version)
-            state["destination"] = {
-                "hospital_id": hospital_id,
-                "name": (hospital.get("name") or {}).get("en") or hospital_id,
-                "district": hospital.get("district"),
-                "coordinates": hospital.get("coordinates"),
-                "entrance_coordinates": hospital.get("entrance_coordinates"),
-                "coordinates_verified": hospital.get("coordinates_verified"),
-                "emergency_phone": hospital.get("emergency_phone"),
-                "phone_verified": hospital.get("phone_verified"),
-                "selection": body["selection"],
-                "rank": rank,
-                "selected_at": at,
-                "dataset_version": self.dataset_version,
-                "instruction_index": instruction_index,
-            }
+            state["destination"] = self._destination_record(
+                hospital, hospital_id, body["selection"], rank, at, instruction_index)
             if nav is not None and nav["state"] == "active":
                 self._plan(state, now)
             self._commit(conn, rec, "destination_set",
                          {"hospital_id": hospital_id, "selection": body["selection"],
                           "instruction_recorded": instruction is not None}, now)
         return self.get(incident_id)
+
+    def _destination_record(self, hospital: dict[str, Any], hospital_id: str, selection: str,
+                            rank: str | None, at: str, instruction_index: int | None) -> dict[str, Any]:
+        return {
+            "hospital_id": hospital_id,
+            "name": (hospital.get("name") or {}).get("en") or hospital_id,
+            "district": hospital.get("district"),
+            "coordinates": hospital.get("coordinates"),
+            "entrance_coordinates": hospital.get("entrance_coordinates"),
+            "coordinates_verified": hospital.get("coordinates_verified"),
+            "emergency_phone": hospital.get("emergency_phone"),
+            "phone_verified": hospital.get("phone_verified"),
+            "selection": selection,
+            "rank": rank,
+            "selected_at": at,
+            "dataset_version": self.dataset_version,
+            "instruction_index": instruction_index,
+        }
 
     @staticmethod
     def _candidate_rank(rec: dict[str, Any], hospital_id: str) -> str | None:
@@ -651,6 +684,8 @@ class IncidentService:
                 return "primary"
             if any(b.get("hospital_id") == hospital_id for b in result.get("backups", [])):
                 return "backup"
+            if any(c.get("hospital_id") == hospital_id for c in result.get("candidates") or []):
+                return "ranked"  # not-approved mode: decision support list, no primary designated
         return None
 
     def start_navigation(self, incident_id: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -680,25 +715,88 @@ class IncidentService:
                 )
             state["moving_location"] = self._fix_record(body["fix"], now)
             state["transport_path"] = PATH_NAVIGATION
-            state["navigation"] = {
-                "state": "active",
-                "destination_hospital_id": state["destination"]["hospital_id"],
-                "started_at": at,
-                "arrived_at": None,
-                "stopped_at": None,
-                "route": None,
-                "route_state": "none",
-                "eta": {"state": "unavailable", "reason": "not_planned", "duration_s": None,
-                        "distance_m": None, "eta_at": None},
-                "route_attempt_at": None,
-                "off_route_since": None,
-                "reroute_count": 0,
-                "permission": "granted",
-                "network": "online",
-            }
+            state["navigation"] = self._new_navigation(
+                at, state["destination"]["hospital_id"], TRANSPORT_EMS, state["transport_advice"]["source"])
             self._plan(state, now)
             self._commit(conn, rec, "navigation_started",
                          {"destination_hospital_id": state["destination"]["hospital_id"],
+                          "route_state": state["navigation"]["route_state"]}, now)
+        return self.get(incident_id)
+
+    @staticmethod
+    def _new_navigation(at: str, hospital_id: str, transport_mode: str, source: str | None) -> dict[str, Any]:
+        return {
+            "state": "active",
+            "transport_mode": transport_mode,
+            "source": source,
+            "destination_hospital_id": hospital_id,
+            "started_at": at,
+            "arrived_at": None,
+            "stopped_at": None,
+            "route": None,
+            "route_state": "none",
+            "eta": {"state": "unavailable", "reason": "not_planned", "duration_s": None,
+                    "distance_m": None, "eta_at": None},
+            "route_attempt_at": None,
+            "off_route_since": None,
+            "reroute_count": 0,
+            "permission": "granted",
+            "network": "online",
+        }
+
+    def start_self_transport(self, incident_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Self-transport (no ambulance). EMS advice is not required. The destination is a current referral
+        candidate or an explicit release hospital, recorded as user_directed. Never EMS-authorised."""
+        repo = self._need("hospital_repository", "hospital repository")
+        now = self.clock()
+        at = _ts(now)
+        hospital_id = body["hospital_id"]
+        selection = body["selection"]
+        with self.store.transaction() as conn:
+            rec = self._require(conn, incident_id)
+            state = rec["state"]
+            nav = state["navigation"]
+            reasons: list[str] = []
+            if nav is not None and nav["state"] == "active":
+                reasons.append("navigation_already_active")
+            elif nav is not None:
+                reasons.append("navigation_already_finished")
+            ems = state["ems_status"]
+            if ems is not None and ems["status"] in ("on_the_way", "arrived"):
+                reasons.append("ambulance_path_in_use")
+            if reasons:
+                raise IncidentError(
+                    "PRECONDITION_FAILED",
+                    "Self-transport navigation is not available: " + ", ".join(reasons).replace("_", " ") + ".",
+                    {"reasons": reasons},
+                )
+            rank = None
+            if selection == "candidate":
+                rank = self._candidate_rank(rec, hospital_id)
+                if rank is None:
+                    raise IncidentError("INVALID_REQUEST",
+                                        "That hospital is not in the current referral result for this incident.",
+                                        {"hospital_id": hospital_id})
+            hospital = repo.get(hospital_id, self.dataset_version)  # unknown release hospital: 404
+            instruction_index = len(state["instructions"])
+            state["instructions"].append({
+                "kind": "destination",
+                "hospital_id": hospital_id,
+                "selection": selection,
+                "given_by": SELF_TRANSPORT_GIVEN_BY,
+                "role": "bystander",
+                "source": SELF_TRANSPORT_SOURCE,
+                "given_at": at,
+                "recorded_at": at,
+            })
+            state["destination"] = self._destination_record(
+                hospital, hospital_id, selection, rank, at, instruction_index)
+            state["moving_location"] = self._fix_record(body["fix"], now)
+            state["transport_path"] = PATH_SELF_TRANSPORT
+            state["navigation"] = self._new_navigation(at, hospital_id, TRANSPORT_SELF, SELF_TRANSPORT_SOURCE)
+            self._plan(state, now)
+            self._commit(conn, rec, "self_transport_started",
+                         {"destination_hospital_id": hospital_id, "selection": selection,
                           "route_state": state["navigation"]["route_state"]}, now)
         return self.get(incident_id)
 
@@ -715,12 +813,14 @@ class IncidentService:
             nav["network"] = body.get("network", "online")
             fix = body.get("fix")
             reroute = False
+            off_route_now = False
             if fix is not None:
                 state["moving_location"] = self._fix_record(fix, now)
                 route = nav.get("route")
                 if route is not None:
                     deviation = distance_to_route_m(fix["lat"], fix["lon"], route["coordinates"])
                     if deviation > DEVIATION_M:
+                        off_route_now = True
                         if nav.get("off_route_since") is None:
                             nav["off_route_since"] = fix["captured_at"]
                         elapsed = (_parse(fix["captured_at"]) - _parse(nav["off_route_since"])).total_seconds()
@@ -730,9 +830,9 @@ class IncidentService:
             if reroute:
                 nav["reroute_count"] = nav.get("reroute_count", 0) + 1
                 nav["off_route_since"] = None
-            if fix is not None and (reroute or self._route_due(nav, now)):
-                self._plan(state, now)
-            elif fix is None and self._route_due(nav, now) and nav["permission"] != "lost":
+            # A periodic refresh must not replace the route while the fix is off it: the deviation is measured
+            # against the last route, and the reroute happens only after the debounce.
+            if fix is not None and (reroute or (self._route_due(nav, now) and not off_route_now)) or fix is None and self._route_due(nav, now) and nav["permission"] != "lost":
                 self._plan(state, now)
             self._commit(conn, rec, "navigation_updated",
                          {"rerouted": reroute, "permission": nav["permission"], "network": nav["network"]}, now)
@@ -768,7 +868,8 @@ class IncidentService:
             self._commit(conn, rec, "closed", {"reason": body["reason"]}, now, status="closed")
         return self.get(incident_id)
 
-    async def run_referral(self, incident_id: str, patient_id: str) -> dict[str, Any]:
+    async def run_referral(self, incident_id: str, patient_id: str,
+                           care_requirements: dict[str, Any] | None = None) -> dict[str, Any]:
         """Way 1 candidates: consult the referral seam for one patient and keep the result with its revision."""
         referral = self._need("referral", "referral service")
         with self.store.reader() as conn:
@@ -798,6 +899,7 @@ class IncidentService:
             },
             "dataset_version": rec["dataset_version"],
             "rules_version": rec["rules_version"],
+            "care_requirements": care_requirements,
         }
         result = await referral.evaluate(request)
         now = self.clock()

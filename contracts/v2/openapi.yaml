@@ -459,6 +459,33 @@ paths:
         "503":
           description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
 
+  /v2/incidents/{incident_id}/navigation/self-transport/start:
+    post:
+      tags: [incidents]
+      operationId: postIncidentSelfTransportStart
+      summary: Start self-transport navigation (no ambulance). Destination is a current referral candidate or a release hospital. EMS advice is not required. Recorded as user_directed and never EMS-authorised.
+      parameters:
+        - {name: incident_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "domain.schema.json#/$defs/selfTransportStartRequest"}
+      responses:
+        "200":
+          description: Incident state. navigation.transport_mode is self_transport, source is user_directed, warnings include not_ems_authorised.
+          content:
+            application/json:
+              schema: {type: object}
+        "409":
+          description: PRECONDITION_FAILED with reasons (navigation_already_active, navigation_already_finished, ambulance_path_in_use)
+        "404":
+          description: INCIDENT_NOT_FOUND or HOSPITAL_NOT_FOUND (unknown release hospital)
+        "422":
+          description: INVALID_REQUEST (a candidate that is not in the current referral result)
+        "503":
+          description: PROVIDER_UNAVAILABLE with details.state not_configured where a dependency is not wired
+
   /v2/incidents/{incident_id}/navigation/update:
     post:
       tags: [incidents]

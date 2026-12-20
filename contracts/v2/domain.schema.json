@@ -1912,6 +1912,107 @@
         "hospitals"
       ],
       "additionalProperties": false
+    },
+    "selfTransportStartRequest": {
+      "description": "Self-transport start (no ambulance). EMS advice is not required. The destination is user_directed, never EMS-authorised.",
+      "type": "object",
+      "properties": {
+        "fix": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lon": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "accuracy_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "heading_deg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 360
+            },
+            "captured_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": {
+              "enum": [
+                "gps",
+                "manual"
+              ]
+            }
+          },
+          "required": [
+            "lat",
+            "lon",
+            "captured_at",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "hospital_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection": {
+          "enum": [
+            "candidate",
+            "dataset_hospital"
+          ]
+        }
+      },
+      "required": [
+        "fix",
+        "hospital_id",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "referralRunRequest": {
+      "description": "Optional body for the Way 1 referral run. Care requirements are the caller's explicit choice.",
+      "type": "object",
+      "properties": {
+        "care_requirements": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true
+            },
+            "requirements_source": {
+              "const": "user_selected"
+            }
+          },
+          "required": [
+            "codes",
+            "requirements_source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

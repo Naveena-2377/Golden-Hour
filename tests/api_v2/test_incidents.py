@@ -527,3 +527,142 @@ def test_bad_incident_id_is_rejected_by_the_envelope(tmp_path, path):
     response = client.get(path)
     assert response.status_code == 422
     assert error_code(response) == "INVALID_REQUEST"
+
+
+# ---- transport workflows: self-transport, referral care requirements, ranked candidates (WS4) -----------
+class RecordingReferral(FakeReferral):
+    """Records each request, then answers like FakeReferral. Used to prove the seam receives care requirements."""
+
+    def __init__(self, *, ranked_only: bool = False) -> None:
+        self.requests: list[dict] = []
+        self.ranked_only = ranked_only
+
+    async def evaluate(self, request):
+        self.requests.append(request)
+        result = await super().evaluate(request)
+        if self.ranked_only:  # not-approved mode: decision-support list, no primary designated
+            result["primary"], result["backups"] = None, []
+            result["clinical_rules"] = "not_approved"
+            result["candidates"] = [_candidate("SYN-H-A", "Synthetic A"), _candidate("SYN-H-B", "Synthetic B")]
+        return result
+
+
+def _self_start(client: TestClient, iid: str, hospital_id: str, selection: str, captured: str = TS):
+    return client.post(f"/v2/incidents/{iid}/navigation/self-transport/start",
+                       json={"fix": fix(captured=captured), "hospital_id": hospital_id, "selection": selection})
+
+
+def test_referral_run_forwards_user_selected_care_requirements_to_the_seam(tmp_path):
+    referral = RecordingReferral()
+    app = make_app(tmp_path)
+    app.state.v2_services.referral = referral
+    client = TestClient(app)
+    iid = create(client)
+    client.post(f"/v2/incidents/{iid}/patients", json={"patient_id": PAIR, "age_group": "adult"})
+    care = {"codes": ["ct", "icu"], "requirements_source": "user_selected"}
+    response = client.post(f"/v2/incidents/{iid}/patients/{PAIR}/referral", json={"care_requirements": care})
+    assert response.status_code == 200, response.text
+    assert referral.requests[-1]["care_requirements"] == care
+    assert response.json()["candidates"]["state"] == "available"
+
+
+def test_referral_run_without_body_sends_no_requirements(tmp_path):
+    referral = RecordingReferral()
+    app = make_app(tmp_path)
+    app.state.v2_services.referral = referral
+    client = TestClient(app)
+    iid = create(client)
+    client.post(f"/v2/incidents/{iid}/patients", json={"patient_id": PAIR, "age_group": "adult"})
+    assert client.post(f"/v2/incidents/{iid}/patients/{PAIR}/referral").status_code == 200
+    assert referral.requests[-1]["care_requirements"] is None
+
+
+def test_requirements_must_name_the_source_as_user_selected(tmp_path):
+    client = TestClient(make_app(tmp_path))
+    iid = create(client)
+    client.post(f"/v2/incidents/{iid}/patients", json={"patient_id": PAIR, "age_group": "adult"})
+    bad = client.post(f"/v2/incidents/{iid}/patients/{PAIR}/referral",
+                      json={"care_requirements": {"codes": ["ct"], "requirements_source": "inferred"}})
+    assert bad.status_code == 422
+
+
+def test_ranked_candidate_from_not_approved_referral_can_be_chosen(tmp_path):
+    app = make_app(tmp_path)
+    app.state.v2_services.referral = RecordingReferral(ranked_only=True)
+    client = TestClient(app)
+    iid = create(client)
+    client.post(f"/v2/incidents/{iid}/patients", json={"patient_id": PAIR, "age_group": "adult"})
+    client.post(f"/v2/incidents/{iid}/patients/{PAIR}/referral")
+    chosen = client.post(f"/v2/incidents/{iid}/destination", json={"hospital_id": "SYN-H-B", "selection": "candidate"})
+    assert chosen.status_code == 200, chosen.text
+    assert chosen.json()["destination"]["rank"] == "ranked"
+
+
+def test_self_transport_needs_no_ems_advice_and_is_user_directed(tmp_path):
+    client = TestClient(make_app(tmp_path))
+    iid = create(client)
+    response = _self_start(client, iid, "SYN-H-A", "dataset_hospital")
+    assert response.status_code == 200, response.text
+    view = response.json()
+    nav = view["navigation"]
+    assert view["transport"]["path"] == "self_transport"
+    assert view["transport"]["transport_advice"] is None
+    assert nav["transport_mode"] == "self_transport"
+    assert nav["source"] == "user_directed" and nav["source"] != "ems_confirmed"
+    assert nav["destination_authorized"] is False
+    assert "not_ems_authorised" in [w["code"] for w in nav["warnings"]]
+    assert view["instructions"][-1]["source"] == "user_directed"
+
+
+def test_self_transport_candidate_must_be_in_the_current_referral(tmp_path):
+    client = TestClient(make_app(tmp_path))
+    iid = create(client)
+    base(client, iid)  # referral result holds SYN-H-A (primary) and SYN-H-B (backup)
+    not_listed = _self_start(client, iid, "SYN-H-C", "candidate")
+    assert not_listed.status_code == 422
+    assert client.get(f"/v2/incidents/{iid}").json()["navigation"] is None
+    assert _self_start(client, iid, "SYN-H-B", "candidate").status_code == 200
+
+
+def test_self_transport_blocks_destination_change_and_ambulance_path(tmp_path):
+    client = TestClient(make_app(tmp_path))
+    iid = create(client)
+    assert _self_start(client, iid, "SYN-H-A", "dataset_hospital").status_code == 200
+    instruction = {"given_by": "EMS control 7", "role": "ems", "source": "ems_confirmed", "given_at": TS}
+    change = client.post(f"/v2/incidents/{iid}/destination",
+                         json={"hospital_id": "SYN-H-B", "selection": "instructed_override", "instruction": instruction})
+    assert change.status_code == 409
+    assert "self_transport_destination_fixed" in change.json()["error"]["details"]["reasons"]
+    ems = client.post(f"/v2/incidents/{iid}/ems-status", json={"status": "on_the_way", "source": "user_reported"})
+    assert ems.status_code == 409
+    assert "self_transport_in_progress" in ems.json()["error"]["details"]["reasons"]
+
+
+def test_self_transport_cannot_restart_after_arrival(tmp_path):
+    clock = Clock()
+    client = TestClient(make_app(tmp_path, clock=clock))
+    iid = create(client)
+    assert _self_start(client, iid, "SYN-H-A", "dataset_hospital").status_code == 200
+    clock.now = T0 + timedelta(minutes=5)
+    assert client.post(f"/v2/incidents/{iid}/navigation/arrive", json={}).status_code == 200
+    again = _self_start(client, iid, "SYN-H-A", "dataset_hospital")
+    assert again.status_code == 409
+    assert "navigation_already_finished" in again.json()["error"]["details"]["reasons"]
+
+
+def test_self_transport_unknown_release_hospital_is_refused(tmp_path):
+    client = TestClient(make_app(tmp_path))
+    iid = create(client)
+    response = _self_start(client, iid, "NO-SUCH-HOSPITAL", "dataset_hospital")
+    assert response.status_code == 404
+    assert error_code(response) == "HOSPITAL_NOT_FOUND"
+
+
+def test_self_transport_routing_down_gives_no_route_and_no_eta(tmp_path):
+    routing = FakeRouting()
+    routing.down = True
+    client = TestClient(make_app(tmp_path, routing=routing))
+    iid = create(client)
+    nav = _self_start(client, iid, "SYN-H-A", "dataset_hospital").json()["navigation"]
+    assert nav["route"] is None and nav["route_state"] == "none"
+    assert nav["eta"]["state"] == "unavailable" and nav["eta"]["duration_s"] is None

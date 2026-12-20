@@ -29,6 +29,8 @@ from api.v2.models import (
     ObservationCorrection,
     ObservationWrite,
     PatientCreate,
+    ReferralRunWrite,
+    SelfTransportStartWrite,
 )
 
 router = APIRouter(tags=["incidents"])
@@ -114,9 +116,10 @@ async def post_correction(request: Request, incident_id: IncidentId, patient_id:
              summary="Run the referral seam for one patient and keep the result (Way 1 candidates)",
              responses={503: {"description": "PROVIDER_UNAVAILABLE (referral not_configured)"}})
 async def post_referral(request: Request, incident_id: IncidentId, patient_id: StableIdPath,
-                        service: Service) -> Any:
+                        service: Service, body: ReferralRunWrite | None = None) -> Any:
+    care = body.care_requirements.model_dump(mode="json") if body and body.care_requirements else None
     try:
-        return await service.run_referral(incident_id, patient_id)
+        return await service.run_referral(incident_id, patient_id, care_requirements=care)
     except IncidentError as exc:
         return _refusal(request, exc)
 
@@ -146,6 +149,20 @@ async def post_navigation_start(request: Request, incident_id: IncidentId, body:
                                 service: Service) -> Any:
     try:
         return service.start_navigation(incident_id, body.model_dump(mode="json"))
+    except IncidentError as exc:
+        return _refusal(request, exc)
+
+
+@router.post("/v2/incidents/{incident_id}/navigation/self-transport/start",
+             operation_id="postIncidentSelfTransportStart",
+             summary="Start self-transport navigation (no ambulance). Destination: a current referral candidate or "
+                     "a release hospital. EMS advice is not required. Recorded as user_directed, not EMS-authorised.",
+             responses={404: {"description": "HOSPITAL_NOT_FOUND"}, 409: {"description": "PRECONDITION_FAILED"},
+                        422: {"description": "INVALID_REQUEST"}, 503: {"description": "not_configured"}})
+async def post_self_transport_start(request: Request, incident_id: IncidentId, body: SelfTransportStartWrite,
+                                    service: Service) -> Any:
+    try:
+        return service.start_self_transport(incident_id, body.model_dump(mode="json"))
     except IncidentError as exc:
         return _refusal(request, exc)
 
