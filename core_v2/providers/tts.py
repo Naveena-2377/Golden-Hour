@@ -28,6 +28,9 @@ from core_v2.providers.base import (
 )
 
 SARVAM_TTS_URL = "https://api.sarvam.ai/text-to-speech"
+SARVAM_TTS_STREAM_URL = "https://api.sarvam.ai/text-to-speech/stream"
+# Normalises numbers and English words (for example 108) before synthesis; the playground default is off.
+TTS_PREPROCESS = True
 # Documented Sarvam language codes. Tanglish is romanised Tamil; it is spoken with the en-IN voice here.
 LANGUAGE_CODES = {"en": "en-IN", "ta": "ta-IN", "tanglish": "en-IN"}
 # Voice settings from the Sarvam playground defaults (pace 1.00x, loudness 1.0x, pitch 0.0, 24 kHz,
@@ -88,6 +91,7 @@ class SarvamTTS:
             "pitch": TTS_PITCH,
             "output_audio_codec": "linear16",
             "speech_sample_rate": TTS_SAMPLE_RATE_HZ,
+            "enable_preprocessing": TTS_PREPROCESS,
         }
         try:
             response = await http_pool.post(SARVAM_TTS_URL, transport=self._transport, timeout_s=self._timeout_s,
@@ -107,3 +111,48 @@ class SarvamTTS:
             raise ProviderUnavailable("Sarvam TTS response had no audio", details={"reason": "bad_response"}) from exc
         for chunk in chunk_pcm(pcm_from_response_audio(audio)):
             yield chunk
+
+    async def stream(self, text: str, *, language: str) -> AsyncIterator[bytes]:
+        """Raw 16-bit PCM at TTS_SAMPLE_RATE_HZ as Sarvam produces it (HTTP stream). Audio starts before the whole
+        reply is synthesised."""
+        require_real_provider(ENABLE_REAL_VOICE_ENV, "SarvamTTS")
+        if language not in LANGUAGES:
+            raise InvalidRequest(f"unsupported language {language!r}")
+        if not text or len(text) > TEXT_MAX_CHARS:
+            raise InvalidRequest("text must be 1 to 2000 characters")
+        key = os.environ.get("SARVAM_API_KEY", "")
+        model = os.environ.get("SARVAM_TTS_MODEL", "")
+        if not key or not model:
+            raise ProviderUnavailable("Sarvam TTS is not configured (key or model missing)",
+                                      details={"reason": "not_configured"})
+        headers = {"api-subscription-key": key, "content-type": "application/json"}
+        body = {
+            "text": text,
+            "language_code": LANGUAGE_CODES[language],
+            "model": model,
+            "speaker": TTS_SPEAKER,
+            "pace": TTS_PACE,
+            "loudness": TTS_LOUDNESS,
+            "pitch": TTS_PITCH,
+            "output_audio_codec": "linear16",
+            "speech_sample_rate": TTS_SAMPLE_RATE_HZ,
+            "enable_preprocessing": TTS_PREPROCESS,
+        }
+        own_client = self._transport is not None
+        client = httpx.AsyncClient(transport=self._transport, timeout=self._timeout_s) if own_client else http_pool.shared_client()
+        try:
+            async with client.stream("POST", SARVAM_TTS_STREAM_URL, headers=headers, json=body, timeout=self._timeout_s) as response:
+                if response.status_code != 200:
+                    await response.aread()
+                    raise ProviderUnavailable(f"Sarvam TTS stream returned HTTP {response.status_code}",
+                                              details={"reason": "http_status", "status": response.status_code})
+                async for chunk in response.aiter_bytes():
+                    if chunk:
+                        yield chunk
+        except httpx.TimeoutException as exc:
+            raise RequestTimeout("Sarvam TTS stream timed out") from exc
+        except httpx.HTTPError as exc:
+            raise ProviderUnavailable("Sarvam TTS stream network error", details={"reason": "network"}) from exc
+        finally:
+            if own_client:
+                await client.aclose()

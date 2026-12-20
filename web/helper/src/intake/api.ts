@@ -6,6 +6,8 @@ import type { Extracted } from './mapping';
 export interface TurnResult {
   understood: string; reply: string; extracted: Extracted[]; signs: string[]; next_question: string | null; options: string[];
   urgent_108: boolean; ready_for_hospitals: boolean; dropped: number;
+  /** The reply in Tamil script, spoken for Tanglish turns (shown text stays as written). */
+  spoken_ta: string | null;
 }
 
 async function call(path: string, init: RequestInit, timeoutMs: number): Promise<Response | null> {
@@ -32,4 +34,10 @@ export async function postTranscribe(pcm: Uint8Array): Promise<string | null> {
 export async function postSpeak(text: string, language: 'en' | 'ta' | 'tanglish'): Promise<Blob | null> {
   const r = await call('/v2/intake/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, language }) }, 12000);
   return r ? r.blob() : null;
+}
+
+/** Streamed speech: raw 16-bit mono PCM at 24 kHz as it is produced. Null when the server cannot stream. */
+export async function postSpeakStream(text: string, language: 'en' | 'ta' | 'tanglish'): Promise<Response | null> {
+  const r = await call('/v2/intake/speak-stream', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, language }) }, 12000);
+  return r && r.body ? r : null;
 }

@@ -207,3 +207,9 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
 .gh-hosp-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 /* Fixed footer (Back / Continue) must not cover the last content line. */
 .gh-app:has(.gh-footer) .gh-main { padding-bottom: 200px; }
+
+/* Processing indicator shown while a voice input is transcribed and answered. */
+.gh-processing { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--gh-surface, #fff); font-weight: 600; }
+.gh-spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(0, 0, 0, .15); border-top-color: var(--gh-red, #D7263D); animation: gh-spin .8s linear infinite; }
+@keyframes gh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gh-spinner { animation-duration: 2.4s; } }

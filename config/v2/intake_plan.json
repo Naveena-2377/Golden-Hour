@@ -1,6 +1,6 @@
 {
   "version": "0.1-draft",
-  "status": "draft, clinical review pending (see docs/v2/intake/INTAKE_PLAN.md)",
+  "status": "draft, clinical review pending; Tamil and Tanglish question text is an unreviewed draft (see docs/v2/intake/INTAKE_PLAN.md)",
   "max_questions": 6,
   "languages": [
     "en",
@@ -15,7 +15,11 @@
         "three_plus",
         "unsure"
       ],
-      "text": "How many people are hurt?"
+      "text": "How many people are hurt?",
+      "text_by_language": {
+        "ta": "எத்தனை பேருக்கு காயம்?",
+        "tanglish": "Evlo per kaayam pattirukkanga?"
+      }
     },
     "awake": {
       "options": [
@@ -23,7 +27,11 @@
         "no",
         "unsure"
       ],
-      "text": "Is the person awake and responding?"
+      "text": "Is the person awake and responding?",
+      "text_by_language": {
+        "ta": "அவர் கண் விழித்து பதில் சொல்கிறாரா?",
+        "tanglish": "Avar mayangama irukkaara, kooppitta pathil sollaraa?"
+      }
     },
     "breathing": {
       "options": [
@@ -31,7 +39,11 @@
         "no",
         "unsure"
       ],
-      "text": "Is the person breathing normally?"
+      "text": "Is the person breathing normally?",
+      "text_by_language": {
+        "ta": "அவருக்கு மூச்சு சரியாக வருகிறதா?",
+        "tanglish": "Avarukku moochu sariyaa varudhaa?"
+      }
     },
     "canWalk": {
       "options": [
@@ -39,7 +51,11 @@
         "no",
         "unsure"
       ],
-      "text": "Can the person walk?"
+      "text": "Can the person walk?",
+      "text_by_language": {
+        "ta": "அவரால் நடக்க முடியுமா?",
+        "tanglish": "Avaraala nadakka mudiyumaa?"
+      }
     },
     "signs": {
       "multi": true,
@@ -58,7 +74,11 @@
         "none",
         "unsure"
       ],
-      "text": "Which of these are happening? (tiles T01 to T11, or none)"
+      "text": "Which of these are happening? (tiles T01 to T11, or none)",
+      "text_by_language": {
+        "ta": "இவற்றில் எது நடக்கிறது? தேர்ந்தெடுங்கள், இல்லையென்றால் எதுவுமில்லை.",
+        "tanglish": "Indha-la enna nadakkudhu? Select pannunga, illa-na none-ah thattunga."
+      }
     }
   },
   "situation_questions": {
@@ -69,7 +89,11 @@
         "unsure"
       ],
       "trigger": "head, helmet, skull, fell on head, hit head",
-      "text": "Did the head hit something hard? Is there bleeding from the ear, nose or mouth?"
+      "text": "Did the head hit something hard? Is there bleeding from the ear, nose or mouth?",
+      "text_by_language": {
+        "ta": "தலையில் அடி பட்டிருக்கிறதா? காது, மூக்கு, வாயில் இருந்து ரத்தம் வருகிறதா?",
+        "tanglish": "Thalaiyila adi padiruka? Kaadhu, mooku, vaai-la irundhu raththam varudhaa?"
+      }
     },
     "bleeding_amount": {
       "options": [
@@ -78,7 +102,11 @@
         "unsure"
       ],
       "trigger": "bleeding, blood, cut, wound",
-      "text": "How much bleeding is there, and is it stopping?"
+      "text": "How much bleeding is there, and is it stopping?",
+      "text_by_language": {
+        "ta": "ரத்தம் எவ்வளவு போகிறது? நிற்கிறதா?",
+        "tanglish": "Raththam evlo pokudhu, nikkudhaa?"
+      }
     },
     "chest_spread": {
       "options": [
@@ -87,7 +115,11 @@
         "unsure"
       ],
       "trigger": "chest pain, heart, chest",
-      "text": "Is the chest pain spreading to the arm, jaw or back?"
+      "text": "Is the chest pain spreading to the arm, jaw or back?",
+      "text_by_language": {
+        "ta": "நெஞ்சு வலி கை, தாடை அல்லது முதுகுக்கு பரவுகிறதா?",
+        "tanglish": "Nenju vali kai, thaadai illa mudhugukku poguthaa?"
+      }
     },
     "crash_mechanism": {
       "options": [
@@ -97,7 +129,11 @@
         "unsure"
       ],
       "trigger": "accident, crash, bike, lorry, car, thrown, trapped",
-      "text": "Was the person thrown out of the vehicle, or trapped?"
+      "text": "Was the person thrown out of the vehicle, or trapped?",
+      "text_by_language": {
+        "ta": "வண்டியிலிருந்து தூக்கி வீசப்பட்டாரா, அல்லது மாட்டிக்கொண்டாரா?",
+        "tanglish": "Vandiyila irundhu thookki veesappattaara, illa maatikittaara?"
+      }
     },
     "fracture": {
       "options": [
@@ -106,7 +142,11 @@
         "unsure"
       ],
       "trigger": "fracture, bone, leg, arm, broken",
-      "text": "Is a bone sticking out, or is the limb bent?"
+      "text": "Is a bone sticking out, or is the limb bent?",
+      "text_by_language": {
+        "ta": "எலும்பு வெளியே தெரிகிறதா, அல்லது கை கால் வளைந்திருக்கிறதா?",
+        "tanglish": "Elumbu veliya therukkudhaa, illa kai kaal valanjirukkaa?"
+      }
     },
     "burn_area": {
       "options": [
@@ -115,7 +155,11 @@
         "unsure"
       ],
       "trigger": "burn, fire, scald",
-      "text": "Roughly how much of the body is burnt?"
+      "text": "Roughly how much of the body is burnt?",
+      "text_by_language": {
+        "ta": "உடலில் எவ்வளவு பகுதி சுட்டிருக்கிறது?",
+        "tanglish": "Udambula evlo paguthi suttu irukku?"
+      }
     },
     "pregnancy_state": {
       "options": [
@@ -125,7 +169,11 @@
         "unsure"
       ],
       "trigger": "pregnant, pregnancy, baby, labour",
-      "text": "Is the person in labour, or bleeding?"
+      "text": "Is the person in labour, or bleeding?",
+      "text_by_language": {
+        "ta": "பிரசவ வலி இருக்கிறதா, அல்லது ரத்தம் வருகிறதா?",
+        "tanglish": "Prasava vali irukkaa, illa raththam varudhaa?"
+      }
     },
     "poison_detail": {
       "options": [
@@ -133,7 +181,11 @@
         "unsure"
       ],
       "trigger": "poison, tablets, drank, swallowed",
-      "text": "What was taken, and when?"
+      "text": "What was taken, and when?",
+      "text_by_language": {
+        "ta": "என்ன சாப்பிட்டார், எப்போது?",
+        "tanglish": "Enna saapittaaru, eppo?"
+      }
     },
     "fit_ongoing": {
       "options": [
@@ -142,7 +194,11 @@
         "unsure"
       ],
       "trigger": "fit, seizure, convulsion",
-      "text": "Is the fit still going on now?"
+      "text": "Is the fit still going on now?",
+      "text_by_language": {
+        "ta": "இப்போதும் வலிப்பு இருக்கிறதா?",
+        "tanglish": "Ippo kooda vali-ppu irukkaa?"
+      }
     }
   },
   "logistics": {

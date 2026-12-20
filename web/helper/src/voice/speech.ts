@@ -93,7 +93,10 @@ export function useSpeech(lang: Lang): SpeechState {
 
   const start = useCallback(() => {
     const C = recognitionCtor();
-    if (!C || recRef.current) return;
+    if (!C) return;
+    // A previous session whose end event has not arrived yet must not block a new one (second input).
+    const stale = recRef.current;
+    if (stale) { recRef.current = null; try { stale.abort(); } catch { /* already stopped */ } }
     const rec = new C();
     rec.lang = speechLangFor(langRef.current);
     rec.continuous = true;

@@ -11,7 +11,7 @@ import { TileGrid } from '../components/TileGrid';
 import { useCallSimulation } from '../components/CallSimulation';
 import { useLang, useT } from '../i18n';
 import { useSpeech } from '../voice/speech';
-import { ENGINE_KEY_FOR_Q, INTAKE_PLAN } from './plan';
+import { ENGINE_FIELDS, ENGINE_KEY_FOR_Q, INTAKE_PLAN } from './plan';
 import { engineUpdates, knownFor, mergeSigns, situationFacts, type Extracted } from './mapping';
 import { postTranscribe, postTurn } from './api';
 import { PcmRecorder } from './pcm';
@@ -34,7 +34,7 @@ function coreQuestion(answers: Answers): keyof Answers | null {
   return next ? ENGINE_KEY_FOR_Q[next] : null;
 }
 
-export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCoverage = false, onPickLandmark, onTransport }: {
+export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCoverage = false, onPickLandmark, onTransport, engineReady = false, onShowResult }: {
   answers: Answers; facts: Record<string, string>;
   onAnswer: (key: keyof Answers, value: Answers[keyof Answers]) => void;
   onFacts: (facts: Record<string, string>) => void;
@@ -42,6 +42,8 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
   offCoverage?: boolean; onPickLandmark?: () => void;
   /** Only when the bystander said it: "ambulance", "self" or "unsure". The app never asks it. */
   onTransport?: (value: string) => void;
+  /** The engine has the answers it needs (Red or complete). The page moves on once the model is also ready. */
+  engineReady?: boolean; onShowResult?: () => void;
 }) {
   const t = useT(); const lang = useLang(); const call = useCallSimulation();
   const speech = useSpeech(lang);
@@ -54,6 +56,8 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [speakOn, setSpeakOn] = useState(true);
+  const [notHeard, setNotHeard] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
   const recRef = useRef<PcmRecorder | null>(null);
   const historyRef = useRef<{ role: string; text: string }[]>([]);
   const answersRef = useRef(answers); answersRef.current = answers;
@@ -115,18 +119,24 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     }
     setModelQ(res.next_question && res.next_question !== 'transport' ? { id: res.next_question, options: res.options } : null);
     setUrgent(res.urgent_108);
+    setModelReady(res.ready_for_hospitals);
     setMessages((m) => [...m, ...(res.understood ? [{ role: 'bot' as const, text: `${t('intake.understood')} ${res.understood}` }] : []), { role: 'bot', text: res.reply }]);
     historyRef.current.push({ role: 'assistant', text: res.reply });
-    speakIfOn(res.reply);
+    speakIfOn(res.spoken_ta || res.reply);
   };
+
+  // Both the model and the engine must be ready before the page moves on.
+  useEffect(() => { if (engineReady && modelReady) onShowResult?.(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [engineReady, modelReady]);
 
   const choose = (value: string) => {
     if (!current) return;
     const qtext = current.kind === 'core' ? t(`${CORE_TITLE_KEY[current.id]}.title`) : lastBot;
-    if (current.kind === 'core') {
-      const key = current.id as keyof Answers;
-      onAnswer(key, value as never);                       // a tapped engine answer is kept even if the server is down
-      void sendTurn(`${qtext}: ${label(value)}`, { key, value: value as never });
+    // An engine question (casualties, awake, breathing, canWalk) asked by the model is answered the same way as a core one:
+    // the tapped value is kept for the engine and sent to the server as a known fact, so the model moves on.
+    const engineKey = ENGINE_FIELDS.find((k) => k === current.id);
+    if (engineKey) {
+      onAnswer(engineKey, value as never);                 // a tapped engine answer is kept even if the server is down
+      void sendTurn(`${qtext}: ${label(value)}`, { key: engineKey, value: value as never });
     } else {
       void sendTurn(`${qtext} ${label(value)}`);
     }
@@ -156,8 +166,10 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     const pcm = rec ? await rec.stop() : null;
     const serverText = pcm && pcm.byteLength > 0 ? await postTranscribe(pcm) : null;
     setBusy(false);
-    const finalText = (serverText ?? transcriptRef.current).trim();
-    if (finalText) void sendTurn(finalText);
+    // An empty server transcript is a result too: fall back to the browser's words, and say so if there are none.
+    const finalText = (serverText || transcriptRef.current || '').trim();
+    if (finalText) { setNotHeard(false); void sendTurn(finalText); }
+    else setNotHeard(true);
   };
 
   const sendTyped = () => { const v = text; setText(''); void sendTurn(v); };
@@ -185,6 +197,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
         </Notice>
       )}
       {offline && <Notice testId="intake-offline">{t('intake.offline')}</Notice>}
+      {notHeard && <Notice testId="intake-not-heard">{t('intake.notHeard')}</Notice>}
 
       <div className="gh-stack" style={{ alignItems: 'center' }}>
         <button type="button" data-testid="intake-mic" aria-pressed={micOn} aria-label={micStatus} onClick={() => void toggleMic()}
@@ -193,6 +206,12 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
           {micOn ? '■' : '🎙'}
         </button>
         <p className="gh-small" data-testid="intake-mic-status">{micStatus}</p>
+        {busy && (
+          <div className="gh-processing" role="status" data-testid="intake-processing">
+            <span className="gh-spinner" aria-hidden="true" />
+            <span>{t('intake.working')}</span>
+          </div>
+        )}
       </div>
 
       <section className="gh-card" aria-label={t('intake.conversation')} data-testid="intake-messages" aria-live="polite" style={{ maxHeight: 220, overflowY: 'auto' }}>
@@ -223,6 +242,10 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
       )}
       {!current && !busy && (
         <p className="gh-small" data-testid="intake-waiting">{t('intake.waiting')}</p>
+      )}
+
+      {engineReady && (
+        <PillButton variant="secondary" data-testid="intake-show-result" onClick={() => onShowResult?.()}>{t('intake.seeHospitals')}</PillButton>
       )}
 
       <form className="gh-stack" onSubmit={(e) => { e.preventDefault(); sendTyped(); }}>

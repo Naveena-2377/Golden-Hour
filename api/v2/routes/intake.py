@@ -13,7 +13,7 @@ import wave
 from typing import Any, Literal
 
 from fastapi import APIRouter, Request
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from core_v2.errors import InvalidRequest, ProviderUnavailable
@@ -110,6 +110,24 @@ async def post_intake_speak(body: SpeakRequest, request: Request) -> Response:
     if not pcm:
         raise ProviderUnavailable("speech returned no audio", details={"reason": "empty"})
     return Response(content=_wav(pcm, TTS_SAMPLE_RATE_HZ), media_type="audio/wav")
+
+
+@router.post("/v2/intake/speak-stream", summary="Reply as streamed raw PCM (24 kHz, 16-bit mono)")
+async def post_intake_speak_stream(body: SpeakRequest, request: Request) -> StreamingResponse:
+    """Audio starts as Sarvam produces it. A failure before the first byte is a normal JSON error (503)."""
+    _mock_refusal(request)
+    source = SarvamTTS().stream(body.text, language=body.language)
+    try:
+        first = await source.__anext__()
+    except StopAsyncIteration:
+        raise ProviderUnavailable("speech returned no audio", details={"reason": "empty"})
+
+    async def relay():
+        yield first
+        async for chunk in source:
+            yield chunk
+
+    return StreamingResponse(relay(), media_type="audio/pcm", headers={"X-Sample-Rate": str(TTS_SAMPLE_RATE_HZ)})
 
 
 @router.get("/v2/first-aid/cards/{card_id}", summary="One sourced English first-aid card (passages from the local source file)")

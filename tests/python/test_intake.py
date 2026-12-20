@@ -106,3 +106,25 @@ def test_reply_keeps_one_question_only():
     assert intake.one_question("Evlo per? Breathing normal-aa irukkaa?") == "Breathing normal-aa irukkaa?"
     assert intake.one_question("Avar moochu vaangudhaa illaya. Evlo per kaayam?") == "Avar moochu vaangudhaa illaya. Evlo per kaayam?"
     assert intake.one_question("108-ku ippo call pannunga. Awake-a irukkaara?") == "108-ku ippo call pannunga. Awake-a irukkaara?"
+
+
+def test_tanglish_question_uses_reviewed_plan_wording():
+    from core_v2.intake import approved_reply
+    out = {"reply": "Evlo per?", "next_question": "casualties", "options": ["one", "two", "three_plus", "unsure"]}
+    assert approved_reply(out, "tanglish")["reply"] == "Evlo per kaayam pattirukkanga?"
+    assert approved_reply(out, "ta")["reply"] == "எத்தனை பேருக்கு காயம்?"
+    assert approved_reply(out, "en")["reply"] == "Evlo per?"
+    no_question = {"reply": "Sariyaa puriyala.", "next_question": None, "options": []}
+    assert approved_reply(no_question, "tanglish")["reply"] == "Sariyaa puriyala."
+
+
+def test_tanglish_reply_is_spoken_in_tamil_script_and_shown_as_written():
+    from core_v2.intake import approved_reply
+    free = {"reply": "Sariyaa puriyala.", "spoken_ta": "சரியா புரியல.", "next_question": None, "options": []}
+    out = approved_reply(free, "tanglish")
+    assert out["reply"] == "Sariyaa puriyala." and out["spoken_ta"] == "சரியா புரியல."
+    asked = {"reply": "Evlo per?", "spoken_ta": None, "next_question": "casualties", "options": ["one"]}
+    out = approved_reply(asked, "tanglish")
+    assert out["reply"] == "Evlo per kaayam pattirukkanga?" and out["spoken_ta"] == "எத்தனை பேருக்கு காயம்?"
+    assert approved_reply(free, "en")["spoken_ta"] is None
+    assert approved_reply(free, "ta")["spoken_ta"] is None

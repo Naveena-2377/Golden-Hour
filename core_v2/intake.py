@@ -87,6 +87,8 @@ def tool_schema(plan: dict[str, Any] | None = None) -> dict[str, Any]:
             "properties": {
                 "understood": {"type": "string", "maxLength": 400},
                 "reply": {"type": "string", "maxLength": REPLY_MAX_CHARS},
+                # Optional: the same reply in Tamil script, used only for speech when the language is Tanglish.
+                "reply_ta": {"type": "string", "maxLength": REPLY_MAX_CHARS},
                 "extracted": {
                     "type": "array", "maxItems": 20,
                     "items": {
@@ -174,6 +176,7 @@ def validate_turn(out: Any, plan: dict[str, Any] | None = None) -> dict[str, Any
     return {
         "understood": str(out["understood"])[:400].strip(),
         "reply": one_question(out["reply"]),
+        "spoken_ta": (out["reply_ta"].strip()[:REPLY_MAX_CHARS] or None) if isinstance(out.get("reply_ta"), str) else None,
         "extracted": extracted,
         "signs": signs,
         "next_question": next_q,
@@ -200,9 +203,26 @@ async def run_turn(*, transcript: str, language: str, known: dict[str, Any], his
     long message) is asked for once more. Nothing is guessed: the second failure is raised as before."""
     kwargs = dict(transcript=transcript, language=language, known=known, history=history, transport=transport, timeout_s=timeout_s)
     try:
-        return await _run_turn_once(**kwargs)
+        out = await _run_turn_once(**kwargs)
     except InvalidModelOutput:
-        return await _run_turn_once(**kwargs)
+        out = await _run_turn_once(**kwargs)
+    return approved_reply(out, language)
+
+
+def approved_reply(out: dict[str, Any], language: str, plan: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Question lines use the reviewed wording from the plan, not the model's phrasing (its Tanglish varied and was often
+    improper). Tanglish is shown as written, and spoken in Tamil script (spoken_ta): Sarvam reads romanised Tamil badly,
+    while the same words in Tamil script come out clearly. English and Tamil are spoken as shown."""
+    qid = out.get("next_question")
+    entry = _all_questions(plan or load_plan()).get(qid, {}) if qid else {}
+    texts = entry.get("text_by_language") or {}
+    if language == "tanglish":
+        if qid and texts.get("tanglish"):
+            return {**out, "reply": texts["tanglish"], "spoken_ta": texts.get("ta") or out.get("spoken_ta")}
+        return {**out, "spoken_ta": out.get("spoken_ta")}
+    if language == "ta":
+        return {**out, "reply": texts.get("ta") or out["reply"] if qid else out["reply"], "spoken_ta": None}
+    return {**out, "spoken_ta": None}
 
 
 async def _run_turn_once(*, transcript: str, language: str, known: dict[str, Any], history: list[dict[str, str]],
