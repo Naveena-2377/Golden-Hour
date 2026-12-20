@@ -153,14 +153,8 @@ def _destination_rules(rules: Mapping[str, Any]) -> Mapping[str, Any]:
     return destination
 
 
-def _red_rules(rules: Mapping[str, Any]) -> tuple[int, frozenset[int], float]:
-    """Read red destination levels and the L1 distance threshold from rules."""
-    thresholds = rules.get("thresholds")
-    if not isinstance(thresholds, Mapping):
-        raise SelectionInputError("rules.thresholds must be an object")
-    max_km = _require_finite_non_negative(
-        thresholds.get("red_l1_max_km"), "rules.thresholds.red_l1_max_km"
-    )
+def _red_rules(rules: Mapping[str, Any]) -> tuple[int, frozenset[int]]:
+    """Read red destination levels from rules. No distance threshold is used."""
     red = _destination_rules(rules).get("red")
     if not isinstance(red, Mapping):
         raise SelectionInputError("rules.destination.red must be an object")
@@ -170,7 +164,7 @@ def _red_rules(rules: Mapping[str, Any]) -> tuple[int, frozenset[int], float]:
     stabilise_levels = _require_levels(
         red.get("stabilise_levels"), "rules.destination.red.stabilise_levels"
     )
-    return definitive_level, stabilise_levels, max_km
+    return definitive_level, stabilise_levels
 
 
 def _preferred_rules(rules: Mapping[str, Any], colour: str) -> tuple[str, frozenset[int]]:
@@ -475,22 +469,31 @@ def select(
 
     plan: list[dict[str, Any]] = []
     reason = "NONE"
+    stabilise: dict[str, Any] | None = None
 
     if colour == "red":
-        definitive_level, stabilise_levels, max_km = _red_rules(rules)
+        definitive_level, stabilise_levels = _red_rules(rules)
         definitive = frozenset({definitive_level})
-        near = _first(
-            ok, levels=definitive, max_metres=max_km * 1000
-        )
-        l1 = near or _first(ok, levels=definitive)
+        # Nearest Level 1 by road estimate (no distance cut-off), unless a stabilise
+        # hospital is reached sooner.
+        l1 = _first(ok, levels=definitive)
         stab = _first(ok, levels=stabilise_levels)
-        if near is not None:
-            plan, reason = [near], "L1_WITHIN_RANGE"
-        elif stab is not None and (l1 is None or stab["seconds"] < l1["seconds"]):
-            plan = [stab, l1] if l1 is not None else [stab]
-            reason = "STABILISE_FIRST" if l1 is not None else "NO_L1_FOUND"
-        elif l1 is not None:
-            plan, reason = [l1], "L1_NO_NEARER_OPTION"
+        if l1 is not None:
+            plan, reason = [l1], "L1_NEAREST"
+            if stab is not None and stab["seconds"] < l1["seconds"]:
+                # Same validated path as any second leg (missing h2h raises).
+                stab_leg, transfer_leg = _build_legs([stab, l1], pack, multiplier)
+                stabilise = {
+                    "hospital_id": stab["id"],
+                    "seconds": stab_leg["seconds"],
+                    "metres": stab_leg["metres"],
+                    "from": None,
+                    "status": "requires_protocol",
+                    "transfer": transfer_leg,
+                }
+        elif stab is not None:
+            # Fallback only when no Level 1 candidate exists at all.
+            plan, reason = [stab], "NO_L1_FOUND"
     else:
         preferred_ownership, preferred_levels = _preferred_rules(rules, colour)
         pick = _first(ok, levels=preferred_levels, ownership=preferred_ownership)
@@ -508,6 +511,7 @@ def select(
     legs = _build_legs(plan, pack, multiplier)
     return {
         "plan": legs,
+        "stabilise_option": stabilise,
         "alternatives": alternatives,
         "reason": reason,
         "skipped": skipped,

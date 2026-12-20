@@ -340,6 +340,9 @@ Maintain a scenario registry covering:
 
 ## 16. Current working-tree engine change versus this specification
 
+**Resolved 2026-12-19:** the proposed resolution below was implemented. See `docs/v2/14_ENGINE_PLAN.md`.
+
+
 The uncommitted change from the previous step removed `red_l1_max_km` and made Red selection pick the nearest Level 1 by road estimate, with a stabilise hospital chosen first when it is reached sooner.
 
 This conflicts with section 9. The sooner-by-time comparison is a clinical protocol choice that the specification reserves for approved protocols. Under it, P0420F now starts at H003 rather than H001.

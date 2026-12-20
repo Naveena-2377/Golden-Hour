@@ -29,16 +29,23 @@ def select(colour, point, pack, exceptions, now, period="day"):
             return c
 
     plan, reason = [], "NONE"
+    stabilise = None
     if colour == "red":
-        near = first({1}, max_m=cfg["thresholds"]["red_l1_max_km"] * 1000)
-        l1 = near or first({1}); stab = first({2, 3})
-        if near:
-            plan, reason = [near], "L1_WITHIN_RANGE"
-        elif stab and (l1 is None or stab["seconds"] < l1["seconds"]):
-            plan = [stab, l1] if l1 else [stab]
-            reason = "STABILISE_FIRST" if l1 else "NO_L1_FOUND"
-        elif l1:
-            plan, reason = [l1], "L1_NO_NEARER_OPTION"
+        # Nearest Level 1 by road estimate (no distance cut-off), unless a stabilise
+        # hospital is reached sooner.
+        l1 = first({1}); stab = first({2, 3})
+        if l1:
+            plan, reason = [l1], "L1_NEAREST"
+            if stab and stab["seconds"] < l1["seconds"]:
+                s_h2h, m_h2h = pack["h2h"][stab["id"]][l1["id"]]
+                stabilise = {"hospital_id": stab["id"], "seconds": stab["seconds"],
+                             "metres": stab["metres"], "from": None,
+                             "status": "requires_protocol",
+                             "transfer": {"hospital_id": l1["id"],
+                                          "seconds": round(s_h2h * mult),
+                                          "metres": m_h2h, "from": stab["id"]}}
+        elif stab:
+            plan, reason = [stab], "NO_L1_FOUND"
     else:
         lv = {2, 3} if colour == "yellow" else {1, 2, 3}
         pick = first(lv, "gov") or first(None, "gov") or first()
@@ -51,7 +58,8 @@ def select(colour, point, pack, exceptions, now, period="day"):
         else:
             s, m = pack["h2h"][plan[0]["id"]][c["id"]]
             legs.append({"hospital_id": c["id"], "seconds": round(s * mult), "metres": m, "from": plan[0]["id"]})
-    return {"plan": legs, "alternatives": alts, "reason": reason, "skipped": skipped}
+    return {"plan": legs, "alternatives": alts, "reason": reason, "skipped": skipped,
+            "stabilise_option": stabilise}
 
 
 if __name__ == "__main__":

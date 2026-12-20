@@ -6,6 +6,23 @@
 - **Runtime effect:** none. `config/rules.yaml` stays `status: draft`, the rule engine stays labelled `MOCK RULE, NOT CLINICAL`, and the app stays in demo mode. Nothing in this document changes behaviour.
 - **Destination authority:** the app gives advice only. The receiving hospital and the emergency professionals on scene and at 108 retain destination authority (TN 108 model: the ambulance team and the Emergency Response Centre doctor decide). The app never authorises transport.
 
+## 0. Project decisions applied (2026-12-19) and what changed in code
+
+Decisions from the project owner, recorded here with the change made:
+
+| Issue | Decision | Change made |
+|---|---|---|
+| Fixed distance and time thresholds | Remove unsupported thresholds from proposed clinical logic. Engineering search limits may be defined separately. | **Done.** `red_l1_max_km` removed from `config/rules.yaml`, `packages/engine/src/select.ts`, `pipeline/select.py`, `pipeline/pack.py` (validator), `contracts/vectors/reference_select.py`, the parity generator, and the pack fixtures (`contracts/fixtures/pack.sample.json`, `data/out/packs/corridor-x/2026.12.1.json`; manifests updated to the new bytes). The validator now rejects the old key. Stabilise scenario durations (30/120 min) are unchanged and remain labelled engineering what-if scenarios in `config/speeds.yaml`, not clinical rules. |
+| Hospital selection | Capability-first matching and road travel estimates, in demo mode. | **Partly done.** Red now picks the nearest Level 1 by road estimate with no distance cut-off. A stabilise hospital (levels 2/3) is used first only when road estimate says it is reached sooner, and only if one exists. **Not done:** capability-first matching. The pack has no per-hospital capability data (all capability claims are unverified), so there is nothing to match on. Adding that needs a data schema decision (see section 6). |
+| Injury assessment gaps | Document and prepare evidence-backed draft corrections for clinical review. | **Documented and drafted, not applied** (frontend frozen). See section 2, CQ-04, and section 7. |
+| `is_emergency` flag | Treat as a facility attribute, not proof of treatment suitability. | **Done in logic:** the destination rule no longer uses `is_emergency` (the engine never read it; the pipeline gap analysis label is updated in section 6). **Frontend strings still say "designated" for it** (see section 4). |
+| Clinical approval | Remains pending without blocking prototype development. | Unchanged. Nothing is marked approved. |
+| Frontend | Keep frozen. | **Not changed.** Required frontend changes are listed in section 4. |
+
+**Current Red behaviour (2026-12-19, implemented):** the plan is the nearest Level 1 hospital by road estimate. A Level 2/3 hospital reached sooner is reported as `stabilise_option` with `status: "requires_protocol"`, including its validated transfer leg to the Level 1 hospital. It is never selected automatically. Example, P0420F (day): plan H001 (1320 s); option H003 (300 s), transfer to H001 (1400 s). This is the rule that a clinician must decide (CQ-02).
+
+**Reason codes:** `L1_NEAREST` (Level 1 plan), `NO_L1_FOUND` (fallback when no Level 1 candidate exists), `PREFERRED` (Yellow and Green), `NONE`. `L1_WITHIN_RANGE`, `STABILISE_FIRST` and `L1_NO_NEARER_OPTION` are retired.
+
 ## 1. Sources
 
 Accessed 2026-12-19 from this environment. Locally saved copies were checked by text extraction.
@@ -30,14 +47,14 @@ Each row gives the draft proposal. "Evidence" says what the source supports. Con
 - **Current packet default:** 20 km (`red_l1_max_km`). Packet says official range 20–30.
 - **Evidence:** No accessible source gives a km threshold. S2 (which the packet cites) is not reachable. S3 describes nearest hospital with required facilities, not distance. S4 gives no distance rule.
 - **Draft proposal:** Do not select a distance as a clinical rule. Keep the 20 km value as a **demonstration-only default**, labelled "unsourced demo threshold". Propose replacing it with a capability-first rule: nearest hospital that has the required, verified capability, with distance used only as a tie-breaker. Drop the "official range 20–30" wording until S2 is read.
-- **Status:** UNRESOLVED. Needs S2 read (when reachable) and a clinician decision.
+- **Status (2026-12-19 decision):** the distance value is removed from clinical logic as directed. The nearest Level 1 is chosen by road estimate. Whether any distance rule should exist is a clinician question, not an engineering default. Needs S2 read (when reachable) and a clinician decision.
 
 ### CQ-02: Stabilise-then-transfer scenarios (OQ-5: 30 and 120 minutes?)
 
 - **Packet default:** show both 30 and 120 minutes.
 - **Evidence:** No accessible source gives these thresholds. S1 says staged transfer is clinical judgment and discusses in-hospital time to CT and intervention, not inter-hospital time.
 - **Draft proposal:** Keep both values as demo-only labels. Add "clinician to define" text. Do not present either as a standard.
-- **Status:** UNRESOLVED. Needs clinician decision.
+- **Status (2026-12-19 decision):** the 30/120 minute values are not used by any clinical rule. They remain engineering what-if scenarios in the gap analysis only. Clinician decision still needed on whether staged transfer should exist at all.
 
 ### CQ-03: Two or more injured is always Red (OQ-6a)
 
@@ -93,6 +110,13 @@ Each row gives the draft proposal. "Evidence" says what the source supports. Con
 
 ## 4. Frontend changes required (recorded only, not implemented)
 
+Changes caused by this decision that the frozen frontend does not yet reflect:
+- `web/helper/src/i18n/v2.ts` string `reason.L1_WITHIN_RANGE` must be renamed to `reason.L1_NEAREST` with new wording (no range check exists).
+- `lib/evidence.ts`: "designated" wording for `is_emergency` should say "facility flag, not treatment suitability".
+- Show `stabilise_option` as a separate, labelled option ("requires professional decision"), with its transfer time. It must not look like the plan.
+- The frozen test `web/helper/test/app.flow.test.tsx` "Red at km 80 shows the staged plan" expects the old stabilise-first plan; it needs updating when the frontend is unfrozen.
+
+
 Per the paste, frontend work is not resumed. These changes are recorded for later:
 
 1. Add a Q4 tile for **penetrating wound to neck** (CQ-04), and review T04–T06 against S4 Step Two.
@@ -108,3 +132,29 @@ Per the paste, frontend work is not resumed. These changes are recorded for late
 4. Verified capability data for each hospital (CQ-06, CQ-11) before any ranking is shown as fact.
 
 **No row above is approved.** Until a named clinician records a decision, every row remains draft and the app remains in demo mode.
+
+## 6. Engineering follow-ups (not clinical approvals)
+
+1. **Capability-first matching (not built).** Each hospital needs a per-capability record (`emergency`, `surgery`, `ct`, `blood`) with its own source and verification status. Today the pack carries only `is_emergency`, `level` and `ownership`, and the sources do not verify capabilities. Proposed schema: `capabilities: {<name>: {status: documented|unknown|conflicting, source, source_date}}`, with unknown never treated as available. Needs a schema decision and data work before ranking can use it.
+2. **`is_emergency` label.** `pipeline/gap.py` docstring updated: the flag is a facility attribute used only as the gap-analysis reference point. Frontend wording still needs change (section 4).
+3. **Search limits.** Any candidate search radius used to build packs is an engineering limit, defined separately from clinical rules. None has been added in this change.
+
+## 7. Injury assessment gap corrections (drafts, not applied)
+
+Source for each draft: S4 (CDC field triage, highest-level anatomic criteria). These are drafts for clinician review. They are **not** applied in the frontend (frozen).
+
+| Draft ID | Current packet wording | Gap against S4 | Draft correction for review |
+|---|---|---|---|
+| T06 (neck) | "Neck hurt and bleeding" | Misses penetrating neck wounds that are not bleeding | Keep T06. Add **T12 penetrating neck wound** (any penetrating wound to the neck). |
+| T04/T05 | Deep head wound; deep wound or hard blow to chest or belly | Penetrating wounds to head/torso covered; blunt head and torso injuries are partly covered | Clinician to confirm T04/T05 wording against S4 Step Two. |
+| Limbs (new) | Not covered | S4 treats penetrating wounds to extremities proximal to elbow or knee as highest level | Add **T13 penetrating wound to arm or leg above elbow or knee**. |
+| Pelvis | T07 "hip, pelvis or thigh badly hurt" | S4 lists pelvic fracture as highest level | Clinician to confirm T07 covers pelvic fracture explicitly. |
+| Paralysis | T10 covers inability to move a body part | S4 lists paralysis; T10 is limb-focused | Clinician to confirm whether spinal paralysis needs its own tile. |
+
+These draft tiles change the Q4 list, which is frontend work and is therefore frozen. They are recorded here only.
+
+## 8. Clinician questions added
+
+- Is "any penetrating neck wound" the correct Red trigger, given that neck pain alone is excluded?
+- Should the stabilise-first comparison (road estimate, Level 2/3 before Level 1) exist at all? It replaced the distance rule.
+- Is a private Level 2 hospital (H003 in the sample pack) an acceptable stabilise destination? The packet does not restrict ownership for Red.

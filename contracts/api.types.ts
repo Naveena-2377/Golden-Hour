@@ -6,8 +6,7 @@ export type Capability = 'emergency' | 'surgery' | 'ct' | 'blood';
 export type Ownership = 'gov' | 'private';
 export type Verification = 'designated_not_verified' | 'verified_recent' | 'stale';
 export type SelectReason =
-  | 'L1_WITHIN_RANGE' | 'STABILISE_FIRST' | 'L1_NO_NEARER_OPTION'
-  | 'NO_L1_FOUND' | 'PREFERRED' | 'NONE';
+  | 'L1_NEAREST' | 'NO_L1_FOUND' | 'PREFERRED' | 'NONE';
 
 // ---- data pack ----
 export interface LocalizedText { en: string; ta: string }
@@ -87,8 +86,16 @@ export interface SelectInput {
 }
 export interface PlanLeg { hospital_id: string; seconds: number; metres: number; from: string | null }
 export interface SkippedHospital { hospital_id: string; capability: Capability; until_ts: string }
+/** A stabilisation hospital reached sooner than the Level 1 plan. Never selected automatically. */
+export interface StabiliseOption {
+  hospital_id: string; seconds: number; metres: number; from: null;
+  status: 'requires_protocol';
+  /** Validated hospital-to-hospital leg to the Level 1 plan hospital (h2h). */
+  transfer: PlanLeg;
+}
 export interface SelectResult {
   plan: PlanLeg[]; alternatives: string[]; reason: SelectReason; skipped: SkippedHospital[];
+  stabilise_option: StabiliseOption | null;
 }
 export interface SnapResult {
   status: 'fixed' | 'off_coverage' | 'need_manual';

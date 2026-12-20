@@ -127,10 +127,15 @@ def main() -> None:
             ],
         ),
         case(
-            "rules_threshold_changes_plan",
+            "red_nearest_level1_without_distance_cutoff",
             "red",
             "P0420F",
-            [{"path": "rules.thresholds.red_l1_max_km", "value": 10}],
+            [
+                {
+                    "path": "points.0.cands",
+                    "value": [["H001", 2400, 90000]],
+                },
+            ],
         ),
         case(
             "yellow_prefers_private_l2",
@@ -159,7 +164,6 @@ def main() -> None:
             "red",
             "P0420F",
             [
-                {"path": "rules.thresholds.red_l1_max_km", "value": 10},
                 {"path": "rules.destination.red.stabilise_levels", "value": [3]},
             ],
         ),

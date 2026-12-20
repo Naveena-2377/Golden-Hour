@@ -3,6 +3,8 @@
 Planning metric (PRD section 12 / architecture 9.6)::
 
     emergency = nearest reachable hospital with is_emergency = 1
+              (is_emergency is a facility attribute, not proof of treatment
+               suitability; it is used only as this analysis's reference point)
     suitable  = Red: nearest reachable designated Level 1 meeting required caps
                 Yellow/Green: nearest reachable hospital in the preferred
                 ownership/level group meeting required caps

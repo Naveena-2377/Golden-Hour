@@ -29,7 +29,6 @@
     "approved_by": null,
     "approved_on": null,
     "thresholds": {
-      "red_l1_max_km": 20,
       "off_corridor_m": 1000,
       "gps_max_error_m": 500,
       "stale_data_days": 90

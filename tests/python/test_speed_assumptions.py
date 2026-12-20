@@ -158,11 +158,15 @@ def test_select_applies_period_multiplier_to_second_leg_once(pack):
     pack["speed"]["night"] = 2.0
     point = next(p for p in pack["points"] if p["id"] == "P0800F")
     result = select("red", point, pack, [], "2026-12-16T12:00:00Z", "day")
-    # P0800F stabilises at H002 then transfers to H001 via stored h2h (1500s).
-    assert result["reason"] == "STABILISE_FIRST"
-    assert result["plan"][0]["hospital_id"] == "H002"
-    assert result["plan"][0]["seconds"] == 900  # 600 * 1.5
-    assert result["plan"][1] == {
+    # Plan is the Level 1 hospital; the stabilise hospital H002 is an option whose
+    # transfer to H001 uses the stored h2h (1500s). The multiplier applies once.
+    assert result["reason"] == "L1_NEAREST"
+    assert result["plan"][0]["hospital_id"] == "H001"
+    assert result["plan"][0]["seconds"] == 4050  # 2700 * 1.5
+    option = result["stabilise_option"]
+    assert option["hospital_id"] == "H002"
+    assert option["seconds"] == 900  # 600 * 1.5
+    assert option["transfer"] == {
         "hospital_id": "H001",
         "from": "H002",
         "seconds": 2250,  # 1500 * 1.5, applied exactly once
@@ -171,8 +175,8 @@ def test_select_applies_period_multiplier_to_second_leg_once(pack):
     night_result = select(
         "red", point, pack, [], "2026-12-16T12:00:00Z", "night"
     )
-    assert night_result["plan"][0]["seconds"] == 1200  # 600 * 2.0
-    assert night_result["plan"][1]["seconds"] == 3000  # 1500 * 2.0
+    assert night_result["stabilise_option"]["seconds"] == 1200  # 600 * 2.0
+    assert night_result["stabilise_option"]["transfer"]["seconds"] == 3000  # 1500 * 2.0
 
     pack["speed"]["day"] = 0
     with pytest.raises(SelectionInputError, match="finite positive"):

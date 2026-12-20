@@ -50,11 +50,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 2,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 700,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H004"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -103,22 +116,30 @@
       "expected": {
         "plan": [
           {
-            "hospital_id": "H002",
-            "seconds": 3,
-            "metres": 7000,
+            "hospital_id": "H001",
+            "seconds": 1350,
+            "metres": 41000,
             "from": null
-          },
-          {
+          }
+        ],
+        "stabilise_option": {
+          "hospital_id": "H002",
+          "seconds": 3,
+          "metres": 7000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
             "hospital_id": "H001",
             "seconds": 5,
             "metres": 24000,
             "from": "H002"
           }
-        ],
+        },
         "alternatives": [
+          "H002",
           "H004"
         ],
-        "reason": "STABILISE_FIRST",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -167,6 +188,7 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [
           "H001",
           "H002"
@@ -210,10 +232,23 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H002",
+          "seconds": 480,
+          "metres": 6000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1500,
+            "metres": 24000,
+            "from": "H002"
+          }
+        },
         "alternatives": [
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -246,25 +281,34 @@
       "expected": {
         "plan": [
           {
-            "hospital_id": "H002",
-            "seconds": 480,
-            "metres": 6000,
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 20001,
             "from": null
-          },
-          {
+          }
+        ],
+        "stabilise_option": {
+          "hospital_id": "H002",
+          "seconds": 480,
+          "metres": 6000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
             "hospital_id": "H001",
             "seconds": 1500,
             "metres": 24000,
             "from": "H002"
           }
+        },
+        "alternatives": [
+          "H002"
         ],
-        "alternatives": [],
-        "reason": "STABILISE_FIRST",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
     {
-      "name": "rules_threshold_changes_plan",
+      "name": "red_nearest_level1_without_distance_cutoff",
       "input": {
         "colour": "red",
         "point_id": "P0420F",
@@ -273,31 +317,29 @@
         "exceptions": [],
         "mutations": [
           {
-            "path": "rules.thresholds.red_l1_max_km",
-            "value": 10
+            "path": "points.0.cands",
+            "value": [
+              [
+                "H001",
+                2400,
+                90000
+              ]
+            ]
           }
         ]
       },
       "expected": {
         "plan": [
           {
-            "hospital_id": "H003",
-            "seconds": 300,
-            "metres": 3500,
-            "from": null
-          },
-          {
             "hospital_id": "H001",
-            "seconds": 1400,
-            "metres": 22000,
-            "from": "H003"
+            "seconds": 2400,
+            "metres": 90000,
+            "from": null
           }
         ],
-        "alternatives": [
-          "H002",
-          "H004"
-        ],
-        "reason": "STABILISE_FIRST",
+        "stabilise_option": null,
+        "alternatives": [],
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -330,6 +372,7 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [
           "H002",
           "H001"
@@ -367,6 +410,7 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [
           "H002",
           "H001"
@@ -385,10 +429,6 @@
         "exceptions": [],
         "mutations": [
           {
-            "path": "rules.thresholds.red_l1_max_km",
-            "value": 10
-          },
-          {
             "path": "rules.destination.red.stabilise_levels",
             "value": [
               3
@@ -399,23 +439,30 @@
       "expected": {
         "plan": [
           {
-            "hospital_id": "H002",
-            "seconds": 480,
-            "metres": 6000,
+            "hospital_id": "H001",
+            "seconds": 1320,
+            "metres": 18400,
             "from": null
-          },
-          {
+          }
+        ],
+        "stabilise_option": {
+          "hospital_id": "H002",
+          "seconds": 480,
+          "metres": 6000,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
             "hospital_id": "H001",
             "seconds": 1500,
             "metres": 24000,
             "from": "H002"
           }
-        ],
+        },
         "alternatives": [
           "H003",
-          "H004"
+          "H002"
         ],
-        "reason": "STABILISE_FIRST",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -460,6 +507,7 @@
       },
       "expected": {
         "plan": [],
+        "stabilise_option": null,
         "alternatives": [],
         "reason": "NONE",
         "skipped": [
@@ -513,11 +561,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H004"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": [
           {
             "hospital_id": "H002",
@@ -561,8 +622,9 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -583,6 +645,7 @@
       },
       "expected": {
         "plan": [],
+        "stabilise_option": null,
         "alternatives": [],
         "reason": "NONE",
         "skipped": []
@@ -618,6 +681,7 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [],
         "reason": "PREFERRED",
         "skipped": []
@@ -650,11 +714,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -685,11 +762,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -727,11 +817,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H004"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": [
           {
             "hospital_id": "H002",
@@ -775,11 +878,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H004"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": [
           {
             "hospital_id": "H002",
@@ -816,11 +932,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -851,6 +980,7 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [
           "H003",
           "H001"
@@ -886,11 +1016,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -921,11 +1064,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     },
@@ -1230,6 +1386,7 @@
             "from": null
           }
         ],
+        "stabilise_option": null,
         "alternatives": [
           "H101",
           "H102"
@@ -1283,11 +1440,24 @@
             "from": null
           }
         ],
+        "stabilise_option": {
+          "hospital_id": "H003",
+          "seconds": 300,
+          "metres": 3500,
+          "from": null,
+          "status": "requires_protocol",
+          "transfer": {
+            "hospital_id": "H001",
+            "seconds": 1400,
+            "metres": 22000,
+            "from": "H003"
+          }
+        },
         "alternatives": [
           "H003",
           "H002"
         ],
-        "reason": "L1_WITHIN_RANGE",
+        "reason": "L1_NEAREST",
         "skipped": []
       }
     }
