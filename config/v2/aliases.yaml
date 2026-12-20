@@ -86,3 +86,12 @@ registry_facility_types:
   - {registry_type: Centre, registry_specify: "", facility_type: other, status: proposed}
   - {registry_type: Any other, registry_specify: "", facility_type: other, status: proposed}
   - {registry_type: Dental, registry_specify: "", facility_type: other, status: proposed, note: "Listed in the task as a registry type. registry_link.py currently maps an unrecognised type to unknown; reconcile in the importer, not here."}
+
+# Source-code variants used by external knowledge-base files. Targets must be catalogue codes.
+# Decision (2026-12-20, engineering lead): "ct_scanner" and "mri_scanner" are the same capability
+# as "ct" and "mri" (capabilities.yaml: use ct, not ct_scanner). total_beds is a capacity count,
+# not a capability, and obstetrics has no unambiguous catalogue code, so both stay unmapped.
+source_code_aliases:
+  - {source_code: ct_scanner, target: ct, status: proposed, basis: "capabilities.yaml: use ct, not ct_scanner"}
+  - {source_code: mri_scanner, target: mri, status: proposed, basis: "same capability as mri"}
+  - {source_code: portable_xray, target: xray, status: proposed, basis: "portable X-ray is an X-ray capability"}

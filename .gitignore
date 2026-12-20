@@ -16,7 +16,7 @@ data/osrm/
 coverage/
 MY Execution Plan.md
 M2 Context Notes.md
-# demo-001 statewide release: SQLite file is ~99 MB (> 40 MB). Rebuild with scripts/v2/build_statewide_release.py
+# statewide-001 statewide release: SQLite file is ~99 MB (> 40 MB). Rebuild with scripts/v2/build_statewide_release.py
 data/statewide/releases/*/*.db
 
 # Downloaded enrichment sources with unresolved redistribution permission: local only, never committed.
@@ -39,3 +39,6 @@ data/out/*.db-journal
 
 # State boundary source files (Natural Earth, public domain; local copy only).
 data/raw/boundaries/
+data/statewide/raw/bulk/
+data/statewide/staging/
+data/statewide/raw/bulk/
