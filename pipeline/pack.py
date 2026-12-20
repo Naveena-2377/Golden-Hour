@@ -24,6 +24,7 @@ from typing import Any
 
 from ._common import (
     DEFAULT_PACK_DIR,
+    candidate_coords_allowed,
     ROOT,
     VALID_CAPABILITIES,
     VALID_CATEGORIES,
@@ -650,7 +651,7 @@ def _validate_db_gates(conn: sqlite3.Connection, pack: Mapping[str, Any]) -> Non
         ).fetchone()
         if row is None:
             _fail(f"pack hospital {hospital_id} does not exist in the database")
-        if not row["coords_checked"]:
+        if not row["coords_checked"] and not candidate_coords_allowed():
             _fail(f"pack hospital {hospital_id} has unchecked coordinates")
         if row["source_id"] is None or not row["source_name"]:
             _fail(f"pack hospital {hospital_id} has no source provenance")

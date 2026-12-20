@@ -301,6 +301,18 @@ def load_rules(
     return config
 
 
+CANDIDATE_COORDS_ENV = "GOLDEN_ALLOW_CANDIDATE_COORDS"
+
+
+def candidate_coords_allowed() -> bool:
+    """Opt-in only: allow hospitals whose coordinates are OSM candidates (coords_checked=0).
+
+    Default is off, so the production gate is unchanged. When set to 1, packs and routes
+    may include unchecked hospitals; the pack keeps its designated_not_verified status.
+    """
+    return os.environ.get(CANDIDATE_COORDS_ENV) == "1"
+
+
 def load_hospitals(
     conn: sqlite3.Connection, *, gated: bool = True
 ) -> list[dict[str, Any]]:
@@ -331,7 +343,7 @@ def load_hospitals(
         if level is not None and level not in VALID_LEVELS:
             raise DataError(f"hospital {row['id']} has invalid level {level!r}")
         if gated:
-            if not row["coords_checked"] or row["source_id"] is None:
+            if (not row["coords_checked"] and not candidate_coords_allowed()) or row["source_id"] is None:
                 continue
             if level is None:
                 continue

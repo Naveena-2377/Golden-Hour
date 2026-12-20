@@ -118,3 +118,30 @@ describe('handover and close', () => {
     for (const e of s.record) expect(e).not.toMatch(/lat|lon|\d+\.\d{3,}/);
   });
 });
+
+describe('entrance or gate (handover driver view)', () => {
+  const toHandover = () => run(fresh(), { type: 'START', incident: INC }, { type: 'CONTINUE_DETAILS' }, { type: 'CHOOSE_WAY', way: 'way1' }, { type: 'OPEN_HANDOVER' });
+
+  it('starts empty, meaning not recorded', () => {
+    expect(fresh().entrance).toBe('');
+  });
+
+  it('SET_ENTRANCE stores the text in state and does not write it to the event log', () => {
+    const before = toHandover();
+    const s = run(before, { type: 'SET_ENTRANCE', text: 'Gate 2, casualty entrance' });
+    expect(s.entrance).toBe('Gate 2, casualty entrance');
+    expect(s.record).toEqual(before.record);
+    expect(s.record.join(' ')).not.toContain('Gate 2');
+  });
+
+  it('caps the entrance at 80 characters', () => {
+    const s = run(toHandover(), { type: 'SET_ENTRANCE', text: 'x'.repeat(120) });
+    expect(s.entrance).toHaveLength(80);
+  });
+
+  it('clearing the text returns to not recorded, and RESET clears it', () => {
+    const set = run(toHandover(), { type: 'SET_ENTRANCE', text: 'Gate 1' });
+    expect(run(set, { type: 'SET_ENTRANCE', text: '' }).entrance).toBe('');
+    expect(run(set, { type: 'RESET' }).entrance).toBe('');
+  });
+});

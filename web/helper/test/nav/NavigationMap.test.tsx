@@ -51,14 +51,15 @@ describe('NavigationMap', () => {
     expect(path!.getAttribute('stroke-linecap')).toBe('round');
   });
 
-  it('shows the MOCK ROUTE chip when the route is a mock', () => {
-    render(<NavigationMap {...base} route={{ coordinates: [[80.0, 12.9], [80.05, 12.95]], engine: 'mock' }} />);
-    expect(screen.getByText(/MOCK ROUTE/)).toBeTruthy();
+  it('draws no route line when the route is unavailable', () => {
+    const { container } = render(<NavigationMap {...base} route={{ coordinates: [], engine: 'unavailable' }} />);
+    expect(container.querySelector('path[stroke="#222222"]')).toBeNull();
+    expect(screen.queryByText(/MOCK/)).toBeNull();
   });
 
-  it('shows no MOCK ROUTE chip for a real OSRM route', () => {
-    render(<NavigationMap {...base} />);
-    expect(screen.queryByText(/MOCK ROUTE/)).toBeNull();
+  it('draws no route line when no route is given', () => {
+    const { container } = render(<NavigationMap {...base} route={null} />);
+    expect(container.querySelector('path[stroke="#222222"]')).toBeNull();
   });
 
   it('recenter button calls onRecenter', () => {

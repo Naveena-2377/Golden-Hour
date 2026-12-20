@@ -12,14 +12,12 @@ export function HomeScreen({ onStart, onFindHospitals, staleDays }: { onStart: (
   return (
     <Shell screen="HOME" hideLang>
       <section className="gh-hero" aria-label={t('landing.brand')} data-testid="landing-hero">
-        <div className="gh-hero__text">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontWeight: 700, fontSize: 18 }}>{t('landing.brand')}</span>
-            <LangSelect />
-          </div>
-          <h1 className="gh-display" style={{ marginTop: 22 }}>{t('landing.headline')}</h1>
-          <p className="gh-muted" style={{ marginTop: 12, maxWidth: 300, fontSize: 15 }}>{t('landing.sub')}</p>
+        <div className="gh-hero__bar">
+          <span className="gh-wordmark">{t('landing.brand')}</span>
+          <LangSelect />
         </div>
+        <h1 className="gh-display">{t('landing.headline')}</h1>
+        <p className="gh-hero__sub">{t('landing.sub')}</p>
       </section>
       <PillButton variant="red" data-testid="start" onClick={onStart}>
         {t('landing.start')}<IconArrow size={20} />
@@ -28,12 +26,12 @@ export function HomeScreen({ onStart, onFindHospitals, staleDays }: { onStart: (
         <button type="button" className="gh-tile-card" data-testid="home-call-108" onClick={() => call({ kind: '108' })}>
           <span style={{ color: 'var(--gh-red)' }}><IconPhone size={26} /></span>
           <span>{t('landing.call108')}</span>
-          <span className="gh-small" style={{ fontWeight: 400 }}>{t('landing.call108Sub')}</span>
+          <span className="gh-small" style={{ fontWeight: 400, fontSize: 14 }}>{t('landing.call108Sub')}</span>
         </button>
         <button type="button" className="gh-tile-card" data-testid="home-find-hospitals" onClick={onFindHospitals}>
           <span><IconHospital size={26} /></span>
           <span>{t('landing.findHospitals')}</span>
-          <span className="gh-small" style={{ fontWeight: 400 }}>{t('landing.findSub')}</span>
+          <span className="gh-small" style={{ fontWeight: 400, fontSize: 14 }}>{t('landing.findSub')}</span>
         </button>
       </div>
       <p className="gh-small" data-testid="scene-safety">{t('landing.safety')}</p>

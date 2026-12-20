@@ -12,7 +12,8 @@ export interface NavigationControlsProps {
   accuracyWarning: boolean;
   lastFixAgeS: number | null;
   offlineFallback: boolean;
-  routeIsMock: boolean;
+  /** True when no road route could be obtained (nothing drawn, no ETA). */
+  routeUnavailable: boolean;
   rerouting: boolean;
 }
 
@@ -32,7 +33,7 @@ export function NavigationControls(p: NavigationControlsProps) {
   if (p.gpsStatus === 'denied' || p.permission === 'denied') banners.push(navT(p.lang, 'deniedBanner'));
   if (p.stale) banners.push(navT(p.lang, 'staleBanner'));
   if (p.offlineFallback) banners.push(navT(p.lang, 'offlineBanner'));
-  if (p.routeIsMock) banners.push(navT(p.lang, 'roadUnavailableBanner'));
+  if (p.routeUnavailable) banners.push(navT(p.lang, 'roadUnavailableBanner'));
   if (p.rerouting) banners.push(navT(p.lang, 'rerouting'));
 
   const accuracyLine = p.accuracyM === null

@@ -45,7 +45,7 @@ describe('landing screen', () => {
     expect(screen.queryByTestId('sim-dialog')).toBeNull();
   });
 
-  it('Find Hospitals lists the demo hospitals with evidence labels and no live claims', async () => {
+  it('Find Hospitals lists the pack hospitals with evidence labels and no live claims', async () => {
     render(<App />);
     await screen.findByTestId('start');
     fireEvent.click(screen.getByTestId('home-find-hospitals'));
@@ -54,7 +54,7 @@ describe('landing screen', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(r.textContent).toMatch(/Documented in source|Unknown/);
-      expect(r.textContent).toMatch(/Demo data/);
+      expect(r.textContent).toMatch(/Pack data, not current status/);
       expect(r.textContent).toMatch(/ETA unavailable/);
     }
     expect(list.textContent).not.toMatch(/\blive\b|on duty|available now/i);

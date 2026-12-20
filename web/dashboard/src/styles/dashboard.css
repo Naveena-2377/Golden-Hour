@@ -21,7 +21,11 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 var(--
 .mapwrap { position: relative; min-height: 420px; }
 .map { position: absolute; inset: 0; }
 .overlay { position: absolute; z-index: 500; top: var(--s-3); left: 50%; transform: translateX(-50%); background: #fff; border: 2px solid var(--fg); padding: var(--s-2) var(--s-4); border-radius: 8px; font-weight: 700; }
-.overlay--err { border-color: var(--red); color: var(--red); }
+.overlay--err { border-color: var(--red); color: var(--red); display: flex; align-items: center; gap: var(--s-3); }
+.retry { min-height: 40px; padding: 0 var(--s-3); border: 2px solid var(--red); border-radius: 8px; background: var(--red); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: var(--muted); background: var(--surface); }
+.attribution { margin: 0; }
+.legend__note { margin: var(--s-2) 0 0; }
 .side { overflow: auto; padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); border-left: 1px solid var(--line); max-height: calc(100dvh - 120px); }
 .panel { border: 2px solid var(--line); border-radius: var(--radius); padding: var(--s-3); background: var(--bg); }
 .panel h2 { font-size: 15px; margin: 0 0 var(--s-2); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }

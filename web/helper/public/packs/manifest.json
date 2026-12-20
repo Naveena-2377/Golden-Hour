@@ -1,9 +1,9 @@
 {
   "pack_id": "corridor-x",
   "version": "2026.12.1",
-  "sha256": "eae3226cd22f5ffa6773a702daa0b02dcb175619d815cda366628e8fa6cb0e89",
-  "size_bytes": 4564,
-  "built_at": "2026-12-16T09:00:00Z",
+  "sha256": "19c0a29b67fe250bffce816f547860d17314ebd09163cada3eaec511d32b951c",
+  "size_bytes": 156797,
+  "built_at": "2026-12-20T10:56:30Z",
   "demo": true,
   "rules_version": "0.1-demo",
   "pack_url": "/v1/packs/corridor-x/2026.12.1"

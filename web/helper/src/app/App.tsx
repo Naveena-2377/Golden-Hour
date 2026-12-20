@@ -24,7 +24,6 @@ import { HandoverScreen } from '../screens/Handover';
 import { CloseScreen, ClosedScreen } from '../screens/Close';
 import { ReportScreen } from '../screens/Report';
 import { ProfileScreen } from '../screens/Profile';
-import type { MockAlertRequest } from 'engine';
 import { LangContext, initialLang, rememberLang, type Lang } from '../i18n';
 import { daysSince } from '../lib/time';
 import { useData, type Data } from '../store/useData';
@@ -176,11 +175,6 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       onBack={() => wfDispatch({ type: 'BACK' })} />;
   };
 
-  const onMockBuild = (): MockAlertRequest => {
-    const legs = referral?.view.legs ?? [];
-    return { case_id: state.caseId, hospital_id: legs[0]?.id ?? '', colour: triage(state.answers).colour ?? 'red', signs: state.answers.signs ?? [],
-      casualties: state.answers.casualties, eta_min: legs.reduce((n, l) => n + l.minutes, 0), plan: legs.map((l) => l.id) };
-  };
   const onTab = (tab: Tab) => wfDispatch({ type: 'TAB', tab });
 
   let body;
@@ -194,7 +188,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   } else if (wf.stage === 'assess') body = assessment();
   else if (wf.stage === 'way2' || wf.stage === 'nav') body = wayTwo();
   else if (wf.stage === 'way1') {
-    body = <WayOneScreen wf={wf} referral={referral} onMockBuild={onMockBuild}
+    body = <WayOneScreen wf={wf} referral={referral} state={state}
       onStatus={(status) => wfDispatch({ type: 'SET_AMBULANCE', status, at: Date.now() })}
       onSelect={(id) => wfDispatch({ type: 'SELECT_DESTINATION', hospitalId: id })}
       onOverride={(id, advisor) => wfDispatch({ type: 'OVERRIDE_DESTINATION', hospitalId: id, advisor, at: Date.now() })}
@@ -202,6 +196,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   }
   else if (wf.stage === 'handover') {
     body = <HandoverScreen state={state} pack={pack} wf={wf} referral={referral} onView={(view) => wfDispatch({ type: 'SET_HANDOVER_VIEW', view })}
+      onEntrance={(text) => wfDispatch({ type: 'SET_ENTRANCE', text })}
       onBack={() => wfDispatch({ type: 'BACK' })} onClose={() => wfDispatch({ type: 'OPEN_CLOSE' })} />;
   }
   else if (wf.stage === 'closing') {

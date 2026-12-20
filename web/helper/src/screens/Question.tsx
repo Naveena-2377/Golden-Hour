@@ -1,18 +1,20 @@
-// Voice assistant (spec screen 3) wrapped around the existing question flow. No voice provider is connected in this
-// build (voice/provider.ts), so the transcript reads MOCK VOICE. The mic shows the real microphone level only while
-// the user has turned it on; the stream is released when this screen unmounts (question change or leaving).
-// The answer buttons remain the always-available input (workflow step 7).
-import { useState } from 'react';
+// Voice assistant (spec screen 3) wrapped around the existing question flow. The transcript is the live speech
+// recognition text from the browser (voice/speech.ts) and is shown only; answers are never parsed from speech. The
+// answer buttons remain the source of truth (workflow step 7). The mic level is real (voice/useMicLevel.ts) and only
+// runs while the user has turned it on; the stream is released when the mic is turned off, on question change, or
+// when this screen unmounts. The photo quick action records only the count of attached photos: no image is stored or sent.
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { Answers } from 'engine';
 import { PillButton } from '../components/PillButton';
 import { Shell } from '../components/Shell';
 import { TileGrid } from '../components/TileGrid';
 import { Chip } from '../components/Chip';
 import { IconBack, IconCamera, IconNote, IconShare } from '../components/Icons';
-import { useT } from '../i18n';
+import { useLang, useT } from '../i18n';
 import { useMicLevel } from '../voice/useMicLevel';
+import { useSpeech } from '../voice/speech';
 import { VoiceMicStage } from '../voice/Waveform';
-import { transcriptPillKey } from '../voice/provider';
+import { transcriptPillKey, voiceStatusOf } from '../voice/provider';
 
 type Q = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Q5';
 interface Opt { value: string; label: string }
@@ -28,11 +30,38 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
   onAnswer: (key: keyof Answers, value: Answers[keyof Answers], q: Q, baseRevision?: number) => void; onBack: () => void;
 }) {
   const t = useT();
+  const lang = useLang();
   const [signs, setSigns] = useState<string[]>([]);
   const [showLocation, setShowLocation] = useState(false);
   const [micOn, setMicOn] = useState(false);
   const [editing, setEditing] = useState<keyof Answers | null>(null);
+  const [photos, setPhotos] = useState(0);
+  const photoInput = useRef<HTMLInputElement>(null);
   const meter = useMicLevel(micOn);
+  const speech = useSpeech(lang);
+  const { start: startSpeech, stop: stopSpeech, clear: clearSpeech } = speech;
+
+  // Changing question ends listening and clears the transcript, so one answer's words never carry into the next.
+  useEffect(() => {
+    stopSpeech();
+    clearSpeech();
+    setMicOn(false);
+  }, [q, stopSpeech, clearSpeech]);
+
+  const toggleMic = () => {
+    if (micOn) { setMicOn(false); stopSpeech(); return; }
+    setMicOn(true);
+    startSpeech();
+  };
+  const stopAll = () => { setMicOn(false); stopSpeech(); };
+
+  const micDenied = meter.status === 'denied';
+  const voiceStatus = voiceStatusOf({ supported: speech.supported, listening: speech.listening, denied: speech.denied || micDenied });
+  const voiceNote = !speech.supported ? t('voice.unsupported')
+    : speech.denied || micDenied ? t('voice.denied')
+    : speech.error ? t('voice.error')
+    : null;
+
   const yn: Opt[] = [{ value: 'yes', label: t('common.yes') }, { value: 'no', label: t('common.no') }, { value: 'unsure', label: t('common.not_sure') }];
   const Q1: Opt[] = [{ value: 'one', label: t('q1.one') }, { value: 'two', label: t('q1.two') }, { value: 'three_plus', label: t('q1.three_plus') }, { value: 'unsure', label: t('common.not_sure') }];
   const key: Record<Exclude<Q, 'Q4'>, keyof Answers> = { Q1: 'casualties', Q2: 'awake', Q3: 'breathing', Q5: 'canWalk' };
@@ -70,7 +99,7 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
     </section>
   ) : null;
   const stop = (
-    <button type="button" className="gh-stop" disabled={!micOn} onClick={() => setMicOn(false)} aria-label={t('voice.stop')} data-testid="voice-stop">
+    <button type="button" className="gh-stop" disabled={!micOn} onClick={stopAll} aria-label={t('voice.stop')} data-testid="voice-stop">
       <span style={{ width: 20, height: 20, borderRadius: 4, background: '#FFFFFF' }} />
     </button>
   );
@@ -87,7 +116,7 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
   );
 
   const mic = (
-    <VoiceMicStage on={micOn} status={meter.status} level={meter.level} onToggle={() => setMicOn((v) => !v)} />
+    <VoiceMicStage on={micOn} status={meter.status} level={meter.level} onToggle={toggleMic} />
   );
 
   const caption = <p className="gh-muted" style={{ textAlign: 'center', fontSize: 15 }} data-testid="voice-note">{t('voice.caption')}</p>;
@@ -96,19 +125,32 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
     <section className="gh-card" aria-label={t('voice.transcript')} data-testid="transcript">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <span className="gh-card__title">{t('voice.transcript')}</span>
-        <Chip tone="neutral" testId="voice-mock-pill">{t(transcriptPillKey())}</Chip>
+        <Chip tone={voiceStatus === 'listening' ? 'red' : 'neutral'} testId="voice-status-pill">{t(transcriptPillKey(voiceStatus))}</Chip>
       </div>
-      <p data-testid="voice-quote" style={{ fontSize: 16 }}>“{t(`${q.toLowerCase()}.title`)}”</p>
-      <p className="gh-small">{t('voice.waiting')}</p>
+      <p data-testid="voice-transcript" aria-live="polite" style={{ fontSize: 16, minHeight: 24 }}>
+        {speech.transcript || (speech.listening ? t('voice.listening') : t('voice.waiting'))}
+      </p>
+      {voiceNote && <p className="gh-small" data-testid="voice-unavailable">{voiceNote}</p>}
     </section>
   );
+
+  const onPhotoPicked = (e: ChangeEvent<HTMLInputElement>) => {
+    const count = e.target.files?.length ?? 0;
+    if (count > 0) setPhotos((p) => p + count);
+    e.target.value = '';   // drop the file reference at once: only the count is kept
+  };
 
   const quick = (
     <section aria-label={t('voice.quick')} className="gh-stack">
       <span className="gh-small" style={{ fontWeight: 600 }}>{t('voice.quick')}</span>
       <div className="gh-quick">
         <button type="button" data-testid="quick-share" aria-pressed={showLocation} onClick={() => setShowLocation((v) => !v)}><IconShare size={22} />{t('voice.share')}</button>
-        <button type="button" disabled data-testid="quick-photo"><IconCamera size={22} />{t('voice.photo')}<span className="gh-small" style={{ fontSize: 11 }}>{t('voice.photoNa')}</span></button>
+        <button type="button" data-testid="quick-photo" onClick={() => photoInput.current?.click()}>
+          <IconCamera size={22} />{t('voice.photo')}
+          <span className="gh-small" style={{ fontSize: 11 }} data-testid="photo-count">{photos > 0 ? t('voice.photoCount', { n: photos }) : t('voice.photoHint')}</span>
+        </button>
+        <input ref={photoInput} type="file" accept="image/*" capture="environment" data-testid="photo-input" aria-label={t('voice.photo')}
+          onChange={onPhotoPicked} style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} tabIndex={-1} />
         <button type="button" data-testid="quick-details" onClick={() => document.getElementById('answers')?.scrollIntoView({ block: 'start' })}><IconNote size={22} />{t('voice.details')}<span className="gh-small" style={{ fontSize: 11 }}>{t('voice.detailsHint')}</span></button>
       </div>
       {showLocation && locationText && <p className="gh-notice" data-testid="location-line-voice">{t('voice.locationLine', { where: locationText })}</p>}

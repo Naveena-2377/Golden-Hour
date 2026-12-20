@@ -1,6 +1,6 @@
 // Recommended care (spec screen 4). Order: title, urgency, hospital (Recommended badge only for candidates_found),
 // why this hospital (documented items only), other hospitals, transport choice, Call 108 (Emergency).
-// Hospital claims are shown only when the source documents them; everything else reads "Unknown" in grey.
+// Hospital claims are shown only when the source documents them; claims the pack does not hold read "Not in source data".
 import { useEffect, useMemo, useState } from 'react';
 import { triage, type ApiException, type Dir, type Pack, type PackPoint } from 'engine';
 import { BigButton } from '../components/BigButton';
@@ -129,7 +129,7 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
             <li key={k} data-documented="true"><span style={{ color: 'var(--gh-green)' }}><IconCheck size={16} /></span><span>{t(k, { n: h.level })} <span className="gh-small">({t('evidence.documented')}, {t('evidence.notLive')})</span></span></li>
           ))}
           {CLAIMS.map((c) => (
-            <li key={c.key} data-unknown="true" className="gh-muted"><span aria-hidden="true">–</span><span>{t(c.labelKey)}: <strong>{t('evidence.unknown')}</strong></span></li>
+            <li key={c.key} data-claim={c.key} className="gh-muted"><span aria-hidden="true">–</span><span>{t(c.labelKey)}: <strong>{t('result.not_in_source')}</strong></span></li>
           ))}
         </ul>
         <p className="gh-small" data-testid="reason"><strong>{t('referral.engineRule')}:</strong> {t(`reason.${view.reason}`)}</p>

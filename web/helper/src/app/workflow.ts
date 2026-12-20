@@ -39,9 +39,13 @@ export interface WorkflowState {
   revisions: Record<string, number>;
   /** Destination instructions given after a destination was chosen (step 18). Never written by the engine. */
   overrides: DestinationOverride[];
+  /** Entrance or gate at the destination, typed by the reporter. Empty means not recorded. Free text, never logged. */
+  entrance: string;
   /** Event names only. No coordinates, no names (NFR-08). */
   record: string[];
 }
+
+export const ENTRANCE_MAX = 80;
 
 export type WorkflowAction =
   | { type: 'TAB'; tab: Tab }
@@ -65,13 +69,14 @@ export type WorkflowAction =
   | { type: 'CLOSE_INCIDENT'; reason: string }
   | { type: 'OBS_SET'; key: string; baseRevision: number }
   | { type: 'OVERRIDE_DESTINATION'; hospitalId: string; advisor: AdvisorRole; at: number }
+  | { type: 'SET_ENTRANCE'; text: string }
   | { type: 'RESET' };
 
 export function initialWorkflow(lang: Lang): WorkflowState {
   return {
     tab: 'home', stage: 'landing', incident: null, contact: 'with_patient', lang, way: null, ambulance: null,
     destinationId: null, destinationConfirmed: false, advice: null, handoverView: 'ambulance', closeReason: null,
-    revisions: {}, overrides: [], record: [],
+    revisions: {}, overrides: [], entrance: '', record: [],
   };
 }
 
@@ -122,6 +127,9 @@ export function workflowReducer(s: WorkflowState, a: WorkflowAction): WorkflowSt
       return { ...s, way: a.way, stage: a.way === 'way1' ? 'way1' : 'way2', record: log(s, `way_chosen:${a.way}`) };
     case 'SELECT_DESTINATION':
       return { ...s, destinationId: a.hospitalId, destinationConfirmed: false };
+    case 'SET_ENTRANCE':
+      // Free text stays in state only; the event log never receives it.
+      return { ...s, entrance: a.text.slice(0, ENTRANCE_MAX) };
     case 'SET_AMBULANCE':
       return { ...s, ambulance: { status: a.status, source: 'user_reported', at: a.at }, record: log(s, `ambulance:${a.status}`) };
     case 'RECORD_ADVICE':

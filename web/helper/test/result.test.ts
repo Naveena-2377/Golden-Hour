@@ -42,3 +42,15 @@ describe('Result view-model for all select vectors', () => {
     expect([pack.points[0], pack.points[1]]).toContain(p);
   });
 });
+
+describe('alternatives without a candidate row', () => {
+  it('drops the alternative instead of crashing', () => {
+    const point = pack.points[0];
+    const base = buildResultView({ pack, exceptions: [], point, colour: 'red', now: new Date('2026-12-16T10:00:00Z') });
+    const drop = base.alternatives[0]?.id ?? base.legs[0]?.id;
+    const trimmed = { ...point, cands: point.cands.filter((c) => c[0] !== drop) };
+    const v = buildResultView({ pack, exceptions: [], point: trimmed, colour: 'red', now: new Date('2026-12-16T10:00:00Z') });
+    expect(v.alternatives.map((l) => l.id)).not.toContain(drop);
+    expect(v.alternatives.every((l) => Number.isFinite(l.seconds))).toBe(true);
+  });
+});

@@ -11,7 +11,6 @@ import { useNavigation } from '../nav/useNavigation';
 import type { HospitalMarkerProps } from '../nav/HospitalMarkers';
 import { Shell } from '../components/Shell';
 import { PillButton } from '../components/PillButton';
-import { Chip } from '../components/Chip';
 import { EvidenceChip } from '../components/Evidence';
 import { IconBack } from '../components/Icons';
 import { useCallSimulation } from '../components/CallSimulation';
@@ -55,7 +54,7 @@ export function LiveNavigationScreen({ destination, origin, backups, advice, onS
             userPosition={fix ? { lat: fix.lat, lon: fix.lon, accuracyM: fix.accuracyM } : null}
             incidentOrigin={origin}
             destination={{ lat: destination.lat, lon: destination.lon, name: destination.name }}
-            route={nav.route ? { coordinates: nav.route.result.coordinates, engine: nav.route.result.engine } : null}
+            route={nav.route && nav.route.result.engine === 'osrm' ? { coordinates: nav.route.result.coordinates, engine: 'osrm' } : null}
             recentred={recentred}
             onRecenter={() => setRecentred(true)}
             onUserInteraction={() => setRecentred(false)}
@@ -68,20 +67,19 @@ export function LiveNavigationScreen({ destination, origin, backups, advice, onS
           <div className="gh-nav-status" data-testid="nav-status">
             <NavigationControls lang={nl} gpsStatus={gps.status} permission={gps.permission} stale={gps.stale} accuracyM={gps.accuracyM}
               accuracyWarning={gps.accuracyWarning} lastFixAgeS={lastFixAgeS} offlineFallback={nav.offlineFallback}
-              routeIsMock={nav.route?.result.engine === 'mock'} rerouting={nav.rerouting} />
+              routeUnavailable={nav.routeUnavailable} rerouting={nav.rerouting} />
           </div>
         </div>
         <BottomSheet label={destination.name} testId="nav-sheet" labels={{ expand: navT(nl, 'sheetExpand'), collapse: navT(nl, 'sheetCollapse') }}>
           {({ expanded }) => (
             <div className="gh-sheet__body" style={{ paddingTop: 0 }}>
               <DestinationPanel lang={nl} destinationName={destination.name} eta={etaValue} distanceM={nav.distanceM}
-                distanceIsRoad={nav.distanceIsRoad} activeAction={panel} onAction={onAction} showActions={expanded} />
+                distanceIsRoad={nav.distanceIsRoad} routeUnavailable={nav.routeUnavailable} activeAction={panel} onAction={onAction} showActions={expanded} />
               {expanded && panel === 'hospital' && (
                 <section className="gh-card" data-testid="nav-hospital-info" style={{ padding: 14 }}>
                   <span style={{ fontWeight: 600 }}>{destination.name}</span>
                   <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <EvidenceChip kind={evidenceForVerification(destination.verification)} />
-                    <Chip tone="demo">{t('evidence.demo')}</Chip>
                   </span>
                   {advice && <span className="gh-small">{t('nav.hospitalAdvice', { who: t(ADVISOR_KEYS[advice.advisor]), time: formatTime(advice.at, lang) })}</span>}
                 </section>

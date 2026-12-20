@@ -26,11 +26,13 @@ export interface NavigationApi {
   rerouting: boolean;
   /** The route on screen is the last road route from localStorage because routing failed. */
   offlineFallback: boolean;
-  /** Seconds of road ETA, or null. Null for any straight-line or mock value. */
+  /** True when a route was requested and no road route could be obtained. Nothing is drawn. */
+  routeUnavailable: boolean;
+  /** Seconds of road ETA, or null. Null whenever the route is unavailable. */
   etaSeconds: number | null;
-  /** The distance on screen is a road distance. False for mock/straight-line values. */
+  /** The distance on screen is a road distance. False for straight-line values. */
   distanceIsRoad: boolean;
-  /** Metres: remaining road distance when a road route exists, else the straight-line estimate. */
+  /** Metres: remaining road distance when a road route exists, else the straight-line distance (label it). */
   distanceM: number | null;
   setDestination(d: Destination | null): void;
 }
@@ -93,7 +95,11 @@ export function useNavigation(opts: UseNavigationOptions): NavigationApi {
     [store],
   );
 
-  const progress = useMemo(() => routeProgressOf(state), [state.route, state.position]);
+  // Progress only exists for a real road route. An unavailable route has no line to measure against.
+  const progress = useMemo(
+    () => (state.route?.result.engine === 'osrm' ? routeProgressOf(state) : null),
+    [state.route, state.position],
+  );
   const etaSeconds = roadEtaSeconds(state);
   const route = state.route;
   const distanceIsRoad = !!route && route.result.engine === 'osrm' && !route.result.estimate;
@@ -105,6 +111,7 @@ export function useNavigation(opts: UseNavigationOptions): NavigationApi {
     progress,
     rerouting: state.inFlight,
     offlineFallback: !!route?.fromCache,
+    routeUnavailable: !!route && route.result.engine !== 'osrm',
     etaSeconds: etaSeconds === null ? null : Math.max(0, etaSeconds),
     distanceIsRoad,
     distanceM: progress ? progress.remainingM : route ? route.result.distanceM : null,

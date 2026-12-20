@@ -24,6 +24,12 @@ describe('DestinationPanel', () => {
     expect(screen.getByTestId('nav-distance').textContent).toContain('straight line');
   });
 
+  it('shows "Route unavailable" beside "ETA unavailable" when no road route exists', () => {
+    render(<DestinationPanel lang="en" destinationName="Hospital A" eta={null} distanceM={5800} distanceIsRoad={false} routeUnavailable />);
+    expect(screen.getByText('Route unavailable')).toBeTruthy();
+    expect(screen.getByText('ETA unavailable')).toBeTruthy();
+  });
+
   it('a value marked as not road is never shown in red even if provided', () => {
     render(<DestinationPanel lang="en" destinationName="Hospital A" eta={{ seconds: 720, road: false }} distanceM={null} distanceIsRoad={false} />);
     expect(screen.getByText('ETA unavailable')).toBeTruthy();
@@ -39,7 +45,7 @@ describe('DestinationPanel', () => {
 });
 
 describe('NavigationControls', () => {
-  const idle = { lang: 'en' as const, gpsStatus: 'tracking' as const, permission: 'granted' as const, stale: false, accuracyM: 12, accuracyWarning: false, lastFixAgeS: 2, offlineFallback: false, routeIsMock: false, rerouting: false };
+  const idle = { lang: 'en' as const, gpsStatus: 'tracking' as const, permission: 'granted' as const, stale: false, accuracyM: 12, accuracyWarning: false, lastFixAgeS: 2, offlineFallback: false, routeUnavailable: false, rerouting: false };
 
   it('shows the stale GPS banner text', () => {
     render(<NavigationControls {...idle} stale lastFixAgeS={16} />);
@@ -49,6 +55,12 @@ describe('NavigationControls', () => {
   it('shows the offline banner when the last route is shown from cache', () => {
     render(<NavigationControls {...idle} offlineFallback />);
     expect(screen.getByText('No network: showing last route')).toBeTruthy();
+  });
+
+  it('shows the route unavailable banner, with no ETA', () => {
+    render(<NavigationControls {...idle} routeUnavailable />);
+    expect(screen.getByText(/^Route unavailable: no road route/)).toBeTruthy();
+    expect(screen.queryByText(/MOCK/)).toBeNull();
   });
 
   it('shows no banner when everything is fine', () => {

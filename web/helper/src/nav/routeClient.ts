@@ -1,20 +1,21 @@
-// Road routing client. OSRM when a base URL is configured and answers in time; otherwise a
-// straight-line MOCK route flagged estimate: true. A mock is never reported as engine "osrm",
-// and its straight-line length is never presented as an ETA (durationS is null).
+// Road routing client. OSRM when a base URL is configured and answers in time. Otherwise the route is
+// UNAVAILABLE: engine 'unavailable', no coordinates (no line is drawn), no duration (no ETA). The only
+// number kept is a straight-line distance, which callers must label as straight-line, never as travel time.
 import { haversineM, type LatLon, type LonLat } from './geodesy';
 
-export type RouteEngine = 'osrm' | 'mock';
-/** Why a route is a mock. null for a real OSRM route. */
+export type RouteEngine = 'osrm' | 'unavailable';
+/** Why no road route is available. null for a real OSRM route. */
 export type RouteFailure = 'no_url' | 'timeout' | 'network' | 'bad_response';
 
 export interface RouteResult {
-  /** GeoJSON order: [lon, lat]. */
+  /** GeoJSON order: [lon, lat]. Empty when the route is unavailable (nothing to draw). */
   coordinates: LonLat[];
   engine: RouteEngine;
-  /** true when the numbers are not a road estimate (mock). */
+  /** true when the numbers are not a road estimate (unavailable). */
   estimate: boolean;
+  /** Road distance from OSRM, or straight-line distance when the route is unavailable (display only). */
   distanceM: number;
-  /** Road duration from OSRM; null for mock routes. */
+  /** Road duration from OSRM; null when the route is unavailable. */
   durationS: number | null;
   reason: RouteFailure | null;
   /** epoch ms when the result was produced. */
@@ -37,10 +38,11 @@ export function configuredOsrmUrl(): string {
   return (import.meta.env.VITE_OSRM_URL ?? '').trim();
 }
 
-function mockRoute(from: LatLon, to: LatLon, reason: RouteFailure, now: number): RouteResult {
+/** No road route. Draws nothing; distanceM is straight-line, for display only. */
+function unavailableRoute(from: LatLon, to: LatLon, reason: RouteFailure, now: number): RouteResult {
   return {
-    coordinates: [[from.lon, from.lat], [to.lon, to.lat]],
-    engine: 'mock',
+    coordinates: [],
+    engine: 'unavailable',
     estimate: true,
     distanceM: Math.round(haversineM(from.lat, from.lon, to.lat, to.lon)),
     durationS: null,
@@ -68,7 +70,7 @@ export function parseOsrmRoute(body: unknown): { coordinates: LonLat[]; distance
 export async function fetchRoute(from: LatLon, to: LatLon, opts: FetchRouteOptions = {}): Promise<RouteResult> {
   const now = opts.now ?? Date.now;
   const base = (opts.baseUrl ?? configuredOsrmUrl()).replace(/\/+$/, '');
-  if (!base) return mockRoute(from, to, 'no_url', now());
+  if (!base) return unavailableRoute(from, to, 'no_url', now());
 
   const ctrl = new AbortController();
   let timedOut = false;
@@ -81,15 +83,15 @@ export async function fetchRoute(from: LatLon, to: LatLon, opts: FetchRouteOptio
     const url = `${base}/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`;
     const doFetch = opts.fetchImpl ?? fetch;
     const res = await doFetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
-    if (!res.ok) return mockRoute(from, to, 'network', now());
+    if (!res.ok) return unavailableRoute(from, to, 'network', now());
     let body: unknown;
-    try { body = await res.json(); } catch { return mockRoute(from, to, 'bad_response', now()); }
+    try { body = await res.json(); } catch { return unavailableRoute(from, to, 'bad_response', now()); }
     const parsed = parseOsrmRoute(body);
-    if (!parsed) return mockRoute(from, to, 'bad_response', now());
+    if (!parsed) return unavailableRoute(from, to, 'bad_response', now());
     return { coordinates: parsed.coordinates, engine: 'osrm', estimate: false, distanceM: Math.round(parsed.distanceM), durationS: Math.round(parsed.durationS), reason: null, fetchedAt: now() };
   } catch (e) {
     if (opts.signal?.aborted && !timedOut) throw new DOMException('Route request aborted', 'AbortError');
-    return mockRoute(from, to, timedOut ? 'timeout' : 'network', now());
+    return unavailableRoute(from, to, timedOut ? 'timeout' : 'network', now());
   } finally {
     clearTimeout(timer);
     opts.signal?.removeEventListener('abort', onCallerAbort);
@@ -106,7 +108,7 @@ export interface CachedRoute {
   route: RouteResult;
 }
 
-/** Only real OSRM routes are cached. A mock is never "the last route". */
+/** Only real OSRM routes are cached. An unavailable route is never "the last route". */
 export function saveCachedRoute(route: RouteResult, destination: { lat: number; lon: number; name: string }, storage: Storage | undefined = safeStorage()): void {
   if (route.engine !== 'osrm' || !storage) return;
   try {

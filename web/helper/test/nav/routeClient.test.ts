@@ -27,15 +27,15 @@ function memoryStorage(): Storage {
 }
 
 describe('fetchRoute', () => {
-  it('no URL: mock engine, flagged as an estimate, no duration, two-point straight line in [lon, lat]', async () => {
+  it('no URL: route unavailable, no line, no duration; straight-line distance only', async () => {
     const fetchImpl = vi.fn();
     const r = await fetchRoute(FROM, TO, { baseUrl: '', fetchImpl: fetchImpl as unknown as typeof fetch });
-    expect(r.engine).toBe('mock');
+    expect(r.engine).toBe('unavailable');
     expect(r.estimate).toBe(true);
     expect(r.reason).toBe('no_url');
     expect(r.durationS).toBeNull();
-    expect(r.coordinates).toEqual([[80.0, 13.0], [80.01, 13.0]]);
-    expect(r.distanceM).toBe(1083); // 0.01 degree of longitude at 13 N
+    expect(r.coordinates).toEqual([]);
+    expect(r.distanceM).toBe(1083); // straight-line, 0.01 degree of longitude at 13 N (display only)
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
@@ -52,26 +52,27 @@ describe('fetchRoute', () => {
     expect(url).toBe('https://osrm.example/route/v1/driving/80,13;80.01,13?overview=full&geometries=geojson');
   });
 
-  it('OSRM answers with a non-Ok code: mock, bad_response', async () => {
+  it('OSRM answers with a non-Ok code: unavailable, bad_response', async () => {
     const r = await fetchRoute(FROM, TO, { baseUrl: 'https://osrm.example', fetchImpl: (async () => okResponse({ code: 'NoRoute', routes: [] })) as unknown as typeof fetch });
-    expect(r.engine).toBe('mock');
+    expect(r.engine).toBe('unavailable');
     expect(r.reason).toBe('bad_response');
     expect(r.durationS).toBeNull();
+    expect(r.coordinates).toEqual([]);
   });
 
-  it('HTTP error: mock, network', async () => {
+  it('HTTP error: unavailable, network', async () => {
     const r = await fetchRoute(FROM, TO, { baseUrl: 'https://osrm.example', fetchImpl: (async () => ({ ok: false, status: 503 }) as unknown as Response) as unknown as typeof fetch });
-    expect(r.engine).toBe('mock');
+    expect(r.engine).toBe('unavailable');
     expect(r.reason).toBe('network');
   });
 
-  it('connection failure: mock, network', async () => {
+  it('connection failure: unavailable, network', async () => {
     const r = await fetchRoute(FROM, TO, { baseUrl: 'https://osrm.example', fetchImpl: (async () => { throw new TypeError('Failed to fetch'); }) as unknown as typeof fetch });
-    expect(r.engine).toBe('mock');
+    expect(r.engine).toBe('unavailable');
     expect(r.reason).toBe('network');
   });
 
-  it('timeout after 8 s: mock with reason timeout', async () => {
+  it('timeout after 8 s: unavailable with reason timeout', async () => {
     vi.useFakeTimers();
     const fetchImpl = (_url: string, init: RequestInit) => new Promise<Response>((_, reject) => {
       init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
@@ -79,13 +80,14 @@ describe('fetchRoute', () => {
     const p = fetchRoute(FROM, TO, { baseUrl: 'https://osrm.example', fetchImpl: fetchImpl as unknown as typeof fetch });
     await vi.advanceTimersByTimeAsync(8000);
     const r = await p;
-    expect(r.engine).toBe('mock');
+    expect(r.engine).toBe('unavailable');
     expect(r.estimate).toBe(true);
     expect(r.reason).toBe('timeout');
     expect(r.durationS).toBeNull();
+    expect(r.coordinates).toEqual([]);
   });
 
-  it('caller abort (unmount) rejects with AbortError and does not return a mock', async () => {
+  it('caller abort (unmount) rejects with AbortError and does not return an unavailable result', async () => {
     const ctrl = new AbortController();
     const fetchImpl = (_url: string, init: RequestInit) => new Promise<Response>((_, reject) => {
       init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
@@ -109,9 +111,9 @@ describe('last road route cache (localStorage, timestamped)', () => {
     expect(c.route.engine).toBe('osrm');
   });
 
-  it('never caches a mock route', () => {
+  it('never caches an unavailable route', () => {
     const s = memoryStorage();
-    saveCachedRoute({ ...osrm, engine: 'mock', estimate: true, durationS: null }, dest, s);
+    saveCachedRoute({ ...osrm, engine: 'unavailable', coordinates: [], estimate: true, durationS: null }, dest, s);
     expect(loadCachedRoute(s)).toBeNull();
   });
 

@@ -21,9 +21,12 @@ const VIEWS: HandoverView[] = ['ambulance', 'driver', 'clinician'];
 const VIEW_KEY: Record<HandoverView, string> = { ambulance: 'ho.ambulance', driver: 'ho.driver', clinician: 'ho.clinician' };
 const yn = (v: string | undefined) => (v === 'yes' ? 'common.yes' : v === 'no' ? 'common.no' : 'common.not_sure');
 
-export function HandoverScreen({ state, pack, wf, referral, onView, onBack, onClose }: {
+export function HandoverScreen({ state, pack, wf, referral, onView, onEntrance, onBack, onClose }: {
   state: State; pack: Pack; wf: WorkflowState; referral: Referral | null;
-  onView: (v: HandoverView) => void; onBack: () => void; onClose: () => void;
+  onView: (v: HandoverView) => void;
+  /** Records the typed entrance or gate (workflow SET_ENTRANCE). Optional so the screen still renders without it. */
+  onEntrance?: (text: string) => void;
+  onBack: () => void; onClose: () => void;
 }) {
   const t = useT(); const lang = useLang(); const call = useCallSimulation();
   const [now] = useState(() => new Date());
@@ -65,7 +68,11 @@ export function HandoverScreen({ state, pack, wf, referral, onView, onBack, onCl
         <span className="gh-small">{t('ho.destination')}</span>
         <span style={{ fontWeight: 700, fontSize: 18 }}>{dest ? dest.hospital.name[dataLang(lang)] : t('ho.noDest')}</span>
         <span className="gh-small">{t('ho.route')}: <strong>{etaText}</strong></span>
-        <span className="gh-small">{t('ho.entrance')}: <strong>{t('ho.unknown')}</strong></span>
+        <label className="gh-small" htmlFor="ho-entrance">{t('ho.entrance')}</label>
+        <input id="ho-entrance" data-testid="ho-entrance-input" type="text" maxLength={80} value={wf.entrance}
+          placeholder={t('ho.entrancePlaceholder')} onChange={(e) => onEntrance?.(e.target.value)}
+          style={{ font: 'inherit', padding: '10px 12px', borderRadius: 12, border: '1px solid var(--gh-line, #D0D5DD)' }} />
+        <span className="gh-small" data-testid="ho-entrance-value">{t('ho.entrance')}: <strong>{wf.entrance.trim() ? wf.entrance.trim() : t('ho.notRecorded')}</strong></span>
         {dest && <PillButton variant="secondary" data-testid="ho-callback" onClick={() => call({ kind: 'hospital', name: dest.hospital.name[dataLang(lang)] })}>{t('ho.callback')}</PillButton>}
       </section>
     );

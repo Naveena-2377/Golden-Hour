@@ -115,10 +115,10 @@ describe('navigationStore: road ETA', () => {
     expect(roadEtaSeconds(s)).toBeCloseTo(300, 0);
   });
 
-  it('a mock route never gives an ETA', () => {
+  it('an unavailable route never gives an ETA', () => {
     let s = navReducer(initialNavState, { type: 'destinationSet', destination: DEST, at: 0 });
     s = navReducer(s, { type: 'positionUpdated', position: ON_ROUTE, at: 1 });
-    s = navReducer(s, { type: 'routeResolved', requestId: s.request!.id, route: { result: { ...ROUTE_OSRM, engine: 'mock', estimate: true, durationS: null, reason: 'no_url' }, fromCache: false, savedAt: null } });
+    s = navReducer(s, { type: 'routeResolved', requestId: s.request!.id, route: { result: { ...ROUTE_OSRM, engine: 'unavailable', coordinates: [], estimate: true, durationS: null, reason: 'no_url' }, fromCache: false, savedAt: null } });
     expect(roadEtaSeconds(s)).toBeNull();
   });
 });

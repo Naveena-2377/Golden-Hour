@@ -22,10 +22,13 @@ export function buildResultView(a: { pack: Pack; exceptions: ApiException[]; poi
   const staged = res.plan.length > 1 || res.reason === 'NO_L1_FOUND';
   const legs = res.plan.map((l, i) => view(l.hospital_id, l.seconds, l.metres, staged ? ((i + 1) as 1 | 2) : 0));
   const mult = pack.speed[period];
-  const alternatives = res.alternatives.map((id) => {
-    const c = point.cands.find((x) => x[0] === id)!;
-    return view(id, Math.round(c[1] * mult), c[2], 0);
-  });
+  // An alternative without a candidate row or a pack record is dropped, never shown with guessed values.
+  const alternatives: LegView[] = [];
+  for (const id of res.alternatives) {
+    const c = point.cands.find((x) => x[0] === id);
+    if (!c || !pack.hospitals[id]) continue;
+    alternatives.push(view(id, Math.round(c[1] * mult), c[2], 0));
+  }
   return { colour, reason: res.reason, none: res.reason === 'NONE' || legs.length === 0, staged, legs, alternatives, skipped: res.skipped, period, decisionMs };
 }
 

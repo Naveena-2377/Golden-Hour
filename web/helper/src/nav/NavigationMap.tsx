@@ -12,7 +12,8 @@ export interface NavigationMapProps {
   userPosition: { lat: number; lon: number; accuracyM: number } | null;
   incidentOrigin: { lat: number; lon: number } | null;
   destination: { lat: number; lon: number; name: string } | null;
-  route: { coordinates: [number, number][]; engine: 'osrm' | 'mock' } | null;
+  /** Only a real road route ('osrm') is drawn. Anything else draws no line. */
+  route: { coordinates: [number, number][]; engine: 'osrm' | 'unavailable' } | null;
   /** true: the map follows the user. false: the user has moved the map and the recenter control is active. */
   recentred: boolean;
   onRecenter(): void;
@@ -83,12 +84,14 @@ function MapFollower(p: Pick<NavigationMapProps, 'userPosition' | 'route' | 'rec
 
 export function NavigationMap(p: NavigationMapProps) {
   const lang = p.lang ?? 'en';
+  // Draw only a real road route. An unavailable route has no coordinates and no line.
   const routeLatLng = useMemo<LatLngExpression[] | null>(
-    () => (p.route ? p.route.coordinates.map(([lon, lat]) => [lat, lon] as LatLngTuple) : null),
+    () => (p.route && p.route.engine === 'osrm' && p.route.coordinates.length > 0
+      ? p.route.coordinates.map(([lon, lat]) => [lat, lon] as LatLngTuple)
+      : null),
     [p.route],
   );
   const initialCentre = firstCentre([p.userPosition, p.incidentOrigin, p.destination]);
-  const isMock = p.route?.engine === 'mock';
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -124,16 +127,6 @@ export function NavigationMap(p: NavigationMapProps) {
 
         <HospitalMarkers hospitals={p.hospitals ?? []} />
       </MapContainer>
-
-      {isMock && (
-        <div
-          role="status"
-          data-testid="mock-route-chip"
-          style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: '#1B1B1A', color: '#FFFFFF', borderRadius: 999, padding: '6px 14px', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}
-        >
-          {navT(lang, 'mockChip')}
-        </div>
-      )}
 
       <button
         type="button"

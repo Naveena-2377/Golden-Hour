@@ -10,17 +10,20 @@ const pack = JSON.parse(readFileSync(new URL('../public/packs/corridor-x.json', 
 describe('kmLookup', () => {
   it('finds km 42 forward', () => expect(lookupKm(pack, 42, 'F')?.id).toBe('P0420F'));
   it('accepts decimals within tolerance', () => expect(lookupKm(pack, 42.3, 'F')?.id).toBe('P0420F'));
-  it('rejects a km that is not on the pack, never guesses', () => { expect(lookupKm(pack, 55, 'F')).toBeNull(); expect(lookupKm(pack, 500, 'F')).toBeNull(); expect(lookupKm(pack, NaN, 'F')).toBeNull(); });
-  it('rejects the wrong direction', () => expect(lookupKm(pack, 42, 'R')).toBeNull());
-  it('oppositePoint is undefined when only one direction exists', () => expect(oppositePoint(pack, pack.points[0])).toBeUndefined());
+  it('rejects a km outside the pack range, never guesses', () => { expect(lookupKm(pack, pack.corridor.km_max + 1, 'F')).toBeNull(); expect(lookupKm(pack, pack.corridor.km_min - 1, 'F')).toBeNull(); expect(lookupKm(pack, 500, 'F')).toBeNull(); expect(lookupKm(pack, NaN, 'F')).toBeNull(); });
+  it('rejects a km outside the snap tolerance, never guesses', () => expect(lookupKm(pack, 42.3, 'F', 0.1)).toBeNull());
+  it('returns the point in the requested direction only', () => expect(lookupKm(pack, 42, 'R')?.id).toBe('P0420R'));
+  it('oppositePoint returns the other carriageway at the same km', () => expect(oppositePoint(pack, pack.points[0])?.id).toBe('P0140R'));
+  it('oppositePoint is undefined when no other direction exists at that km', () => expect(oppositePoint(pack, { ...pack.points[0], km: 999 })).toBeUndefined());
 });
 describe('gps helpers', () => {
   it('parses the simulated fix', () => expect(parseSim('?lat=12.945&lon=80.065&acc=20')).toEqual({ lat: 12.945, lon: 80.065, accuracy_m: 20, heading: null }));
   it('ignores incomplete sim params', () => expect(parseSim('?lat=12.9')).toBeNull());
   it('buckets accuracy without exposing metres', () => { expect(accuracyBucket(10)).toBe('lt50'); expect(accuracyBucket(120)).toBe('lt200'); expect(accuracyBucket(400)).toBe('lt500'); });
   it('engine snaps the sample point and rejects poor/off-corridor fixes', () => {
-    expect(snapToPoint(pack, { lat: 12.945, lon: 80.065, accuracy_m: 20 }).status).toBe('fixed');
-    expect(snapToPoint(pack, { lat: 12.945, lon: 80.065, accuracy_m: 900 }).status).toBe('need_manual');
+    const p = pack.points.find((x) => x.id === 'P0420F')!;
+    expect(snapToPoint(pack, { lat: p.lat, lon: p.lon, accuracy_m: 20 }).status).toBe('fixed');
+    expect(snapToPoint(pack, { lat: p.lat, lon: p.lon, accuracy_m: 900 }).status).toBe('need_manual');
     expect(snapToPoint(pack, { lat: 13.5, lon: 80.5, accuracy_m: 20 }).status).toBe('off_coverage');
   });
 });

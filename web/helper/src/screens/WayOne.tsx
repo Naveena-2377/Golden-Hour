@@ -1,45 +1,90 @@
 // Way 1 (workflow steps 14-15): ambulance status, each one labelled user-reported (never EMS-confirmed),
-// the referral candidates, a mock pre-arrival notice, and the handover. Nothing is dispatched from here.
+// the referral candidates, and a handover summary the reporter can share. Nothing is sent to a hospital from here.
 import { useState } from 'react';
-import type { MockAlertRequest } from 'engine';
+import { triage } from 'engine';
 import { ADVISOR_KEYS } from './WayTwo';
 import { RadioRow } from '../components/RadioRow';
 import { PillButton } from '../components/PillButton';
 import { Shell } from '../components/Shell';
 import { Chip } from '../components/Chip';
 import { EvidenceChip } from '../components/Evidence';
-import { MockAlert } from '../components/MockAlert';
 import { IconBack } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
 import { evidenceForVerification } from '../lib/evidence';
 import { EtaText } from '../components/EtaText';
 import { formatTime } from '../lib/time';
+import { countKey, signKeys } from '../lib/handover';
 import type { Referral } from '../lib/referral';
+import type { State } from '../app/state';
 import type { AdvisorRole, AmbulanceStatus, WorkflowState } from '../app/workflow';
 
 const STATUSES: AmbulanceStatus[] = ['requested', 'on_the_way', 'arrived', 'not_known'];
 const STATUS_KEY: Record<AmbulanceStatus, string> = { requested: 'way1.requested', on_the_way: 'way1.onTheWay', arrived: 'way1.arrived', not_known: 'way1.notKnown' };
 
 const ADVISORS: AdvisorRole[] = ['ems_control', 'professional', 'other'];
+type ShareNote = 'shared' | 'copied' | 'shown';
+const NOTE_KEY: Record<ShareNote, string> = { shared: 'way1.shared', copied: 'way1.copied', shown: 'way1.shownBelow' };
 
-export function WayOneScreen({ wf, referral, onStatus, onSelect, onOverride, onOpenHandover, onBack, onMockBuild }: {
-  wf: WorkflowState; referral: Referral | null;
+export function WayOneScreen({ state, wf, referral, onStatus, onSelect, onOverride, onOpenHandover, onBack }: {
+  state: State; wf: WorkflowState; referral: Referral | null;
   onStatus: (s: AmbulanceStatus) => void; onSelect: (id: string) => void;
   /** Changing a destination that was already chosen needs a recorded EMS or professional instruction (step 18). */
   onOverride: (hospitalId: string, advisor: AdvisorRole) => void;
   onOpenHandover: () => void; onBack: () => void;
-  onMockBuild: () => MockAlertRequest;
 }) {
   const t = useT(); const lang = useLang();
   const candidates = referral?.candidates ?? [];
   const [pending, setPending] = useState<string | null>(null);
   const [advisor, setAdvisor] = useState<AdvisorRole | null>(null);
+  const [note, setNote] = useState<ShareNote | null>(null);
+  const [shownText, setShownText] = useState('');
   const pick = (id: string) => {
     // The first choice is the user's own. After a destination exists, a different one needs an instruction first.
     if (wf.destinationId === null || wf.destinationId === id) { onSelect(id); setPending(null); }
     else { setPending(id); setAdvisor(null); }
   };
   const lastOverride = wf.overrides[wf.overrides.length - 1];
+
+  // Handover summary: urgency, destination name, observations and time. No coordinates, no patient name.
+  // A route ETA is included only for a road route; pack times are estimates, so none is printed here.
+  const summary = (): string => {
+    const tr = triage(state.answers);
+    const a = state.answers;
+    const dest = candidates.find((c) => c.id === wf.destinationId) ?? candidates[0] ?? null;
+    const yn = (v: string | undefined) => (v === 'yes' ? t('common.yes') : v === 'no' ? t('common.no') : t('common.not_sure'));
+    const known = (v: string | undefined) => v === 'yes' || v === 'no';
+    const obs = [
+      `${t('ho.obs.casualties')}: ${a.casualties !== undefined && a.casualties !== 'unsure' ? t(countKey(a.casualties)) : t('ho.unknown')}`,
+      `${t('ho.obs.awake')}: ${known(a.awake) ? yn(a.awake) : t('ho.unknown')}`,
+      `${t('ho.obs.breathing')}: ${known(a.breathing) ? yn(a.breathing) : t('ho.unknown')}`,
+      `${t('ho.obs.signs')}: ${a.signs === undefined ? t('ho.unknown') : signKeys(tr.reasons).map((k) => t(k)).join(', ') || t('handover.none')}`,
+      `${t('ho.obs.canWalk')}: ${known(a.canWalk) ? yn(a.canWalk) : t('ho.unknown')}`,
+    ];
+    return [
+      t('way1.shareTitle'),
+      tr.colour ? `${t('result.urgency.' + tr.colour)}` : '',
+      `${t('ho.destination')}: ${dest ? dest.hospital.name[dataLang(lang)] : t('ho.noDest')}`,
+      `${t('ho.status')}: ${wf.ambulance ? t(STATUS_KEY[wf.ambulance.status]) : t('way1.notKnown')}`,
+      `${t('ho.observations')}:`,
+      ...obs.map((o) => `- ${o}`),
+      `${t('ho.time')}: ${formatTime(Date.now(), lang)}`,
+    ].filter((l) => l !== '').join('\n');
+  };
+
+  const share = async () => {
+    const text = summary();
+    const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+    if (nav && typeof nav.share === 'function') {
+      try { await nav.share({ title: t('way1.shareTitle'), text }); setNote('shared'); setShownText(''); return; }
+      catch (e) { if ((e as { name?: string })?.name === 'AbortError') return; }   // cancelled by the user: nothing to report
+    }
+    if (nav?.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try { await nav.clipboard.writeText(text); setNote('copied'); setShownText(''); return; }
+      catch { /* fall through to the selectable box */ }
+    }
+    setShownText(text); setNote('shown');
+  };
+
   return (
     <Shell screen="WAY1" footer={<PillButton data-testid="open-handover" onClick={onOpenHandover}>{t('way1.openHandover')} →</PillButton>}>
       <button type="button" className="gh-icon-button" aria-label={t('common.back')} data-testid="back" onClick={onBack} style={{ alignSelf: 'flex-start' }}><IconBack /></button>
@@ -100,7 +145,15 @@ export function WayOneScreen({ wf, referral, onStatus, onSelect, onOverride, onO
         </p>
       )}
 
-      <MockAlert build={onMockBuild} />
+      <section className="gh-card" aria-label={t('way1.share')} data-testid="share-card">
+        <PillButton variant="secondary" data-testid="way1-share" onClick={share}>{t('way1.share')}</PillButton>
+        <p className="gh-small">{t('way1.shareNote')}</p>
+        {note && <p className="gh-small" role="status" data-testid="way1-share-status">{t(NOTE_KEY[note])}</p>}
+        {note === 'shown' && (
+          <textarea readOnly data-testid="way1-share-text" aria-label={t('way1.share')} value={shownText} rows={12}
+            onFocus={(e) => e.currentTarget.select()} style={{ width: '100%', fontSize: 14 }} />
+        )}
+      </section>
     </Shell>
   );
 }

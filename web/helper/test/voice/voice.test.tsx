@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
-// Voice level meter: smoothing (attack 60 ms, release 240 ms), mocked getUserMedia and AnalyserNode,
-// denied permission, and release of the stream and AudioContext on stop and on unmount.
+// Voice: level meter (smoothing, denied permission, release of the stream and AudioContext), speech recognition
+// (en-IN / ta-IN, interim and final text, denied and unsupported), the status pill, and the Question screen behaviour
+// (live transcript, photo count, answer buttons still the source of truth). Browser APIs are faked; no microphone is used.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, renderHook, cleanup, act, fireEvent } from '@testing-library/react';
 import { smoothLevel, rmsOf, toUnitLevel, createMicMeter, useMicLevel, ATTACK_MS, RELEASE_MS, FFT_SIZE, type MeterDeps, type AudioContextLike, type MicStatus } from '../../src/voice/useMicLevel';
 import { barScale, VoiceMicStage, FLAT_SCALE } from '../../src/voice/Waveform';
+import { speechLangFor, recognitionCtor, finalTextOf, interimTextOf, joinText, isDeniedError, isQuietError, useSpeech, type RecognitionLike, type SpeechEventLike } from '../../src/voice/speech';
 import { LangContext } from '../../src/i18n';
-import { transcriptPillKey } from '../../src/voice/provider';
+import { transcriptPillKey, voiceStatusOf } from '../../src/voice/provider';
+import { QuestionScreen } from '../../src/screens/Question';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); Reflect.deleteProperty(globalThis.navigator, 'mediaDevices'); });
 
 describe('smoothing', () => {
   it('attack: one 60 ms step towards a louder level covers 1 - e^-1 (about 63%) of the gap', () => {
@@ -145,7 +148,6 @@ describe('useMicLevel cleanup', () => {
     unmount();
     expect(f.trackStop).toHaveBeenCalled();
     expect(f.close).toHaveBeenCalled();
-    Reflect.deleteProperty(globalThis.navigator, 'mediaDevices');
   });
 
   it('reports unsupported and does not ask for the microphone when the APIs are missing', () => {
@@ -185,9 +187,226 @@ describe('waveform and caption', () => {
     fireEvent.click(screen.getByTestId('voice-mic'));
     expect(toggles).toHaveLength(1);
   });
+});
 
-  it('the transcript pill reads MOCK VOICE while no voice provider is connected', () => {
-    expect(transcriptPillKey(false)).toBe('voice.mockPill');
-    expect(transcriptPillKey(true)).toBe('voice.live');
+describe('status pill', () => {
+  it('is derived from the speech state: listening, unavailable, or off', () => {
+    expect(voiceStatusOf({ supported: true, listening: true, denied: false })).toBe('listening');
+    expect(voiceStatusOf({ supported: true, listening: false, denied: false })).toBe('off');
+    expect(voiceStatusOf({ supported: false, listening: false, denied: false })).toBe('unavailable');
+    expect(voiceStatusOf({ supported: true, listening: false, denied: true })).toBe('unavailable');
+  });
+
+  it('maps each status to its i18n key', () => {
+    expect(transcriptPillKey('listening')).toBe('voice.live');
+    expect(transcriptPillKey('unavailable')).toBe('voice.unavailable');
+    expect(transcriptPillKey('off')).toBe('voice.off');
+    expect(transcriptPillKey()).toBe('voice.off');
+  });
+});
+
+// ---- speech recognition -------------------------------------------------------------------------------------------
+
+class FakeRec implements RecognitionLike {
+  static instances: FakeRec[] = [];
+  lang = '';
+  continuous = false;
+  interimResults = false;
+  maxAlternatives = 1;
+  onresult: RecognitionLike['onresult'] = null;
+  onerror: RecognitionLike['onerror'] = null;
+  onend: RecognitionLike['onend'] = null;
+  started = 0; stopped = 0; aborted = 0;
+  constructor() { FakeRec.instances.push(this); }
+  start() { this.started++; }
+  stop() { this.stopped++; }
+  abort() { this.aborted++; }
+  emit(items: { text: string; final: boolean }[], resultIndex = 0) {
+    const results = items.map((r) => ({ isFinal: r.final, length: 1, 0: { transcript: r.text } }));
+    const ev = { resultIndex, results: Object.assign(results, { length: results.length }) } as unknown as SpeechEventLike;
+    this.onresult?.(ev);
+  }
+}
+
+function stubSpeech() {
+  FakeRec.instances = [];
+  vi.stubGlobal('SpeechRecognition', FakeRec);
+}
+
+describe('speech helpers', () => {
+  it('uses en-IN for English and ta-IN for Tamil and Tanglish', () => {
+    expect(speechLangFor('en')).toBe('en-IN');
+    expect(speechLangFor('ta')).toBe('ta-IN');
+    expect(speechLangFor('tg')).toBe('ta-IN');
+  });
+
+  it('prefers the standard constructor and falls back to the webkit one; null when neither exists', () => {
+    const std = function Std() {} as unknown as new () => RecognitionLike;
+    const wk = function Wk() {} as unknown as new () => RecognitionLike;
+    expect(recognitionCtor({ SpeechRecognition: std, webkitSpeechRecognition: wk })).toBe(std);
+    expect(recognitionCtor({ webkitSpeechRecognition: wk })).toBe(wk);
+    expect(recognitionCtor({})).toBeNull();
+  });
+
+  it('separates final text from interim text, from resultIndex on', () => {
+    const ev = {
+      resultIndex: 1,
+      results: Object.assign([
+        { isFinal: true, length: 1, 0: { transcript: 'old ' } },
+        { isFinal: true, length: 1, 0: { transcript: 'hello ' } },
+        { isFinal: false, length: 1, 0: { transcript: 'wor' } },
+      ], { length: 3 }),
+    } as unknown as SpeechEventLike;
+    expect(finalTextOf(ev)).toBe('hello');
+    expect(interimTextOf(ev)).toBe('wor');
+    expect(joinText('a', '')).toBe('a');
+    expect(joinText('a', 'b')).toBe('a b');
+  });
+
+  it('classifies denied and quiet errors', () => {
+    expect(isDeniedError('not-allowed')).toBe(true);
+    expect(isDeniedError('service-not-allowed')).toBe(true);
+    expect(isDeniedError('network')).toBe(false);
+    expect(isQuietError('no-speech')).toBe(true);
+    expect(isQuietError('aborted')).toBe(true);
+  });
+});
+
+describe('useSpeech', () => {
+  it('reports unsupported when the browser has no speech recognition', () => {
+    vi.stubGlobal('SpeechRecognition', undefined);
+    vi.stubGlobal('webkitSpeechRecognition', undefined);
+    const { result } = renderHook(() => useSpeech('en'));
+    expect(result.current.supported).toBe(false);
+    act(() => result.current.start());
+    expect(result.current.listening).toBe(false);
+  });
+
+  it('starts with the language for the UI, and builds the transcript from interim then final text', () => {
+    stubSpeech();
+    const { result } = renderHook(() => useSpeech('ta'));
+    expect(result.current.supported).toBe(true);
+    act(() => result.current.start());
+    const rec = FakeRec.instances[0];
+    expect(rec.lang).toBe('ta-IN');
+    expect(rec.interimResults).toBe(true);
+    expect(result.current.listening).toBe(true);
+    act(() => rec.emit([{ text: 'enn', final: false }]));
+    expect(result.current.transcript).toBe('enn');
+    act(() => rec.emit([{ text: 'enn vayathu', final: true }, { text: 'kaalai', final: false }], 0));
+    expect(result.current.finalText).toBe('enn vayathu');
+    expect(result.current.transcript).toBe('enn vayathu kaalai');
+  });
+
+  it('a refused permission sets denied and an unexpected error is kept as error', () => {
+    stubSpeech();
+    const { result } = renderHook(() => useSpeech('en'));
+    act(() => result.current.start());
+    act(() => FakeRec.instances[0].onerror?.({ error: 'network' }));
+    expect(result.current.error).toBe('network');
+    act(() => FakeRec.instances[0].onerror?.({ error: 'not-allowed' }));
+    expect(result.current.denied).toBe(true);
+  });
+
+  it('stop ends listening and clear empties the transcript; a new session can start afterwards', () => {
+    stubSpeech();
+    const { result } = renderHook(() => useSpeech('en'));
+    act(() => result.current.start());
+    act(() => FakeRec.instances[0].emit([{ text: 'fever', final: true }]));
+    act(() => result.current.stop());
+    expect(FakeRec.instances[0].stopped).toBe(1);
+    expect(result.current.listening).toBe(false);
+    act(() => FakeRec.instances[0].onend?.());
+    act(() => result.current.clear());
+    expect(result.current.transcript).toBe('');
+    act(() => result.current.start());
+    expect(FakeRec.instances).toHaveLength(2);
+    expect(result.current.listening).toBe(true);
+  });
+
+  it('unmount aborts the running session', () => {
+    stubSpeech();
+    const { result, unmount } = renderHook(() => useSpeech('en'));
+    act(() => result.current.start());
+    unmount();
+    expect(FakeRec.instances[0].aborted).toBe(1);
+  });
+});
+
+// ---- Question screen ----------------------------------------------------------------------------------------------
+
+function renderQuestion(q: 'Q1' | 'Q2' = 'Q1', onAnswer = vi.fn()) {
+  render(
+    <LangContext.Provider value="en">
+      <QuestionScreen q={q} n={1} onAnswer={onAnswer} onBack={() => undefined} />
+    </LangContext.Provider>,
+  );
+  return onAnswer;
+}
+
+function stubMicAvailable() {
+  Object.defineProperty(globalThis.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: () => new Promise(() => undefined) } });
+  vi.stubGlobal('AudioContext', function FakeCtx() { return { createMediaStreamSource: () => ({ connect: () => undefined }), createAnalyser: () => ({ fftSize: 0, getFloatTimeDomainData: () => undefined }), close: async () => undefined }; });
+}
+
+describe('Question voice panel', () => {
+  it('without speech recognition: shows the unavailable text and the answer buttons still work', () => {
+    vi.stubGlobal('SpeechRecognition', undefined);
+    vi.stubGlobal('webkitSpeechRecognition', undefined);
+    const onAnswer = renderQuestion('Q1');
+    expect(screen.getByTestId('voice-status-pill').textContent).toBe('Unavailable');
+    expect(screen.getByTestId('voice-unavailable').textContent).toMatch(/not available in this browser/);
+    expect(screen.queryByText('Live')).toBeNull();
+    fireEvent.click(screen.getByTestId('answer-one'));
+    expect(onAnswer).toHaveBeenCalledWith('casualties', 'one', 'Q1');
+  });
+
+  it('the static question title is no longer shown as the transcript', () => {
+    vi.stubGlobal('SpeechRecognition', undefined);
+    renderQuestion('Q1');
+    expect(screen.queryByTestId('voice-quote')).toBeNull();
+    expect(screen.getByTestId('voice-transcript').textContent).toMatch(/Waiting for your answer/);
+  });
+
+  it('while listening: the red Live pill shows, and the transcript shows interim and final text', () => {
+    stubSpeech();
+    stubMicAvailable();
+    renderQuestion('Q2');
+    expect(screen.getByTestId('voice-status-pill').textContent).toBe('Off');
+    fireEvent.click(screen.getByTestId('voice-mic'));
+    const pill = screen.getByTestId('voice-status-pill');
+    expect(pill.textContent).toBe('Live');
+    expect(pill.className).toContain('gh-chip--red');
+    act(() => FakeRec.instances[0].emit([{ text: 'yes he is', final: true }, { text: 'breath', final: false }], 0));
+    expect(screen.getByTestId('voice-transcript').textContent).toBe('yes he is breath');
+    fireEvent.click(screen.getByTestId('voice-stop'));
+    expect(screen.getByTestId('voice-status-pill').className).not.toContain('gh-chip--red');
+  });
+
+  it('speech never fills an answer: only the buttons call onAnswer', () => {
+    stubSpeech();
+    stubMicAvailable();
+    const onAnswer = renderQuestion('Q2');
+    fireEvent.click(screen.getByTestId('voice-mic'));
+    act(() => FakeRec.instances[0].emit([{ text: 'yes', final: true }]));
+    expect(onAnswer).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('answer-no'));
+    expect(onAnswer).toHaveBeenCalledWith('awake', 'no', 'Q2');
+  });
+
+  it('the photo quick action is enabled and records only the count of attached photos', () => {
+    vi.stubGlobal('SpeechRecognition', undefined);
+    renderQuestion('Q1');
+    const button = screen.getByTestId('quick-photo') as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(screen.getByTestId('photo-count').textContent).toBe('Attach a picture');
+    const input = screen.getByTestId('photo-input') as HTMLInputElement;
+    expect(input.type).toBe('file');
+    expect(input.accept).toBe('image/*');
+    expect(input.getAttribute('capture')).toBe('environment');
+    const a = new File(['x'], 'a.jpg', { type: 'image/jpeg' });
+    const b = new File(['y'], 'b.jpg', { type: 'image/jpeg' });
+    fireEvent.change(input, { target: { files: [a, b] } });
+    expect(screen.getByTestId('photo-count').textContent).toBe('2 attached');
   });
 });

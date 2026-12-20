@@ -19,6 +19,8 @@ export interface DestinationPanelProps {
   eta: EtaValue | null;
   distanceM: number | null;
   distanceIsRoad: boolean;
+  /** True when no road route could be obtained: shows "Route unavailable" next to "ETA unavailable". */
+  routeUnavailable?: boolean;
   activeAction?: PanelAction;
   onAction?(action: PanelAction): void;
   /** False in the collapsed snap point: only the ETA line shows. */
@@ -52,6 +54,11 @@ export function DestinationPanel(p: DestinationPanelProps) {
         ) : (
           <span data-testid="nav-eta" data-road="false" style={{ fontSize: 17, fontWeight: 600, color: '#6B6B6B' }}>
             {navT(p.lang, 'etaUnavailable')}
+          </span>
+        )}
+        {p.routeUnavailable && (
+          <span data-testid="nav-route-unavailable" style={{ fontSize: 15, fontWeight: 600, color: INK }}>
+            {navT(p.lang, 'routeUnavailable')}
           </span>
         )}
         {p.distanceM !== null && (

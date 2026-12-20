@@ -39,7 +39,6 @@ export function HospitalCard({ leg, primary, recommended, dataDate }: { leg: Leg
           </p>
           <p className="gh-small" data-testid="data-date">{t('referral.source', { source: h.source, date: dataDate ?? h.source_date })}</p>
         </div>
-        {primary && <span className="gh-chip gh-chip--demo" style={{ fontSize: 10 }}>{t('evidence.demo')}</span>}
       </div>
     </article>
   );
