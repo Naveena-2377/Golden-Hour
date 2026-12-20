@@ -164,3 +164,11 @@ Status values as above, plus `open_licence_verified` and `attribution_share_alik
 Attribution strings for each source are recorded in `data/statewide/raw/bulk/register.json` under `attribution`. The GODL licence page capture is kept as `india_geodata/godl_page.html` for evidence. It contains only the page title.
 
 Open items: the NHD catalogue needs a registered login or API key from an authorised team member. The IndusInd and cloudfront PDFs need exact URLs. The NIC GODL licence body needs to be read from a non-blocked source. The Virtue Foundation and insurer PDFs need written permission before any public use.
+
+## Insurer disclosures text and evidence pass, 2026-12-20
+
+- **Scope.** Five PDFs in `data/statewide/raw/bulk/insurer_disclosures/`: New India Assurance public disclosure March 2025 and March 2024, Paramount TPA FY 2023-24 (NIAC), and SBI General policy wordings A and B. Extracted text is saved per page under `data/statewide/raw/bulk/insurer_text/` (git-ignored). Script: `scripts/v2/extract_insurer_evidence.py`.
+- **Licence.** `permission_required_unresolved` for all five. No licence or reuse statement was found. Quotes and rows stay local in `data/statewide/enriched/` (git-ignored) and must not be published.
+- **Text layer.** New India 2025 and 2024, and SBI A and B: full text layer. Paramount: pages 74 to 83 have no text layer (vector-drawn pages, not extractable without OCR); pages 1 to 73 extracted.
+- **Content.** The disclosures carry no hospital-level data: no hospital names, bed counts, ICU counts, doctor counts, specialist lists or accreditation. The NL-48 tables are insurer, branch and state claims and grievance statistics. The SBI wordings contain only generic hospital definitions. Result: zero Tamil Nadu hospital identity matches and zero insurer capability or numeric rows.
+- **Outputs.** `insurer_evidence.csv`, `insurer_numeric_fields.csv`, `insurer_identity_review.csv` and `insurer_extraction_summary.json` in `data/statewide/enriched/` (local). Every row carries the licence status and a quote verified as a substring of the saved text.
