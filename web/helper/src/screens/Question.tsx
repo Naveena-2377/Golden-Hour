@@ -25,7 +25,7 @@ const CORRECTABLE: { key: keyof Answers; q: Exclude<Q, 'Q4'> }[] = [
 ];
 
 export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, locationText, answers = {}, revisions = {} }: {
-  q: Q; n: number; locationProblem?: 'DENIED' | 'INACCURATE'; onKm?: () => void; locationText?: string;
+  q: Q; n: number; locationProblem?: 'DENIED' | 'INACCURATE' | 'UNAVAILABLE'; onKm?: () => void; locationText?: string;
   answers?: Answers; revisions?: Record<string, number>;
   onAnswer: (key: keyof Answers, value: Answers[keyof Answers], q: Q, baseRevision?: number) => void; onBack: () => void;
 }) {
@@ -156,7 +156,7 @@ export function QuestionScreen({ q, n, onAnswer, onBack, locationProblem, onKm, 
       {showLocation && locationText && <p className="gh-notice" data-testid="location-line-voice">{t('voice.locationLine', { where: locationText })}</p>}
       {locationProblem && onKm && (
         <div className="gh-notice gh-stack" data-testid="loc-problem">
-          <span>{t(locationProblem === 'DENIED' ? 'gps.denied' : 'gps.inaccurate')}</span>
+          <span>{t(locationProblem === 'DENIED' ? 'gps.denied' : locationProblem === 'UNAVAILABLE' ? 'gps.unavailable' : 'gps.inaccurate')}</span>
           <button type="button" className="gh-link-button" style={{ alignSelf: 'flex-start', padding: 0 }} data-testid="enter-km-inline" onClick={onKm}>{t('result.enter_km')}</button>
         </div>
       )}

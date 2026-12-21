@@ -21,8 +21,8 @@ const VIEWS: HandoverView[] = ['ambulance', 'driver', 'clinician'];
 const VIEW_KEY: Record<HandoverView, string> = { ambulance: 'ho.ambulance', driver: 'ho.driver', clinician: 'ho.clinician' };
 const yn = (v: string | undefined) => (v === 'yes' ? 'common.yes' : v === 'no' ? 'common.no' : 'common.not_sure');
 
-export function HandoverScreen({ state, pack, wf, referral, onView, onEntrance, onBack, onClose }: {
-  state: State; pack: Pack; wf: WorkflowState; referral: Referral | null;
+export function HandoverScreen({ state, pack, wf, referral, onView, onEntrance, onBack, onClose, facts = {} }: {
+  state: State; pack: Pack; wf: WorkflowState; referral: Referral | null; facts?: Record<string, string>;
   onView: (v: HandoverView) => void;
   /** Records the typed entrance or gate (workflow SET_ENTRANCE). Optional so the screen still renders without it. */
   onEntrance?: (text: string) => void;
@@ -82,7 +82,7 @@ export function HandoverScreen({ state, pack, wf, referral, onView, onEntrance, 
         <h2 className="gh-card__title">{t('ho.observations')}</h2>
         <ul className="gh-check-list" data-testid="h-obs">
           {observations.map((o) => (
-            <li key={o.key} data-known={o.known ? 'true' : 'false'}>
+            <li key={o.key} data-known={o.known ? 'true' : 'false'} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               <span style={{ minWidth: 92, fontWeight: 600 }}>{t(`ho.obs.${o.key}`)}</span>
               {o.known
                 ? <span>{o.value} <span className="gh-small">({t('ho.reported')})</span></span>
@@ -91,6 +91,19 @@ export function HandoverScreen({ state, pack, wf, referral, onView, onEntrance, 
             </li>
           ))}
         </ul>
+        {Object.keys(facts).length > 0 && (
+          <>
+            <h2 className="gh-card__title" style={{ marginTop: 6 }}>{t('intake.reported')}</h2>
+            <ul className="gh-check-list" data-testid="h-reported">
+              {Object.entries(facts).map(([id, value]) => (
+                <li key={id}>
+                  <span style={{ fontWeight: 600 }}>{t(`intake.fact.${id}`)}</span>: {value === 'yes' || value === 'no' || value === 'unsure' ? t(value === 'yes' ? 'common.yes' : value === 'no' ? 'common.no' : 'common.not_sure') : t(`opt.${value}`)}
+                  {id === 'head_impact' && value === 'yes' && <span className="gh-small"> · {t('intake.scanNeeded')}</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <h2 className="gh-card__title" style={{ marginTop: 6 }}>{t('ho.uncertain')}</h2>
         {uncertain.length === 0 ? <p className="gh-small">{t('ho.noUncertain')}</p> : (
           <ul className="gh-check-list" data-testid="h-uncertain">{uncertain.map((o) => <li key={o.key} className="gh-muted">– {t(`ho.obs.${o.key}`)}: {t('ho.unknown')}</li>)}</ul>

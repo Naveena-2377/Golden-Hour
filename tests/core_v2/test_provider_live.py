@@ -38,6 +38,7 @@ from core_v2.providers.llm import (
     validate_extraction_output,
 )
 from core_v2.providers.stt import MAX_BUFFER_BYTES
+from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ
 from core_v2.providers.voice import public_message
 
 FAKE_KEY = "sk-test-FAKE-KEY-0000000000"
@@ -328,7 +329,7 @@ def test_tts_strips_wav_header_and_chunks_to_protocol_size(live_env):
     assert seen["key"] == SARVAM_FAKE
     assert seen["body"]["language_code"] == "ta-IN"
     assert seen["body"]["model"] == "bulbul:v4-flash"
-    assert seen["body"]["speech_sample_rate"] == 16000
+    assert seen["body"]["speech_sample_rate"] == TTS_SAMPLE_RATE_HZ
 
 
 @pytest.mark.parametrize("handler, expected", [

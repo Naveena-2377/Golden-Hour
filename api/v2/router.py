@@ -17,10 +17,11 @@ from api.v2.routes import (
     health,
     hospitals,
     incidents,
+    intake,
     navigation,
     referrals,
 )
 
 router = APIRouter()
-for _module in (health, assets, hospitals, directory, assessment, referrals, navigation, guidance, incidents, gaps_statewide):
+for _module in (health, assets, hospitals, directory, assessment, referrals, navigation, guidance, incidents, gaps_statewide, intake):
     router.include_router(_module.router)

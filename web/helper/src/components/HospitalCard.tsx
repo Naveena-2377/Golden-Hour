@@ -37,7 +37,7 @@ export function HospitalCard({ leg, primary, recommended, dataDate }: { leg: Leg
             {t('evidence.notLiveCap')}
             {leg.stale && <> · {t('result.verification.stale')}</>}
           </p>
-          <p className="gh-small" data-testid="data-date">{t('referral.source', { source: h.source, date: dataDate ?? h.source_date })}</p>
+          <p className="gh-small" data-testid="data-date">{t('referral.listed', { date: dataDate ?? h.source_date })}</p>
         </div>
       </div>
     </article>

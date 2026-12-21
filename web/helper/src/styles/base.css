@@ -191,3 +191,25 @@ h2 { font-size: var(--gh-fs-card-title); font-weight: 600; }
   .gh-dialog { animation: gh-fade var(--gh-dur-fade) var(--gh-ease-fade); }
   .gh-sheet { transition: none; }
 }
+
+/* Legacy utility classes still used by the km entry and other shared screens (were dropped in the design pass). */
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.small { font-size: 14px; color: var(--gh-grey-600); margin: 0; }
+.field {
+  width: 100%; min-height: 52px; padding: 0 16px; box-sizing: border-box;
+  border: 1px solid var(--gh-line); border-radius: 14px; background: var(--gh-surface-2);
+  color: var(--gh-ink); font: inherit; font-size: 18px;
+}
+.field:focus-visible { outline: 3px solid var(--gh-ink); outline-offset: 2px; }
+.field[aria-invalid="true"] { border-color: var(--gh-red); }
+
+/* Layout fixes found in the screen walkthrough. */
+.gh-hosp-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+/* Fixed footer (Back / Continue) must not cover the last content line. */
+.gh-app:has(.gh-footer) .gh-main { padding-bottom: 200px; }
+
+/* Processing indicator shown while a voice input is transcribed and answered. */
+.gh-processing { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--gh-surface, #fff); font-weight: 600; }
+.gh-spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(0, 0, 0, .15); border-top-color: var(--gh-red, #D7263D); animation: gh-spin .8s linear infinite; }
+@keyframes gh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gh-spinner { animation-duration: 2.4s; } }

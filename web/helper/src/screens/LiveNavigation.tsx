@@ -70,9 +70,14 @@ export function LiveNavigationScreen({ destination, origin, backups, advice, onS
               routeUnavailable={nav.routeUnavailable} rerouting={nav.rerouting} />
           </div>
         </div>
-        <BottomSheet label={destination.name} testId="nav-sheet" labels={{ expand: navT(nl, 'sheetExpand'), collapse: navT(nl, 'sheetCollapse') }}>
+        <BottomSheet initial="expanded" label={destination.name} testId="nav-sheet" labels={{ expand: navT(nl, 'sheetExpand'), collapse: navT(nl, 'sheetCollapse') }}>
           {({ expanded }) => (
             <div className="gh-sheet__body" style={{ paddingTop: 0 }}>
+              {expanded && (
+                <div style={{ paddingBottom: 8 }}>
+                  <PillButton variant="red" data-testid="nav-call-108" onClick={() => call({ kind: '108' })}>{t('nav.call108')}</PillButton>
+                </div>
+              )}
               <DestinationPanel lang={nl} destinationName={destination.name} eta={etaValue} distanceM={nav.distanceM}
                 distanceIsRoad={nav.distanceIsRoad} routeUnavailable={nav.routeUnavailable} activeAction={panel} onAction={onAction} showActions={expanded} />
               {expanded && panel === 'hospital' && (
@@ -83,11 +88,6 @@ export function LiveNavigationScreen({ destination, origin, backups, advice, onS
                   </span>
                   {advice && <span className="gh-small">{t('nav.hospitalAdvice', { who: t(ADVISOR_KEYS[advice.advisor]), time: formatTime(advice.at, lang) })}</span>}
                 </section>
-              )}
-              {expanded && (
-                <div style={{ paddingTop: 4 }}>
-                  <PillButton variant="red" data-testid="nav-call-108" onClick={() => call({ kind: '108' })}>{t('nav.call108')}</PillButton>
-                </div>
               )}
             </div>
           )}

@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from core_v2 import http_pool
 from core_v2.errors import InvalidRequest, ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import (
     ENABLE_REAL_VOICE_ENV,
@@ -76,13 +77,23 @@ class SarvamSTT:
         text = await self._transcribe(bytes(buffer), key=key, model=model)
         yield TranscriptEvent(kind="final", text=text[:4000], language=None)
 
+    async def transcribe_pcm(self, pcm: bytes) -> str:
+        """One-shot transcript of a whole utterance (16 kHz mono pcm_s16le). Used by the intake mic button."""
+        require_real_provider(ENABLE_REAL_VOICE_ENV, "SarvamSTT")
+        key = os.environ.get("SARVAM_API_KEY", "")
+        model = os.environ.get("SARVAM_STT_MODEL", "")
+        if not key or not model:
+            raise ProviderUnavailable("Sarvam STT is not configured (key or model missing)",
+                                      details={"reason": "not_configured"})
+        return await self._transcribe(pcm, key=key, model=model)
+
     async def _transcribe(self, pcm: bytes, *, key: str, model: str) -> str:
         headers = {"api-subscription-key": key}
         form: dict[str, Any] = {"model": model, "input_audio_codec": "pcm_s16le"}
         files = {"file": ("turn.pcm", pcm, "application/octet-stream")}
         try:
-            async with httpx.AsyncClient(timeout=self._timeout_s, transport=self._transport) as client:
-                response = await client.post(SARVAM_STT_URL, headers=headers, data=form, files=files)
+            response = await http_pool.post(SARVAM_STT_URL, transport=self._transport, timeout_s=self._timeout_s,
+                                            headers=headers, data=form, files=files)
         except httpx.TimeoutException as exc:
             raise RequestTimeout("Sarvam STT timed out") from exc
         except httpx.HTTPError as exc:

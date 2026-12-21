@@ -56,34 +56,25 @@ describe('transport choice', () => {
   });
 });
 
-describe('Way 2 precondition', () => {
+describe('no-ambulance path (way2)', () => {
   const setup = () => run(fresh(), { type: 'START', incident: INC }, { type: 'CONTINUE_DETAILS' }, { type: 'CHOOSE_WAY', way: 'way2' });
 
-  it('navigation is blocked until EMS advice is recorded, and the block names the missing step', () => {
+  it('needs no EMS advice: navigation waits only for a chosen hospital', () => {
     const s = setup();
-    expect(navigationBlock(s)).toBe('advice');
-    const next = run(s, { type: 'SELECT_DESTINATION', hospitalId: 'H001' }, { type: 'CONFIRM_DESTINATION' }, { type: 'START_NAV' });
-    expect(next.stage).toBe('way2');
-    expect(next.record).not.toContain('navigation_started');
-  });
-
-  it('navigation is blocked until the destination is confirmed', () => {
-    const s = run(setup(), { type: 'RECORD_ADVICE', advisor: 'ems_control', at: 9 }, { type: 'SELECT_DESTINATION', hospitalId: 'H001' });
     expect(navigationBlock(s)).toBe('destination');
-    expect(run(s, { type: 'START_NAV' }).stage).toBe('way2');
-  });
-
-  it('after advice and confirmation, navigation starts and stops', () => {
-    const ready = run(setup(), { type: 'RECORD_ADVICE', advisor: 'ems_control', at: 9 }, { type: 'SELECT_DESTINATION', hospitalId: 'H001' }, { type: 'CONFIRM_DESTINATION' });
+    const ready = run(s, { type: 'SELECT_DESTINATION', hospitalId: 'H001' });
     expect(navigationBlock(ready)).toBeNull();
-    const nav = run(ready, { type: 'START_NAV' });
-    expect(nav.stage).toBe('nav');
-    expect(run(nav, { type: 'STOP_NAV' }).stage).toBe('way2');
+    expect(run(ready, { type: 'START_NAV' }).stage).toBe('nav');
+    expect(run(ready, { type: 'START_NAV' }).record).toContain('navigation_started');
   });
 
-  it('changing the destination requires a new confirmation', () => {
-    const ready = run(setup(), { type: 'RECORD_ADVICE', advisor: 'ems_control', at: 9 }, { type: 'SELECT_DESTINATION', hospitalId: 'H001' }, { type: 'CONFIRM_DESTINATION' }, { type: 'SELECT_DESTINATION', hospitalId: 'H002' });
-    expect(navigationBlock(ready)).toBe('destination');
+  it('starting without a hospital is refused', () => {
+    expect(run(setup(), { type: 'START_NAV' }).stage).toBe('way2');
+  });
+
+  it('stopping navigation returns to the way 2 screen', () => {
+    const nav = run(setup(), { type: 'SELECT_DESTINATION', hospitalId: 'H001' }, { type: 'START_NAV' });
+    expect(run(nav, { type: 'STOP_NAV' }).stage).toBe('way2');
   });
 });
 

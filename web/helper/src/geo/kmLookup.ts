@@ -15,3 +15,16 @@ export function lookupKm(pack: Pack, km: number, dir: Dir, tolerance = 0.5): Pac
 export function oppositePoint(pack: Pack, p: PackPoint): PackPoint | undefined {
   return pack.points.find((q) => q.km === p.km && q.dir !== p.dir);
 }
+
+/** Plain-language direction for people, keyed into i18n (F = increasing km = towards Walajapet). */
+export function plainDirKey(dir: Dir): 'dir.towardsWalajapet' | 'dir.towardsChennai' {
+  return dir === 'F' ? 'dir.towardsWalajapet' : 'dir.towardsChennai';
+}
+
+/** Landmarks on the covered stretch. km values are pack km markers (within 0.5 km of the named place). */
+export const LANDMARKS: { km: number; key: 'km.lm.start' | 'km.lm.nemili' | 'km.lm.kanchi' | 'km.lm.walajapet' }[] = [
+  { km: 14, key: 'km.lm.start' },
+  { km: 38, key: 'km.lm.nemili' },
+  { km: 51, key: 'km.lm.kanchi' },
+  { km: 105, key: 'km.lm.walajapet' },
+];

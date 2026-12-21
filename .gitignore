@@ -42,3 +42,4 @@ data/raw/boundaries/
 data/statewide/raw/bulk/
 data/statewide/staging/
 data/statewide/raw/bulk/
+.dev-certs/

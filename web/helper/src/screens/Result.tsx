@@ -14,6 +14,7 @@ import { Chip } from '../components/Chip';
 import { useCallSimulation } from '../components/CallSimulation';
 import { IconBack, IconCheck, IconChevron, IconAmbulance, IconNavigate } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
+import { plainDirKey } from '../geo/kmLookup';
 import { buildResultView, pickSaferPoint, type LegView } from '../lib/resultView';
 import { CLAIMS, documentedFacts } from '../lib/evidence';
 import { EtaText } from '../components/EtaText';
@@ -23,7 +24,8 @@ import type { Way } from '../app/workflow';
 
 const SLOW_MS = 10_000;
 
-export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePoint, onChooseWay, onPick, pickedId }: {
+export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePoint, onChooseWay, onPick, pickedId, likely = 'way1' }: {
+  likely?: Way;
   state: State; pack: Pack; exceptions: ApiException[];
   onBack: () => void; onKm: () => void; onChoosePoint: (p: PackPoint) => void;
   onChooseWay: (w: Way) => void; onPick: (hospitalId: string) => void; pickedId: string | null;
@@ -64,14 +66,15 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
   // 2. could not tell which side of the road
   if (loc.ambiguousWith) {
     const a = loc.point!, b = loc.ambiguousWith;
-    const pick = (p: PackPoint) => <PillButton key={p.dir} variant="secondary" data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{pack.corridor.dir_labels[p.dir as Dir][dataLang(lang)]}</PillButton>;
+    const pick = (p: PackPoint) => <PillButton key={p.dir} variant="secondary" data-testid={`side-${p.dir}`} onClick={() => onChoosePoint(p)}>{t(plainDirKey(p.dir as Dir))}</PillButton>;
     return (
       <Shell screen="RESULT" footer={<>
         {pick(a)}{pick(b)}
         <PillButton variant="ink" data-testid="side-unsure" onClick={() => onChoosePoint(pickSaferPoint({ pack, exceptions, colour: tri.colour!, now, p1: a, p2: b }))}>{t('common.not_sure')}</PillButton>
       </>}>
         {backButton}
-        <h1 data-testid="dir-ask">{t('dir.ask')}</h1>
+        <h1 data-testid="dir-ask">{t('side.ask')}</h1>
+        <p className="gh-small">{t('side.why')}</p>
       </Shell>
     );
   }
@@ -151,18 +154,21 @@ export function ResultScreen({ state, pack, exceptions, onBack, onKm, onChoosePo
         </section>
       )}
 
-      <section className="gh-stack" aria-label={t('referral.choose')}>
-        <h2 className="gh-card__title">{t('referral.choose')}</h2>
-        <button type="button" className="gh-list-row" data-testid="choose-way1" onClick={() => onChooseWay('way1')}>
-          <IconAmbulance size={24} />
-          <span style={{ flex: 1 }}><span style={{ fontWeight: 600, display: 'block' }}>{t('referral.way1')}</span><span className="gh-small">{t('referral.way1Sub')}</span></span>
-          <IconChevron size={20} />
-        </button>
-        <button type="button" className="gh-list-row" data-testid="choose-way2" onClick={() => onChooseWay('way2')}>
-          <IconNavigate size={24} />
-          <span style={{ flex: 1 }}><span style={{ fontWeight: 600, display: 'block' }}>{t('referral.way2')}</span><span className="gh-small">{t('referral.way2Sub')}</span></span>
-          <IconChevron size={20} />
-        </button>
+      <section className="gh-stack" aria-label={t('referral.way1')}>
+        {/* Both final outputs are listed; the likely one (from what the bystander said) comes first. */}
+        {(likely === 'way2' ? ['way2', 'way1'] : ['way1', 'way2']).map((w) => w === 'way1' ? (
+          <button key="way1" type="button" className="gh-list-row" data-testid="choose-way1" onClick={() => onChooseWay('way1')}>
+            <IconAmbulance size={24} />
+            <span style={{ flex: 1 }}><span style={{ fontWeight: 600, display: 'block' }}>{t('referral.way1')}</span><span className="gh-small">{t('referral.way1Sub')}</span></span>
+            <IconChevron size={20} />
+          </button>
+        ) : (
+          <button key="way2" type="button" className="gh-list-row" data-testid="choose-way2" onClick={() => onChooseWay('way2')}>
+            <IconNavigate size={24} />
+            <span style={{ flex: 1 }}><span style={{ fontWeight: 600, display: 'block' }}>{t('referral.way2')}</span><span className="gh-small">{t('referral.way2Sub')}</span></span>
+            <IconChevron size={20} />
+          </button>
+        ))}
       </section>
 
       <LocationBlock pack={pack} point={loc.point!} coords={loc.coords} />

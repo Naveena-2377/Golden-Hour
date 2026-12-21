@@ -18,6 +18,11 @@ CORRIDOR = "corridor-x"
 client = TestClient(app)
 
 
+# The real pack and gap outputs are built locally and git-ignored (data/out); CI does not have them.
+_REAL_PACK_READY = (Path(settings.PACK_DIR) / CORRIDOR / "manifest.json").exists()
+pytestmark = pytest.mark.skipif(not _REAL_PACK_READY, reason="real pack not built locally (data/out is git-ignored)")
+
+
 def _manifest_file() -> dict:
     return json.loads((Path(settings.PACK_DIR) / CORRIDOR / "manifest.json").read_text(encoding="utf-8"))
 

@@ -3,7 +3,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// DEV_HTTPS=1 serves the dev build over https with a local self-signed certificate (.dev-certs/), so a phone on the LAN gets
+// a secure context (GPS and crypto.subtle for the pack check). Off by default.
+import { existsSync, readFileSync } from 'fs';
+const devHttps = process.env.DEV_HTTPS === '1' && existsSync('.dev-certs/cert.pem');
+const httpsOpts = devHttps ? { key: readFileSync('.dev-certs/key.pem'), cert: readFileSync('.dev-certs/cert.pem') } : undefined;
+
 export default defineConfig({
+  // /v2 goes to the Golden Hour API on this laptop, so the phone talks to one origin (no CORS, no mixed content).
+  server: { https: httpsOpts, proxy: { '/v2': { target: 'http://127.0.0.1:8000', changeOrigin: true } } },
   plugins: [
     react(),
     VitePWA({
