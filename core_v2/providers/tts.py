@@ -15,12 +15,10 @@ from collections.abc import AsyncIterator
 import httpx
 
 from core_v2 import http_pool
-
 from core_v2.errors import InvalidRequest, ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import (
     ENABLE_REAL_VOICE_ENV,
     LANGUAGES,
-    PCM_SAMPLE_RATE_HZ,
     PROVIDER_TIMEOUT_S,
     TEXT_MAX_CHARS,
     TTS_CHUNK_BYTES,

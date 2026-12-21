@@ -21,7 +21,6 @@ from typing import Any
 import httpx
 
 from core_v2 import http_pool
-
 from core_v2.errors import ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import ENABLE_REAL_LLM_ENV, PROVIDER_TIMEOUT_S, real_provider_enabled
 from core_v2.providers.llm import ANTHROPIC_URL, ANTHROPIC_VERSION, InvalidModelOutput
@@ -201,7 +200,7 @@ async def run_turn(*, transcript: str, language: str, known: dict[str, Any], his
                    transport: httpx.AsyncBaseTransport | None = None, timeout_s: float = PROVIDER_TIMEOUT_S) -> dict[str, Any]:
     """One turn. A reply that fails schema validation (the model left out a required field, measured about 1 in 5 on a
     long message) is asked for once more. Nothing is guessed: the second failure is raised as before."""
-    kwargs = dict(transcript=transcript, language=language, known=known, history=history, transport=transport, timeout_s=timeout_s)
+    kwargs = {"transcript": transcript, "language": language, "known": known, "history": history, "transport": transport, "timeout_s": timeout_s}
     try:
         out = await _run_turn_once(**kwargs)
     except InvalidModelOutput:

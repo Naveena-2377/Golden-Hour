@@ -15,7 +15,6 @@ from typing import Any
 import httpx
 
 from core_v2 import http_pool
-
 from core_v2.errors import InvalidRequest, ProviderUnavailable, RequestTimeout
 from core_v2.providers.base import (
     ENABLE_REAL_VOICE_ENV,

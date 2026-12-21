@@ -30,7 +30,6 @@ from core_v2.providers import (
     TranscriptEvent,
 )
 from core_v2.providers.base import TTS_CHUNK_BYTES
-from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ
 from core_v2.providers.llm import (
     apply_vocabulary,
     extraction_schema,
@@ -39,6 +38,7 @@ from core_v2.providers.llm import (
     validate_extraction_output,
 )
 from core_v2.providers.stt import MAX_BUFFER_BYTES
+from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ
 from core_v2.providers.voice import public_message
 
 FAKE_KEY = "sk-test-FAKE-KEY-0000000000"

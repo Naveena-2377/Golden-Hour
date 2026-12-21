@@ -16,8 +16,8 @@ from api.v2.routes import (
     guidance,
     health,
     hospitals,
-    intake,
     incidents,
+    intake,
     navigation,
     referrals,
 )
