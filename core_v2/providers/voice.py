@@ -50,7 +50,7 @@ from core_v2.providers.base import (
 )
 from core_v2.providers.llm import AnthropicLLMExtractor, InvalidModelOutput, to_domain_observation
 from core_v2.providers.stt import MAX_BUFFER_BYTES, SarvamSTT
-from core_v2.providers.tts import SarvamTTS
+from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ, SarvamTTS
 
 Wire = dict[str, Any]
 _LOG = logging.getLogger("golden_hour.voice.live")
@@ -336,7 +336,7 @@ class LiveVoiceService:
             return
         conv.audio_started.add(response_id)
         await self._emit(session, "audio.output.start", {
-            "response_id": response_id, "format": "pcm_s16le", "sample_rate_hz": 16000, "channels": 1,
+            "response_id": response_id, "format": "pcm_s16le", "sample_rate_hz": TTS_SAMPLE_RATE_HZ, "channels": 1,
         }, turn)
         await self._put_audio(session, first, response_id)
         try:

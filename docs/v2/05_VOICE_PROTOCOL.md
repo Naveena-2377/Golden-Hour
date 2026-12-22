@@ -10,7 +10,7 @@ Scope: this document covers transport rules, state rules, and limits. It does no
 
 - **Text frames** carry the JSON envelope in `voice.schema.json`. Every message has `protocol_version: "2.0"`, `type`, `session_id`, `turn_id`, `incident_revision`, `sequence`, `timestamp`, and `payload`.
 - **Binary frames** carry PCM audio only. Input is signed 16-bit little-endian, mono, 16 kHz (`pcm_s16le`). Each binary frame is at most **32,000 bytes** (1 second of input). Larger frames are rejected with `INVALID_REQUEST`, recoverable.
-- Output audio format is announced in `audio.output.start`. It is `pcm_s16le` at a sample rate the server states. **UNVERIFIED** until M1-05 confirms the provider's output format. Do not claim support for any other format.
+- Output audio format is announced in `audio.output.start`. It is `pcm_s16le` at a sample rate the server states. The live service announces the Sarvam Bulbul rate, 24 kHz. Clients must read the announced rate and not assume a fixed value. Do not claim support for any other format.
 
 ## 2. Sequence rules
 

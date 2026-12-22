@@ -4,7 +4,8 @@ Three protocols sit behind the voice and assessment services:
 - LLMExtractor: transcript text in, validated observation proposals out. It never returns a destination,
   a referral, a diagnosis or free text.
 - SpeechToText: streaming PCM 16 kHz mono in, partial and final transcript events out.
-- TextToSpeech: text in, PCM 16 kHz mono chunks out.
+- TextToSpeech: text in, mono 16-bit PCM chunks out at the provider's stated output rate
+  (24 kHz for Sarvam Bulbul).
 
 Rules every implementation keeps:
 - Keys are read from os.environ at call time. No adapter stores a key, and no repr contains one.
@@ -103,7 +104,8 @@ class SpeechToText(Protocol):
 @runtime_checkable
 class TextToSpeech(Protocol):
     def synthesize(self, text: str, *, language: str) -> AsyncIterator[bytes]:
-        """Yield PCM 16 kHz mono chunks of TTS_CHUNK_BYTES (the last chunk may be shorter)."""
+        """Yield mono 16-bit PCM chunks of TTS_CHUNK_BYTES at the provider's stated output rate (the last chunk
+        may be shorter). Sarvam Bulbul uses 24 kHz."""
 
 
 def real_provider_enabled(flag: str) -> bool:

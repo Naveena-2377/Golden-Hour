@@ -30,7 +30,7 @@ PLAN_PATH = ROOT / "config" / "v2" / "intake_plan.json"
 PROMPT_PATH = ROOT / "config" / "v2" / "intake_system_prompt.md"
 TOOL_NAME = "record_intake_turn"
 LANGUAGES = ("en", "ta", "tanglish")
-MAX_TRANSCRIPT_CHARS = 2000
+MAX_TRANSCRIPT_CHARS = 8000   # about 5 minutes of spoken description
 MAX_HISTORY_TURNS = 6
 MAX_OUTPUT_TOKENS = 700
 REPLY_MAX_CHARS = 300
@@ -209,18 +209,17 @@ async def run_turn(*, transcript: str, language: str, known: dict[str, Any], his
 
 
 def approved_reply(out: dict[str, Any], language: str, plan: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Question lines use the reviewed wording from the plan, not the model's phrasing (its Tanglish varied and was often
-    improper). Tanglish is shown as written, and spoken in Tamil script (spoken_ta): Sarvam reads romanised Tamil badly,
-    while the same words in Tamil script come out clearly. English and Tamil are spoken as shown."""
+    """The voice speaks exactly what the screen shows, in the language selected. Approved questions use the reviewed wording
+    from the plan (not the model's phrasing, which varied and was often improper). Tanglish is shown and spoken as romanised
+    Tanglish; Tamil is shown and spoken in Tamil script; English as is. The model's Tamil-script reply is not spoken, because
+    it varied between runs and could ask a different question from the one on screen."""
     qid = out.get("next_question")
     entry = _all_questions(plan or load_plan()).get(qid, {}) if qid else {}
     texts = entry.get("text_by_language") or {}
     if language == "tanglish":
-        if qid and texts.get("tanglish"):
-            return {**out, "reply": texts["tanglish"], "spoken_ta": texts.get("ta") or out.get("spoken_ta")}
-        return {**out, "spoken_ta": out.get("spoken_ta")}
+        return {**out, "reply": texts.get("tanglish") or out["reply"], "spoken_ta": None}
     if language == "ta":
-        return {**out, "reply": texts.get("ta") or out["reply"] if qid else out["reply"], "spoken_ta": None}
+        return {**out, "reply": texts.get("ta") or out["reply"], "spoken_ta": None}
     return {**out, "spoken_ta": None}
 
 

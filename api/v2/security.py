@@ -37,6 +37,8 @@ _TRUE = {"1", "true", "yes", "on"}
 _FALSE = {"0", "false", "no", "off"}
 
 DEFAULT_MAX_REQUEST_BODY_BYTES = 262_144  # 256 KB, JSON bodies on /v2
+AUDIO_UPLOAD_PATHS = frozenset({"/v2/intake/transcribe"})
+AUDIO_UPLOAD_MAX_BYTES = 16_000 * 2 * 30 + 4_096  # 30 s of 16 kHz mono 16-bit PCM, plus headroom
 DEFAULT_RATE_LIMIT_REST_BURST = 60
 DEFAULT_RATE_LIMIT_REST_PER_MINUTE = 120
 DEFAULT_RATE_LIMIT_WS_BURST = 50
@@ -344,18 +346,23 @@ class RequestBodyLimitMiddleware:
         self.app = app
         self.max_bytes = max_bytes
 
+    def _limit_for(self, path: str) -> int:
+        # Audio uploads: 30 seconds of 16 kHz mono 16-bit PCM plus a little headroom. Everything else keeps the JSON limit.
+        return AUDIO_UPLOAD_MAX_BYTES if path in AUDIO_UPLOAD_PATHS else self.max_bytes
+
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or not is_v2_path(scope["path"]):
             await self.app(scope, receive, send)
             return
+        limit = self._limit_for(scope["path"])
         declared = dict(scope.get("headers") or []).get(b"content-length")
         if declared is not None:
             try:
-                too_big = int(declared) > self.max_bytes
+                too_big = int(declared) > limit
             except ValueError:
                 too_big = True
             if too_big:
-                await self._reject(scope, receive, send)
+                await self._reject(scope, receive, send, limit)
                 return
         body = bytearray()
         while True:
@@ -363,17 +370,17 @@ class RequestBodyLimitMiddleware:
             if message["type"] == "http.disconnect":
                 return
             body.extend(message.get("body", b""))
-            if len(body) > self.max_bytes:
-                await self._reject(scope, receive, send)
+            if len(body) > limit:
+                await self._reject(scope, receive, send, limit)
                 return
             if not message.get("more_body", False):
                 break
         await self.app(scope, _Replay(bytes(body)), send)
 
-    async def _reject(self, scope: Scope, receive: Receive, send: Send) -> None:
+    async def _reject(self, scope: Scope, receive: Receive, send: Send, limit: int) -> None:
         response = envelope(
             Request(scope), "INVALID_REQUEST", status=413,
-            message="The request body is too large.", details={"max_bytes": self.max_bytes},
+            message="The request body is too large.", details={"max_bytes": limit},
         )
         await response(scope, receive, send)
 

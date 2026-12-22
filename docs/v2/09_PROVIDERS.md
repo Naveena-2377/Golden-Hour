@@ -35,7 +35,7 @@ Package `core_v2/providers/`:
 - `llm.py`: fixed extraction schema (single tool `record_observations`, 100 items max, `code` and `value` only),
   strict validator, `AnthropicLLMExtractor` (httpx).
 - `stt.py`: `SarvamSTT`, buffered Saaras v4 adapter; frame checks (size, even byte count).
-- `tts.py`: `SarvamTTS`, Bulbul adapter requesting `linear16` at 16,000 Hz; strips a WAV header if present.
+- `tts.py`: `SarvamTTS`, Bulbul adapter requesting `linear16` at 24,000 Hz; strips a WAV header if present, in both the REST response and the HTTP stream.
 - `mock.py`: `MockLLMExtractor` (keywords, output still goes through the real validator), `MockSTT` (scripted
   events, per-event delay, idle timeout, closed count for cancellation), `MockTTS` (silence chunks).
 
@@ -111,5 +111,5 @@ Limits of this test:
   calls work together. It does not show STT accuracy on human speech.
 - **Three short sentences.** The similarity score is from one sample per language and is not a benchmark.
 - **Not clinical.** Nothing here measures whether an emergency term or observation is captured correctly.
-- The TTS output sample rate is inferred from byte counts and the requested 16 kHz. It is not confirmed by the
-  response header.
+- The TTS output sample rate is requested as 24 kHz and was confirmed by a live stream check (client playback
+  check pending). The response has no header that states the rate.

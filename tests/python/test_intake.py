@@ -112,19 +112,25 @@ def test_tanglish_question_uses_reviewed_plan_wording():
     from core_v2.intake import approved_reply
     out = {"reply": "Evlo per?", "next_question": "casualties", "options": ["one", "two", "three_plus", "unsure"]}
     assert approved_reply(out, "tanglish")["reply"] == "Evlo per kaayam pattirukkanga?"
+    # The voice speaks what the screen shows: no separate spoken text for Tanglish.
+    live = {**out, "spoken_ta": "எத்தனை பேர் காயம்?"}
+    assert approved_reply(live, "tanglish")["spoken_ta"] is None
+    assert approved_reply(live, "tanglish")["reply"] == "Evlo per kaayam pattirukkanga?"
     assert approved_reply(out, "ta")["reply"] == "எத்தனை பேருக்கு காயம்?"
     assert approved_reply(out, "en")["reply"] == "Evlo per?"
     no_question = {"reply": "Sariyaa puriyala.", "next_question": None, "options": []}
     assert approved_reply(no_question, "tanglish")["reply"] == "Sariyaa puriyala."
 
 
-def test_tanglish_reply_is_spoken_in_tamil_script_and_shown_as_written():
+def test_tanglish_reply_is_spoken_as_shown_not_in_tamil_script():
     from core_v2.intake import approved_reply
     free = {"reply": "Sariyaa puriyala.", "spoken_ta": "சரியா புரியல.", "next_question": None, "options": []}
     out = approved_reply(free, "tanglish")
-    assert out["reply"] == "Sariyaa puriyala." and out["spoken_ta"] == "சரியா புரியல."
+    assert out["reply"] == "Sariyaa puriyala." and out["spoken_ta"] is None
     asked = {"reply": "Evlo per?", "spoken_ta": None, "next_question": "casualties", "options": ["one"]}
     out = approved_reply(asked, "tanglish")
-    assert out["reply"] == "Evlo per kaayam pattirukkanga?" and out["spoken_ta"] == "எத்தனை பேருக்கு காயம்?"
+    assert out["reply"] == "Evlo per kaayam pattirukkanga?" and out["spoken_ta"] is None
+    tamil = approved_reply(asked, "ta")
+    assert tamil["reply"] == "எத்தனை பேருக்கு காயம்?" and tamil["spoken_ta"] is None
     assert approved_reply(free, "en")["spoken_ta"] is None
     assert approved_reply(free, "ta")["spoken_ta"] is None

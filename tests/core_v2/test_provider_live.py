@@ -310,6 +310,44 @@ def _wav(pcm: bytes) -> bytes:
     return header + b"data" + len(pcm).to_bytes(4, "little") + pcm
 
 
+class _Chunks(httpx.AsyncByteStream):
+    def __init__(self, chunks: list[bytes]) -> None:
+        self._chunks = chunks
+
+    async def __aiter__(self):
+        for chunk in self._chunks:
+            yield chunk
+
+
+def test_tts_stream_strips_wav_header_split_across_chunks(live_env):
+    pcm = bytes(range(64))
+    wav = _wav(pcm)
+    chunks = [wav[:5], wav[5:34], wav[34:]]
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        return httpx.Response(200, stream=_Chunks(chunks))
+
+    async def run():
+        return [c async for c in SarvamTTS(transport=httpx.MockTransport(handler)).stream("Hi.", language="en")]
+
+    out = _run(run())
+    assert b"".join(out) == pcm
+    assert seen["url"].endswith("/text-to-speech/stream")
+
+
+def test_tts_stream_keeps_raw_pcm_without_a_header(live_env):
+    pcm = bytes(range(40))
+    chunks = [pcm[:10], pcm[10:]]
+
+    async def run():
+        transport = httpx.MockTransport(lambda r: httpx.Response(200, stream=_Chunks(chunks)))
+        return [c async for c in SarvamTTS(transport=transport).stream("Hi.", language="en")]
+
+    assert b"".join(_run(run())) == pcm
+
+
 def test_tts_strips_wav_header_and_chunks_to_protocol_size(live_env):
     pcm = bytes(TTS_CHUNK_BYTES * 2 + 640)
     seen: dict = {}
@@ -463,6 +501,8 @@ def test_voice_text_turn_proposes_observation_then_speaks_review_prompt(live_env
     assert obs["status"] == "reported" and obs["source"] == "voice" and "observed_at" in obs
     assert "patient_id" not in obs
     assert kinds.count("audio") == 2
+    start = next(i for i in items if isinstance(i, dict) and i["type"] == "audio.output.start")
+    assert start["payload"]["sample_rate_hz"] == TTS_SAMPLE_RATE_HZ
     assert service._conversations == {}  # state removed at close
 
 

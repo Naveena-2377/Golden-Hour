@@ -112,7 +112,7 @@ class SarvamTTS:
 
     async def stream(self, text: str, *, language: str) -> AsyncIterator[bytes]:
         """Raw 16-bit PCM at TTS_SAMPLE_RATE_HZ as Sarvam produces it (HTTP stream). Audio starts before the whole
-        reply is synthesised."""
+        reply is synthesised. Strips a RIFF/WAVE header if the provider adds one."""
         require_real_provider(ENABLE_REAL_VOICE_ENV, "SarvamTTS")
         if language not in LANGUAGES:
             raise InvalidRequest(f"unsupported language {language!r}")
@@ -144,9 +144,30 @@ class SarvamTTS:
                     await response.aread()
                     raise ProviderUnavailable(f"Sarvam TTS stream returned HTTP {response.status_code}",
                                               details={"reason": "http_status", "status": response.status_code})
+                prefix = bytearray()
+                decided = False
                 async for chunk in response.aiter_bytes():
-                    if chunk:
+                    if not chunk:
+                        continue
+                    if decided:
                         yield chunk
+                        continue
+                    prefix.extend(chunk)
+                    if len(prefix) < 12:
+                        continue
+                    if prefix[:4] == b"RIFF" and prefix[8:12] == b"WAVE":
+                        index = prefix.find(b"data")
+                        if index < 0:
+                            if len(prefix) > 4096:
+                                raise ProviderUnavailable("TTS audio has no data chunk", details={"reason": "bad_response"})
+                            continue
+                        del prefix[:index + 8]
+                    decided = True
+                    if prefix:
+                        yield bytes(prefix)
+                        prefix.clear()
+                if not decided and prefix:
+                    yield bytes(prefix)
         except httpx.TimeoutException as exc:
             raise RequestTimeout("Sarvam TTS stream timed out") from exc
         except httpx.HTTPError as exc:

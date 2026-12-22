@@ -18,13 +18,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core_v2.errors import InvalidRequest, ProviderUnavailable
 from core_v2.intake import MAX_TRANSCRIPT_CHARS, allowed_options, run_turn
-from core_v2.providers.base import ENABLE_REAL_VOICE_ENV, PCM_SAMPLE_RATE_HZ, real_provider_enabled
+from core_v2.providers.base import ENABLE_REAL_VOICE_ENV, real_provider_enabled
 from core_v2.providers.stt import SarvamSTT
 from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ, SarvamTTS
 
 router = APIRouter(tags=["intake"])
 
-MAX_PCM_BYTES = 16_000 * 2 * 60          # 60 seconds of 16 kHz mono 16-bit audio
+MAX_PCM_BYTES = 16_000 * 2 * 30          # 30 seconds of 16 kHz mono 16-bit audio (Sarvam REST limit per request)
 MAX_SPEAK_CHARS = 400
 
 
@@ -64,7 +64,7 @@ def _sanitize_known(known: dict[str, Any]) -> dict[str, Any]:
     return clean
 
 
-def _wav(pcm: bytes, rate: int = PCM_SAMPLE_RATE_HZ) -> bytes:
+def _wav(pcm: bytes, rate: int) -> bytes:
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
         w.setnchannels(1)
@@ -97,7 +97,7 @@ async def post_intake_transcribe(request: Request) -> dict:
         raise ProviderUnavailable("speech is not_configured: ENABLE_REAL_VOICE is false", details={"reason": "provider_disabled"})
     pcm = await request.body()
     if not pcm or len(pcm) > MAX_PCM_BYTES or len(pcm) % 2:
-        raise InvalidRequest("audio must be 1 to 60 seconds of 16-bit mono PCM")
+        raise InvalidRequest("audio must be 1 to 30 seconds of 16-bit mono PCM")
     transcript = await SarvamSTT().transcribe_pcm(pcm)
     return {"transcript": transcript[:MAX_TRANSCRIPT_CHARS]}
 
@@ -123,9 +123,12 @@ async def post_intake_speak_stream(body: SpeakRequest, request: Request) -> Stre
         raise ProviderUnavailable("speech returned no audio", details={"reason": "empty"})
 
     async def relay():
-        yield first
-        async for chunk in source:
-            yield chunk
+        try:
+            yield first
+            async for chunk in source:
+                yield chunk
+        finally:
+            await source.aclose()
 
     return StreamingResponse(relay(), media_type="audio/pcm", headers={"X-Sample-Rate": str(TTS_SAMPLE_RATE_HZ)})
 

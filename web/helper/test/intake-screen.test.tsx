@@ -52,6 +52,26 @@ describe('intake screen', () => {
     expect(onAnswer.mock.calls.some((c) => c[0] === 'awake' && c[1] === 'no')).toBe(true);
   });
 
+  it('speaks spoken_ta in Tamil, not in the Tanglish language code', async () => {
+    const taTurn = { ...turn, reply: 'Tanglish reply', spoken_ta: 'தமிழ் பதில்' };
+    const speakBodies: { text: string; language: string }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/v2/intake/turn')) return new Response(JSON.stringify(taTurn), { status: 200 });
+      if (String(url).endsWith('/v2/intake/speak')) {
+        speakBodies.push(JSON.parse(String(init?.body)));
+        return new Response(null, { status: 503 });
+      }
+      return new Response(null, { status: 503 });
+    }));
+    renderScreen({});
+    fireEvent.change(screen.getByTestId('intake-text'), { target: { value: 'enakku pain' } });
+    fireEvent.click(screen.getByTestId('intake-send'));
+    await screen.findAllByText('Tanglish reply');
+    await vi.waitFor(() => {
+      expect(speakBodies.some((b) => b.text === 'தமிழ் பதில்' && b.language === 'ta')).toBe(true);
+    });
+  });
+
   it('keeps working with taps when the server is down', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     const { onAnswer } = renderScreen({ casualties: 'one' });

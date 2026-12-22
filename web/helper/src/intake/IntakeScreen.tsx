@@ -9,13 +9,13 @@ import { BigButton } from '../components/BigButton';
 import { Notice } from '../components/Banner';
 import { TileGrid } from '../components/TileGrid';
 import { useCallSimulation } from '../components/CallSimulation';
-import { useLang, useT } from '../i18n';
+import { useLang, useT, type Lang } from '../i18n';
 import { useSpeech } from '../voice/speech';
 import { ENGINE_FIELDS, ENGINE_KEY_FOR_Q, INTAKE_PLAN } from './plan';
 import { engineUpdates, knownFor, mergeSigns, situationFacts, type Extracted } from './mapping';
 import { postTranscribe, postTurn } from './api';
 import { PcmRecorder } from './pcm';
-import { serverLang, speakReply } from './speak';
+import { serverLang, speakReply, stopSpeech, unlockSpeech } from './speak';
 
 interface Msg { role: 'bot' | 'me'; text: string }
 interface Option { value: string; label: string }
@@ -59,6 +59,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
   const [notHeard, setNotHeard] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const recRef = useRef<PcmRecorder | null>(null);
+  const segmentsRef = useRef<Promise<string | null>[]>([]);
   const historyRef = useRef<{ role: string; text: string }[]>([]);
   const answersRef = useRef(answers); answersRef.current = answers;
   const factsRef = useRef(facts); factsRef.current = facts;
@@ -67,6 +68,24 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
 
   // The greeting is spoken in a line the voice reads well (English for Tanglish); the screen still shows the Tanglish text.
   useEffect(() => { if (speakOn) void speakReply(t('intake.greetingSpoken'), lang); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+
+  // Unlock audio on the first tap or key, so a phone lets the reply play after an await.
+  useEffect(() => {
+    const unlock = () => {
+      unlockSpeech();
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    };
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+    return () => {
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    };
+  }, []);
+
+  // A language change or leaving the screen stops the current speech.
+  useEffect(() => () => stopSpeech(), [lang]);
 
   const core = coreQuestion(answers);
   // The question on screen: an engine question first (triage cannot finish without it), then the model's question.
@@ -87,12 +106,13 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     return t(`opt.${value}`);
   };
 
-  const speakIfOn = (text: string) => { if (speakOn) void speakReply(text, lang); };
+  const speakIfOn = (text: string, spokenAs?: Lang) => { if (speakOn) void speakReply(text, spokenAs ?? lang); };
 
   // One turn: the bystander's words (or a tapped answer) go to the server; the reply, facts and next question come back.
   const sendTurn = async (words: string, override?: { key: keyof Answers; value: Answers[keyof Answers] }) => {
     const clean = words.trim();
     if (!clean || busy) return;
+    stopSpeech();
     setMessages((m) => [...m, { role: 'me', text: clean }]);
     historyRef.current.push({ role: 'bystander', text: clean });
     setBusy(true);
@@ -122,11 +142,12 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     setModelReady(res.ready_for_hospitals);
     setMessages((m) => [...m, ...(res.understood ? [{ role: 'bot' as const, text: `${t('intake.understood')} ${res.understood}` }] : []), { role: 'bot', text: res.reply }]);
     historyRef.current.push({ role: 'assistant', text: res.reply });
-    speakIfOn(res.spoken_ta || res.reply);
+    // spoken_ta is Tamil script, so the voice must use the Tamil language, not Tanglish.
+    speakIfOn(res.spoken_ta || res.reply, res.spoken_ta ? 'ta' : lang);
   };
 
   // Both the model and the engine must be ready before the page moves on.
-  useEffect(() => { if (engineReady && modelReady) onShowResult?.(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [engineReady, modelReady]);
+  useEffect(() => { if (engineReady && modelReady) { stopSpeech(); onShowResult?.(); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [engineReady, modelReady]);
 
   const choose = (value: string) => {
     if (!current) return;
@@ -153,7 +174,17 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
   // Mic: live text from the browser for instant feedback; the server's speech model gives the final text when reachable.
   const toggleMic = async () => {
     if (!recRef.current && !speech.listening) {
-      try { recRef.current = new PcmRecorder(); await recRef.current.start(); } catch { recRef.current = null; }
+      stopSpeech();
+      // Each segment (about 20 s, cut at a pause) is sent while the bystander is still speaking, so a long
+      // description is mostly transcribed before they release the mic.
+      const segments: Promise<string | null>[] = [];
+      segmentsRef.current = segments;
+      try {
+        const rec = new PcmRecorder();
+        rec.onSegment = (pcm) => { segments.push(postTranscribe(pcm)); };
+        recRef.current = rec;
+        await rec.start();
+      } catch { recRef.current = null; }
       speech.clear();
       speech.start();
       setMicOn(true);
@@ -163,23 +194,28 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     speech.stop();
     setMicOn(false);
     setBusy(true);
-    const pcm = rec ? await rec.stop() : null;
-    const serverText = pcm && pcm.byteLength > 0 ? await postTranscribe(pcm) : null;
+    const tail = rec ? await rec.stop() : null;
+    const segments = segmentsRef.current; segmentsRef.current = [];
+    if (tail && tail.byteLength > 0) segments.push(postTranscribe(tail));
+    const parts = await Promise.all(segments);
     setBusy(false);
+    // Any failed segment makes the server text incomplete: then the browser's words are used instead.
+    const serverText = parts.length && parts.every((p) => p !== null) ? parts.map((p) => (p ?? '').trim()).filter(Boolean).join(' ') : null;
     // An empty server transcript is a result too: fall back to the browser's words, and say so if there are none.
     const finalText = (serverText || transcriptRef.current || '').trim();
     if (finalText) { setNotHeard(false); void sendTurn(finalText); }
     else setNotHeard(true);
   };
 
-  const sendTyped = () => { const v = text; setText(''); void sendTurn(v); };
+  const sendTyped = () => { const v = text; setText(''); stopSpeech(); void sendTurn(v); };
+  const leave = (next: () => void) => { stopSpeech(); next(); };
   const micStatus = micOn ? t('intake.listening') : busy ? t('intake.working') : t('intake.tapMic');
   const isSigns = current?.id === 'signs';
 
   return (
-    <Shell screen="ASKING" footer={<PillButton variant="secondary" data-testid="back-bottom" onClick={onBack}>{t('voice.back')}</PillButton>}>
+    <Shell screen="ASKING" footer={<PillButton variant="secondary" data-testid="back-bottom" onClick={() => leave(onBack)}>{t('voice.back')}</PillButton>}>
       <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center' }}>
-        <button type="button" className="gh-icon-button" aria-label={t('voice.back')} data-testid="back" onClick={onBack}>‹</button>
+        <button type="button" className="gh-icon-button" aria-label={t('voice.back')} data-testid="back" onClick={() => leave(onBack)}>‹</button>
         <h1 style={{ textAlign: 'center', fontSize: 20 }} data-testid="intake-title">{t('intake.title')}</h1>
         <span />
       </div>
@@ -245,7 +281,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
       )}
 
       {engineReady && (
-        <PillButton variant="secondary" data-testid="intake-show-result" onClick={() => onShowResult?.()}>{t('intake.seeHospitals')}</PillButton>
+        <PillButton variant="secondary" data-testid="intake-show-result" onClick={() => leave(() => onShowResult?.())}>{t('intake.seeHospitals')}</PillButton>
       )}
 
       <form className="gh-stack" onSubmit={(e) => { e.preventDefault(); sendTyped(); }}>
@@ -255,7 +291,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
       </form>
 
       <label className="gh-small" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <input type="checkbox" data-testid="intake-speak" checked={speakOn} onChange={(e) => setSpeakOn(e.target.checked)} />
+        <input type="checkbox" data-testid="intake-speak" checked={speakOn} onChange={(e) => { setSpeakOn(e.target.checked); if (!e.target.checked) stopSpeech(); }} />
         {t('intake.speakReplies')}
       </label>
     </Shell>
