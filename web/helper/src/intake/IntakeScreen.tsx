@@ -181,7 +181,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
       segmentsRef.current = segments;
       try {
         const rec = new PcmRecorder();
-        rec.onSegment = (pcm) => { segments.push(postTranscribe(pcm)); };
+        rec.onSegment = (pcm) => { segments.push(postTranscribe(pcm, serverLang(lang))); };
         recRef.current = rec;
         await rec.start();
       } catch { recRef.current = null; }
@@ -196,7 +196,7 @@ export function IntakeScreen({ answers, onAnswer, onFacts, onBack, facts, offCov
     setBusy(true);
     const tail = rec ? await rec.stop() : null;
     const segments = segmentsRef.current; segmentsRef.current = [];
-    if (tail && tail.byteLength > 0) segments.push(postTranscribe(tail));
+    if (tail && tail.byteLength > 0) segments.push(postTranscribe(tail, serverLang(lang)));
     const parts = await Promise.all(segments);
     setBusy(false);
     // Any failed segment makes the server text incomplete: then the browser's words are used instead.

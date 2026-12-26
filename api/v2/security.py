@@ -163,7 +163,8 @@ def validate_startup(settings: V2Settings, env: Mapping[str, str] | None = None)
     if sec.enable_real_llm:
         _check_provider_key(source, "ANTHROPIC_API_KEY", problems)
     if sec.enable_real_voice:
-        _check_provider_key(source, "SARVAM_API_KEY", problems)
+        _check_provider_key(source, "SARVAM_API_KEY", problems)  # speech-to-text (Saaras)
+        _check_provider_key(source, "VAKYAM_API_KEY", problems)  # text-to-speech
 
     if problems:
         raise StartupConfigError("startup refused: " + "; ".join(problems))

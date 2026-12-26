@@ -6,6 +6,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!web/helper/.env.development
+!web/dashboard/.env.development
 data/out/golden.db
 data/voice_samples/
 data/raw/osm/
@@ -43,3 +45,17 @@ data/statewide/raw/bulk/
 data/statewide/staging/
 data/statewide/raw/bulk/
 .dev-certs/
+
+# Local secrets: api/.env and any env copies
+.env
+.env.*
+!.env.example
+!web/helper/.env.development
+!web/dashboard/.env.development
+env (2)
+
+# Same-origin production builds served by the API (scripts/start-local.ps1). Generated, never committed.
+web/helper/dist-live/
+web/dashboard/dist-live/
+!web/helper/.env.live
+!web/dashboard/.env.live

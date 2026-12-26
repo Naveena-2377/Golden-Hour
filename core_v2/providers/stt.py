@@ -77,7 +77,7 @@ class SarvamSTT:
         text = await self._transcribe(bytes(buffer), key=key, model=model)
         yield TranscriptEvent(kind="final", text=text[:4000], language=None)
 
-    async def transcribe_pcm(self, pcm: bytes) -> str:
+    async def transcribe_pcm(self, pcm: bytes, *, language_code: str | None = None) -> str:
         """One-shot transcript of a whole utterance (16 kHz mono pcm_s16le). Used by the intake mic button."""
         require_real_provider(ENABLE_REAL_VOICE_ENV, "SarvamSTT")
         key = os.environ.get("SARVAM_API_KEY", "")
@@ -85,11 +85,13 @@ class SarvamSTT:
         if not key or not model:
             raise ProviderUnavailable("Sarvam STT is not configured (key or model missing)",
                                       details={"reason": "not_configured"})
-        return await self._transcribe(pcm, key=key, model=model)
+        return await self._transcribe(pcm, key=key, model=model, language_code=language_code)
 
-    async def _transcribe(self, pcm: bytes, *, key: str, model: str) -> str:
+    async def _transcribe(self, pcm: bytes, *, key: str, model: str, language_code: str | None = None) -> str:
         headers = {"api-subscription-key": key}
         form: dict[str, Any] = {"model": model, "input_audio_codec": "pcm_s16le"}
+        if language_code:
+            form["language_code"] = language_code  # e.g. ta-IN, en-IN. Without it Sarvam guesses the language.
         files = {"file": ("turn.pcm", pcm, "application/octet-stream")}
         try:
             response = await http_pool.post(SARVAM_STT_URL, transport=self._transport, timeout_s=self._timeout_s,

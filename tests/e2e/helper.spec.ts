@@ -2,7 +2,7 @@
 // Updated for the v2 flow (landing -> details -> voice assessment -> recommended care). Selectors follow the data-testid values in web/helper/src.
 import { test, expect, type Page } from '@playwright/test';
 
-const SPOT = { latitude: 12.945, longitude: 80.065, accuracy: 20 };       // sample pack P0420F
+const SPOT = { latitude: 12.9566556, longitude: 79.9432471, accuracy: 20 };       // sample pack P0420F (lat/lon as in web/helper/public/packs/corridor-x.json)
 const SIM_108 = 'This is a simulation. Calling 108 will connect to the real emergency service once Golden Hour is scalable and authorised.';
 // Call 108 is always visible; it opens the simulation popup and never a tel: link.
 const has108 = async (p: Page) => {
@@ -12,6 +12,8 @@ const has108 = async (p: Page) => {
   await expect(p.locator('a[href^="tel:"]')).toHaveCount(0);
 };
 const noHScroll = async (p: Page) => expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+// The direction question appears when the fix sits between two directions. Answer forward when it is asked.
+const pickSideIfAsked = async (p: Page) => { if (await p.getByTestId('dir-ask').isVisible()) await p.getByTestId('side-F').click(); };
 
 test.describe('flight mode after first load (acceptance 1)', () => {
   test.use({ geolocation: SPOT, permissions: ['geolocation'] });
@@ -24,8 +26,10 @@ test.describe('flight mode after first load (acceptance 1)', () => {
     await page.getByTestId('start').click(); await page.getByTestId('details-continue').click(); await has108(page);
     await page.getByTestId('answer-one').click(); await page.getByTestId('answer-yes').click();
     await page.getByTestId('tile-T07').click(); await page.getByTestId('q4-continue').click();
+    await pickSideIfAsked(page);
     await expect(page.getByTestId('urgency')).toHaveAttribute('data-colour', 'red');
-    await expect(page.getByTestId('hospital-primary')).toHaveAttribute('data-hospital', 'H001');
+    // H119 is the nearest Level 1 hospital in the current bundled pack (corridor-x.json). Update when the pack changes.
+    await expect(page.getByTestId('hospital-primary')).toHaveAttribute('data-hospital', 'H119');
     await expect(page.getByTestId('hospital-primary').getByTestId('verification')).toContainText('Not live-verified');
     await expect(page.getByTestId('recommended-badge')).toHaveText('Recommended');
     await has108(page);
@@ -38,8 +42,9 @@ test.describe('GPS denied', () => {
     await page.goto('/'); await page.getByTestId('start').click(); await page.getByTestId('details-continue').click();
     await expect(page.getByTestId('loc-problem')).toBeVisible();
     await page.getByTestId('answer-two').click();
-    await expect(page.getByTestId('km-input')).toBeVisible(); await has108(page);
-    await page.getByTestId('km-input').fill('42'); await page.getByTestId('dir-F').click(); await page.getByTestId('km-submit').click();
+    await expect(page.getByTestId('km-submit')).toBeAttached(); await has108(page);
+    // The entry screen offers landmarks and a direction (the km field is the fallback when no landmark fits).
+    await page.getByTestId('landmark-14').click(); await page.getByTestId('dir-F').click(); await page.getByTestId('km-submit').click();
     await expect(page.getByTestId('hospital-primary')).toBeVisible();
   });
 });
@@ -61,10 +66,11 @@ test.describe('Tamil at 320 px', () => {
     await page.getByTestId('answer-one').click(); await page.getByTestId('answer-yes').click();
     await noHScroll(page); await has108(page);                                  // Q4 tile grid
     await page.getByTestId('lang-select').selectOption('ta'); await expect(page.locator('html')).toHaveAttribute('lang', 'ta'); await noHScroll(page);
-    await expect(page.getByTestId('progress')).toHaveText('கேள்வி 3');
+    await expect(page.getByTestId('progress')).toHaveText('கேள்வி 4');
     await page.getByTestId('lang-select').selectOption('en');
-    await expect(page.getByTestId('progress')).toHaveText('Question 3');
+    await expect(page.getByTestId('progress')).toHaveText('Question 4');
     await page.getByTestId('tile-T04').click(); await page.getByTestId('q4-continue').click();
+    await pickSideIfAsked(page);
     await expect(page.getByTestId('urgency')).toBeVisible(); await noHScroll(page);
     await page.getByTestId('choose-way1').click(); await noHScroll(page); await has108(page);
     await page.getByTestId('open-handover').click(); await noHScroll(page); await has108(page);

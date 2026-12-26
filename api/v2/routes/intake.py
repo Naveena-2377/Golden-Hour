@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import wave
+from collections import OrderedDict
 from typing import Any, Literal
 
 from fastapi import APIRouter, Request
@@ -20,7 +21,8 @@ from core_v2.errors import InvalidRequest, ProviderUnavailable
 from core_v2.intake import MAX_TRANSCRIPT_CHARS, allowed_options, run_turn
 from core_v2.providers.base import ENABLE_REAL_VOICE_ENV, real_provider_enabled
 from core_v2.providers.stt import SarvamSTT
-from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ, SarvamTTS
+from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ
+from core_v2.providers.tts_fallback import FallbackTTS
 
 router = APIRouter(tags=["intake"])
 
@@ -90,33 +92,52 @@ async def post_intake_turn(body: TurnRequest, request: Request) -> dict:
     )
 
 
+# Sarvam language codes for the three app languages. Tanglish is spoken as English-India, as in the TTS adapter.
+STT_LANGUAGE_CODES = {"en": "en-IN", "ta": "ta-IN", "tanglish": "en-IN"}
+
+
 @router.post("/v2/intake/transcribe", summary="Speech to text for one utterance (16 kHz mono pcm_s16le)")
-async def post_intake_transcribe(request: Request) -> dict:
+async def post_intake_transcribe(request: Request, language: Literal["en", "ta", "tanglish"] | None = None) -> dict:
     _mock_refusal(request)
     if not real_provider_enabled(ENABLE_REAL_VOICE_ENV):
         raise ProviderUnavailable("speech is not_configured: ENABLE_REAL_VOICE is false", details={"reason": "provider_disabled"})
     pcm = await request.body()
     if not pcm or len(pcm) > MAX_PCM_BYTES or len(pcm) % 2:
         raise InvalidRequest("audio must be 1 to 30 seconds of 16-bit mono PCM")
-    transcript = await SarvamSTT().transcribe_pcm(pcm)
+    transcript = await SarvamSTT().transcribe_pcm(pcm, language_code=STT_LANGUAGE_CODES.get(language or ""))
     return {"transcript": transcript[:MAX_TRANSCRIPT_CHARS]}
+
+
+# Successful WAV replies, keyed by (language, text). The app prefetches the same greeting on every page load, so
+# without this each visit would spend a fresh TTS generation on identical text. Bounded; failures are never cached.
+_SPEAK_CACHE: "OrderedDict[tuple[str, str], bytes]" = OrderedDict()
+SPEAK_CACHE_MAX = 64
 
 
 @router.post("/v2/intake/speak", summary="Reply as speech (WAV)")
 async def post_intake_speak(body: SpeakRequest, request: Request) -> Response:
     _mock_refusal(request)
-    chunks = [chunk async for chunk in SarvamTTS().synthesize(body.text, language=body.language)]
+    key = (body.language, body.text)
+    cached = _SPEAK_CACHE.get(key)
+    if cached is not None:
+        _SPEAK_CACHE.move_to_end(key)
+        return Response(content=cached, media_type="audio/wav", headers={"X-Speech-Cache": "hit"})
+    chunks = [chunk async for chunk in FallbackTTS().synthesize(body.text, language=body.language)]
     pcm = b"".join(chunks)
     if not pcm:
         raise ProviderUnavailable("speech returned no audio", details={"reason": "empty"})
-    return Response(content=_wav(pcm, TTS_SAMPLE_RATE_HZ), media_type="audio/wav")
+    wav = _wav(pcm, TTS_SAMPLE_RATE_HZ)
+    _SPEAK_CACHE[key] = wav
+    if len(_SPEAK_CACHE) > SPEAK_CACHE_MAX:
+        _SPEAK_CACHE.popitem(last=False)
+    return Response(content=wav, media_type="audio/wav", headers={"X-Speech-Cache": "miss"})
 
 
 @router.post("/v2/intake/speak-stream", summary="Reply as streamed raw PCM (24 kHz, 16-bit mono)")
 async def post_intake_speak_stream(body: SpeakRequest, request: Request) -> StreamingResponse:
     """Audio starts as Sarvam produces it. A failure before the first byte is a normal JSON error (503)."""
     _mock_refusal(request)
-    source = SarvamTTS().stream(body.text, language=body.language)
+    source = FallbackTTS().stream(body.text, language=body.language)
     try:
         first = await source.__anext__()
     except StopAsyncIteration:

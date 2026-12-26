@@ -104,6 +104,26 @@ FIRST_AID_SYSTEM_PROMPT = (
 )
 
 
+def value_guide(vocab: dict[str, dict[str, Any]]) -> str:
+    """One line per code: the value form the vocabulary accepts. Built from the vocabulary, so the prompt and the
+    validation in apply_vocabulary() cannot disagree. Without it the model sends free text for boolean and enum codes,
+    and every such observation is dropped."""
+    lines = []
+    for code in sorted(vocab):
+        entry = vocab[code]
+        vtype = entry.get("value_type")
+        if vtype == "boolean":
+            form = "true or false"
+        elif vtype == "enum":
+            form = "exactly one of: " + ", ".join(str(v) for v in (entry.get("allowed_values") or []))
+        elif vtype == "number":
+            form = "a number"
+        else:
+            form = "a short phrase"
+        lines.append(f"- {code}: value must be {form}")
+    return "Value rules for the codes you use:\n" + "\n".join(lines)
+
+
 class InvalidModelOutput(ProviderUnavailable):
     """The model output failed schema validation. Recoverable: the manual path continues."""
 
@@ -251,7 +271,7 @@ class AnthropicLLMExtractor:
         body = {
             "model": model,
             "max_tokens": MAX_OUTPUT_TOKENS,
-            "system": SYSTEM_PROMPT,
+            "system": SYSTEM_PROMPT + "\n" + value_guide(vocab),
             "tools": [{"name": TOOL_NAME, "description": "Record reported observations only.",
                        "input_schema": extraction_schema(vocab)}],
             "tool_choice": {"type": "tool", "name": TOOL_NAME},

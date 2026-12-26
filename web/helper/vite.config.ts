@@ -11,7 +11,7 @@ const httpsOpts = devHttps ? { key: readFileSync('.dev-certs/key.pem'), cert: re
 
 export default defineConfig({
   // /v2 goes to the Golden Hour API on this laptop, so the phone talks to one origin (no CORS, no mixed content).
-  server: { https: httpsOpts, proxy: { '/v2': { target: 'http://127.0.0.1:8000', changeOrigin: true } } },
+  server: { https: httpsOpts, proxy: { '/v1': { target: 'http://127.0.0.1:8000', changeOrigin: true }, '/v2': { target: 'http://127.0.0.1:8000', changeOrigin: true, ws: true } } },
   plugins: [
     react(),
     VitePWA({
@@ -20,6 +20,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,json,png,woff2}'],
         navigateFallback: '/index.html',
+        // The Gap Map dashboard is served by the API at /gaps/. Without this, the phone app's service worker
+        // answers navigations to /gaps/ with the phone app's index.html.
+        navigateFallbackDenylist: [/^\/gaps(\/|$)/],
         runtimeCaching: [
           { urlPattern: /\/v1\/(packs\/[^/]+\/manifest|exceptions\/[^/]+)$/, handler: 'NetworkFirst', options: { cacheName: 'gh-live', networkTimeoutSeconds: 3, expiration: { maxEntries: 8 } } },
           { urlPattern: /\/v1\/packs\/[^/]+\/[^/]+$/, handler: 'CacheFirst', options: { cacheName: 'gh-packs', expiration: { maxEntries: 4 } } },

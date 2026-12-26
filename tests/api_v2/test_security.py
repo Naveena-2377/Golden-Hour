@@ -104,7 +104,8 @@ def test_demo_with_real_adapter_is_refused_by_default():
 
 def test_demo_with_real_adapter_allowed_only_with_explicit_override():
     settings = _real(demo_mode=True)
-    env = _env(ENABLE_REAL_VOICE="true", SARVAM_API_KEY=FAKE_SARVAM_KEY, ALLOW_UNSAFE_DEMO_WITH_REAL="true")
+    env = _env(ENABLE_REAL_VOICE="true", SARVAM_API_KEY=FAKE_SARVAM_KEY, VAKYAM_API_KEY="vakyam-test-FAKE-0000000000",
+               ALLOW_UNSAFE_DEMO_WITH_REAL="true")
     sec = validate_startup(settings, env)
     assert sec.allow_unsafe_demo_with_real is True
 
@@ -313,3 +314,10 @@ def test_real_mode_refuses_wildcard_cors_at_install(monkeypatch):
     settings = _real(cors_origins=("*",))
     with pytest.raises(StartupConfigError, match="CORS_ORIGINS"):
         install(FastAPI(), settings)
+
+
+def test_real_voice_requires_vakyam_key_at_startup():
+    with pytest.raises(StartupConfigError) as exc:
+        validate_startup(_real(), _env(ENABLE_REAL_VOICE="true", SARVAM_API_KEY=FAKE_SARVAM_KEY))
+    assert "VAKYAM_API_KEY" in str(exc.value)
+    assert FAKE_SARVAM_KEY not in str(exc.value)

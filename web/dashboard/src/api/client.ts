@@ -6,6 +6,8 @@ import { stretchesFrom, summarise } from '../features/gapmap/gapMath';
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 export const API_BASE: string = env.VITE_API_BASE ?? '';
+/** VITE_API_BASE defined (even empty = same origin via the dev proxy) selects the live API. Unset = pipeline output files. */
+export const SERVER_MODE: boolean = env.VITE_API_BASE !== undefined;
 export const CORRIDOR_ID: string = env.VITE_CORRIDOR_ID ?? 'corridor-x';
 /** Folder holding one file per category and period: {category}_{period}.geojson. */
 export const DATA_BASE: string = `${env.BASE_URL ?? '/'}data/gaps/${CORRIDOR_ID}`;
@@ -52,12 +54,12 @@ export function filterDirection(f: GapCollection, dir: Dir | 'both'): Loaded<Gap
 }
 
 export async function getGaps(q: GapQuery, fetchImpl: typeof fetch = fetch): Promise<Loaded<GapCollection>> {
-  if (API_BASE) return { data: await getJson<GapCollection>('/gaps', base(q)), source: 'api', summaryRecomputed: false };
+  if (SERVER_MODE) return { data: await getJson<GapCollection>('/gaps', base(q)), source: 'api', summaryRecomputed: false };
   return filterDirection(await fetchGapFile(q.category, q.period, fetchImpl), q.dir);
 }
 
 /** Worst stretches. With the API this is server-side; from files it is derived from the already-loaded features. */
 export async function getStretches(q: GapQuery, minGap: number, current?: GapCollection): Promise<Stretch[]> {
-  if (API_BASE) return (await getJson<{ stretches: Stretch[] }>('/gaps/stretches', { ...base(q), min_gap: String(minGap) })).stretches;
+  if (SERVER_MODE) return (await getJson<{ stretches: Stretch[] }>('/gaps/stretches', { ...base(q), min_gap: String(minGap) })).stretches;
   return stretchesFrom(current?.features ?? [], minGap);
 }

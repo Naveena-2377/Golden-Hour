@@ -1,7 +1,7 @@
 // OWNER: M4. Gap Map page: the map is the hero, compact filter bar above, numbers beside it (PRD 15).
 import { useState } from 'react';
 import type { Colour, Dir, GapFeature, Period } from '../../../../contracts/api.types';
-import { API_BASE, sourceLabel } from '../api/client';
+import { API_BASE, SERVER_MODE, sourceLabel } from '../api/client';
 import { Caveats, FilterBar, Legend, Stretches, Summary } from '../features/gapmap/Panels';
 import { GapMap, inRange, type FocusRange } from '../features/gapmap/GapMap';
 import { useGaps } from '../features/gapmap/useGaps';
@@ -27,7 +27,7 @@ export function GapMapPage() {
   const banner = s.source ? sourceLabel(s.source, g?.meta ?? null) : s.error ? 'unavailable' : 'loading…';
   return (
     <>
-      <div className="banner" role="status" data-testid="source-banner">Data source: {banner}{s.error && !s.loading ? ` (${API_BASE ? 'live API request failed' : 'pipeline output file could not be loaded'})` : ''}</div>
+      <div className="banner" role="status" data-testid="source-banner">Data source: {banner}{s.error && !s.loading ? ` (${SERVER_MODE ? 'live API request failed' : 'pipeline output file could not be loaded'})` : ''}</div>
       {g?.meta.synthetic && <div className="banner banner--synthetic" role="note" data-testid="synthetic-banner">SYNTHETIC DATA: generated values, not real road or hospital data.</div>}
       <FilterBar category={category} period={period} dir={dir} minGap={minGap} set={{ category: (v) => { setCategory(v); clearFocus(); }, period: (v) => { setPeriod(v); clearFocus(); }, dir: (v) => { setDir(v); clearFocus(); }, minGap: (v) => { setMinGap(v); clearFocus(); } }} />
       <div className="layout">

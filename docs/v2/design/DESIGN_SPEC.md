@@ -4,6 +4,17 @@ Source of truth: `docs/v2/Design Reference.png` (five screens: Home, Emergency D
 
 Status: prototype. No clinical or operational reviewer exists for this build. Every screen that shows hospital or readiness information must label it as documented-in-source, unknown, or demo data, as described in section 6.
 
+## 0. Redesign of 2026-12-26 (current)
+
+Source of truth for this redesign: the reference image "Golden Hour Emergency Care Dashboard" (copy in `data_v2/`). It overrides the earlier palette and layout notes below where they differ.
+
+- Palette (tokens in `web/helper/src/styles/tokens.css`, `web/dashboard/src/styles/tokens.css`): page `#F3F6FC`, surface `#EFF4FD`, ink `#0B1F44`, navy `#071A3D` / `#1B4F85`, grey text `#5A6B85`, line `#D9E2F0`. Pastel tiles: blue `#D3E6FC`, rose `#FDEAEE`, amber `#FEF0DC`, violet `#EAE6FD`.
+- Red (`#D8242C` / `#C81E26`) is still reserved for emergency actions only.
+- Cards use a 24 px radius. The navigation is a white floating pill, centred.
+- Hero: a navy panel with a cropped illustration (`web/helper/public/art/hero-scene.png`, cropped from the reference). This overrides the old "no hero image" rule in section 4.1. The illustration is decorative (`alt=""`) and contains no text.
+- Not added: the reference's "Every Minute Matters" headline, the "12 min / 3.2 km / Route Clear" stats strip and extra feature cards. They would be new copy or dummy data. The existing copy is kept.
+- The Gap Map (`/gaps/`) uses the same navy header and pill navigation. Its data, filters and logic are unchanged.
+
 ## 1. Look and feel
 
 - Apple-style: white is the dominant surface, black is the ink and primary control colour, red is reserved for emergency actions only.

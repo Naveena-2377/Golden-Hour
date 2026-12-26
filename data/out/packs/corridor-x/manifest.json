@@ -1,10 +1,12 @@
 {
   "pack_id": "corridor-x",
-  "version": "2026.12.1",
-  "sha256": "9461c48d1372f3f54f8467a57560a0ca7ec2fb3b8c586cfb9c578104cb229f90",
-  "size_bytes": 4537,
-  "built_at": "2026-12-16T09:00:00Z",
+  "version": "2026.12.2",
+  "sha256": "179b83687eeb950588d608b6bca5eeb03afc336a86e76ad939625d5757adcff5",
+  "size_bytes": 156797,
+  "built_at": "2026-12-26T09:36:18Z",
   "demo": true,
   "rules_version": "0.1-demo",
-  "pack_url": "/v1/packs/corridor-x/2026.12.1"
+  "pack_url": "/v1/packs/corridor-x/2026.12.2",
+  "provisional": true,
+  "provisional_note": "120 hospitals; coordinates and details are unverified (designated_not_verified). Emergency rules unchanged."
 }

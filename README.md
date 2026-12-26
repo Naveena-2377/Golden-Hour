@@ -502,6 +502,50 @@ docker run --rm -p 127.0.0.1:5000:5000 \
 
 ---
 
+### Phone access over Wi-Fi (physical phone)
+
+The laptop serves the site on the local network only. Chrome on a phone allows microphone and GPS only on a secure (https) address, so use the https URL for voice and location.
+
+| Use | URL |
+|---|---|
+| Laptop | `http://127.0.0.1:8000/` |
+| Phone, page only (mic and GPS blocked) | `http://192.168.1.5:8000/` |
+| Phone, full features (mic and GPS) | `https://192.168.1.5:8443/` |
+
+The LAN IP is `192.168.1.5` at the time of writing. If the router gives the laptop another IP, run `scripts/start-local.ps1 -LanIp <new IP>`; the certificate is re-issued for that IP.
+
+**One-time setup**
+
+1. Set the Wi-Fi network to **Private** (Settings > Network & internet > Wi-Fi > your network > Network profile type > Private). The firewall rule only applies to private networks. Use Private only on a network you trust.
+2. Open PowerShell **as administrator** and run `powershell -ExecutionPolicy Bypass -File scripts/open-lan-firewall.ps1`. It opens TCP 8000 and 8443 for the local subnet on the Private profile only. Windows Firewall stays on. Remove it later with `-Remove`.
+3. The certificate is created automatically on first start (`.dev-certs/`, git-ignored). The phone needs only `.dev-certs/golden-hour-local-ca.crt`. **Never copy `golden-hour-local-ca.key`**.
+
+**Android (Chrome)**
+
+1. Copy `golden-hour-local-ca.crt` to the phone (USB, or upload to Google Drive and download it on the phone).
+2. Settings > Security & privacy (or Security) > More security settings > Encryption & credentials > Install a certificate > **CA certificate**. Choose the file and confirm the warning.
+3. Open `https://192.168.1.5:8443/` in Chrome. The padlock should show no warning.
+
+**iPhone (Safari)**
+
+1. Send `golden-hour-local-ca.crt` to the phone (AirDrop, Mail or Files). Tap it; iOS asks to allow the profile download.
+2. Settings > General > VPN & Device Management > the "Golden Hour Local Dev CA" profile > Install.
+3. Settings > General > About > **Certificate Trust Settings** > turn on full trust for "Golden Hour Local Dev CA".
+4. Open `https://192.168.1.5:8443/` in Safari. Chrome on iPhone uses the same system trust.
+
+**Start and stop**
+
+- Start: `powershell -ExecutionPolicy Bypass -File scripts/start-local.ps1` (add `-Rebuild` after front-end changes)
+- Stop: `powershell -ExecutionPolicy Bypass -File scripts/stop-local.ps1`
+
+**Removing the phone trust:** delete the "Golden Hour Local Dev CA" certificate or profile from the phone. To rotate everything on the laptop, delete `.dev-certs/` and start again (the phone then needs the new CA).
+
+### Previewing the phone layout on a laptop
+
+The site is one page served from `http://localhost:8000`, so no separate mobile build exists.
+Open it in Chrome, press `Ctrl+Shift+M` (device toolbar), and choose a preset such as iPhone SE (375 px) or Pixel 7 (412 px), or enter 360 x 740 manually.
+Geolocation is emulated by DevTools' sensor panel; the mobile checks in `tests/e2e/mobile.live.spec.ts` use Playwright's geolocation override.
+
 ## 15. Demonstration guide
 
 ### Suggested judge flow
@@ -714,3 +758,27 @@ No standalone repository `LICENSE` file was confirmed in the supplied ZIP. Third
 **Built by Atomic Coders**
 
 </div>
+
+## Run locally (Windows)
+
+One URL runs the whole website: the API, the phone app and the Gap Map.
+
+    powershell -ExecutionPolicy Bypass -File scripts/start-local.ps1
+
+Add `-Rebuild` after changing the front-end code. Stop everything with `powershell -ExecutionPolicy Bypass -File scripts/stop-local.ps1`. For hot-reload development, use `-Dev` (phone app on :5173, dashboard on :5174, both proxying the API).
+
+| Page | URL |
+| --- | --- |
+| Website (phone app) | http://127.0.0.1:8000/ |
+| Gap Map dashboard | http://127.0.0.1:8000/gaps/ |
+| API docs | http://127.0.0.1:8000/docs |
+
+Provider keys live only in `api/.env` (git-ignored); the start script never prints them. Hospital data in the served pack is **provisional**: coordinates and details are unverified (`designated_not_verified`) and are labelled as such. Vakyam speech generations cost credits; the speech cache avoids regenerating identical phrases.
+
+Tests:
+
+- Backend: `.venv/Scripts/python.exe -m pytest -q`. A data guard fails the run if a test changes `data/out/gaps` or `data/out/packs`.
+- Helper and dashboard: `pnpm --filter helper test`, `pnpm --filter dashboard test`, `pnpm --filter helper build`.
+- Offline browser (preview build, no API): `pnpm e2e`.
+- Live browser (needs the website running): `pnpm e2e:live`. Speech is blocked there, so it spends no credits.
+- Live audio (spends Vakyam credits, opt-in): `pnpm e2e:audio` with `LIVE_TTS=1`.
