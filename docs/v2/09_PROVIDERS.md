@@ -35,7 +35,11 @@ Package `core_v2/providers/`:
 - `llm.py`: fixed extraction schema (single tool `record_observations`, 100 items max, `code` and `value` only),
   strict validator, `AnthropicLLMExtractor` (httpx).
 - `stt.py`: `SarvamSTT`, buffered Saaras v4 adapter; frame checks (size, even byte count).
-- `tts.py`: `SarvamTTS`, Bulbul adapter requesting `linear16` at 24,000 Hz; strips a WAV header if present, in both the REST response and the HTTP stream.
+- `vakyam_tts.py`: `VakyamTTS`, primary text-to-speech (Vakyam AI, `raaga-v1`). Requests PCM at 24,000 Hz;
+  strips a WAV header if present. Endpoints from the official `vakyamai` SDK 0.1.6 source.
+- `tts.py`: `SarvamTTS`, Bulbul adapter requesting `linear16` at 24,000 Hz; strips a WAV header if present, in both the REST response and the HTTP stream. Now the fallback only.
+- `tts_fallback.py`: `FallbackTTS`, tries Vakyam, then Sarvam Bulbul. Falls back only before the first audio chunk
+  and on `ProviderUnavailable` or `RequestTimeout`; never on `InvalidRequest`; never replays after audio started.
 - `mock.py`: `MockLLMExtractor` (keywords, output still goes through the real validator), `MockSTT` (scripted
   events, per-event delay, idle timeout, closed count for cancellation), `MockTTS` (silence chunks).
 
@@ -113,3 +117,72 @@ Limits of this test:
 - **Not clinical.** Nothing here measures whether an emergency term or observation is captured correctly.
 - The TTS output sample rate is requested as 24 kHz and was confirmed by a live stream check (client playback
   check pending). The response has no header that states the rate.
+
+## 6. Text-to-speech: Vakyam AI (primary) and Sarvam Bulbul (fallback)
+
+Status (2026-12-25): **implemented, not verified live.** No Vakyam API key was available in this environment, so
+no call to Vakyam has succeeded. Mock tests cover the adapter and fallback. Live tests exist but are skipped.
+
+Source of API details: the official Python SDK `vakyamai` 0.1.8 (latest on PyPI), read from its source, and checked
+against the live API. The REST reference page (docs.vakyam.ai) was not fetched in this pass.
+
+| Item | Value | Source |
+|---|---|---|
+| Base URL | `https://api.vakyam.ai` | SDK `DEFAULT_BASE_URL` |
+| Auth | `Authorization: Bearer <VAKYAM_API_KEY>` | SDK client |
+| One-shot | `POST /v1/tts/generate`, JSON response with base64 `audio` and `format` | SDK 0.1.8 `TTS_GENERATE_PATH`, `SpeechResponse.from_api` |
+| Streaming | `POST /v1/tts/stream`, raw audio body | SDK `TTS_STREAM_PATH` |
+| Request fields | `text`, `model_id`, `voice`, `language`, `output_format`, `sample_rate`, `speed` | SDK 0.1.8 `_speech_payload`. Live check: `voice` and `voice_name` both accepted; an unknown name returns 422 `voice_language_not_found` for either |
+| Model | `raaga-v1` (only value the SDK accepts) | SDK 0.1.8 `SUPPORTED_MODELS` |
+| Languages | `ta-IN`, `en-IN`, `hi-IN`, `mr-IN`, `te-IN`, `gu-IN`, `bn-IN`, `kn-IN` | SDK `SUPPORTED_LANGUAGES`; LiveKit and Pipecat docs list the same eight |
+| Sample rates | 8000, 16000, 24000, 48000 | SDK `SUPPORTED_SAMPLE_RATES` |
+| Output formats | `mp3`, `wav`, `pcm`, `mulaw` | SDK `SUPPORTED_OUTPUT_FORMATS` |
+| Speed | 0.5 to 2.0 | SDK |
+| Text limit | 3,000 characters (SDK); the adapter limits to 2,000 (`TEXT_MAX_CHARS`) | SDK, `base.py` |
+| Errors | 401 auth, 402 credits, 429 rate limit, 503 unavailable, 422 validation | SDK `_typed_error` |
+
+What the adapter sends: `output_format=pcm`, `sample_rate=24000`, `speed=1.0`. This matches the Sarvam interface
+and the /v2 speak endpoints, so the frontend's PCM and WAV handling does not change.
+
+### Voices
+
+- **Named voice in public docs:** `Archana` (LiveKit and Pipecat docs; both say "such as" or "for example").
+- **Voice list endpoint:** `GET /v1/voices` (SDK `VOICES_PATH`), needs a key. Not yet called.
+- **Selection:** not made. The voice must be set in `VAKYAM_VOICE_NAME` after checking the list. No voice has been
+  judged for calm or clinical delivery, and public docs give no recommendation.
+
+### Tanglish (code-mixed Tamil and English)
+
+- **Not supported as a language code.** Neither the SDK nor the public docs list Tanglish or code-mixed text.
+- The adapter maps `tanglish` to `en-IN`. That mapping is an **assumption, not verified**. It needs a live check
+  with a listening test.
+- Pronunciation quality is unknown until a live check is run.
+
+### Fallback to Sarvam Bulbul
+
+- `FallbackTTS` (in `tts_fallback.py`) tries Vakyam first. If Vakyam fails before any audio is sent, it uses
+  `SarvamTTS`. It does not fall back on `InvalidRequest`, and it does not replay after audio has started (the
+  caller would hear mixed speech). A failure after audio has started is raised.
+- Fallback needs `SARVAM_API_KEY` and `SARVAM_TTS_MODEL`. If those are missing, the Sarvam error is raised.
+- Logs record the reason (for example `auth` or `rate_limit`) and the provider name. They never include keys or
+  response bodies.
+- Speech-to-text (Sarvam Saaras) and the LLM (Anthropic) are unchanged.
+
+### Environment variables
+
+| Variable | Required | Notes |
+|---|---|---|
+| `ENABLE_REAL_VOICE` | yes, for any speech | `true` enables the real adapters |
+| `VAKYAM_API_KEY` | yes, for Vakyam | secret; checked at startup when `ENABLE_REAL_VOICE=true` |
+| `VAKYAM_VOICE_NAME` | yes, for Vakyam | no default; choose from `GET /v1/voices` |
+| `VAKYAM_TTS_MODEL` | no | defaults to `raaga-v1` |
+| `SARVAM_API_KEY` | yes | Saaras STT, and the TTS fallback |
+| `SARVAM_STT_MODEL` | yes | `saaras:v4` |
+| `SARVAM_TTS_MODEL` | for fallback | `bulbul:v4-flash` |
+
+### Tests
+
+- Mock (no network): `tests/core_v2/test_vakyam_tts.py` (26 tests), `tests/core_v2/test_tts_fallback.py`.
+- Live (opt-in, `-m live`, skipped without `VAKYAM_API_KEY` and `VAKYAM_VOICE_NAME`): `tests/core_v2/test_vakyam_live.py`
+  for Tamil, English, Tanglish (synthesize) and stream. Latency is printed in the test output.
+- Live results: **none yet.** Latency and playback are not measured.

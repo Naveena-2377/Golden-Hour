@@ -1,6 +1,6 @@
 // OWNER: M4. FR-25: anonymous case log. IndexedDB queue, batches of <= 100, idempotent on (case_id, seq), retry with backoff.
 // PRIVACY (NFR-08): payloads containing lat/lon/name/phone/email/photo are DROPPED here, before anything is stored.
-import { API_BASE, apiUrl } from '../lib/api';
+import { SERVER_MODE, apiUrl } from '../lib/api';
 import { evAdd, evAll, evDelete } from '../lib/idb';
 
 export const FORBIDDEN_KEYS = new Set(['lat', 'lon', 'latitude', 'longitude', 'name', 'phone', 'email', 'photo']);
@@ -37,11 +37,11 @@ export async function emit(ctx: { caseId: string; packVersion: string; rulesVers
   schedule(2000);
   return true;
 }
-function schedule(ms: number) { if (!API_BASE || timer) return; timer = setTimeout(() => { timer = null; void flush(); }, ms); }
+function schedule(ms: number) { if (!SERVER_MODE || timer) return; timer = setTimeout(() => { timer = null; void flush(); }, ms); }
 
 /** Sends queued batches. Deletes only what the server accepted (202). Failure keeps everything and backs off 5s, 15s, 45s ... max 5 min. */
 export async function flush(): Promise<void> {
-  if (!API_BASE || flushing || !navigator.onLine) return;
+  if (!SERVER_MODE || flushing || !navigator.onLine) return;
   flushing = true;
   try {
     const all = await evAll<QueuedEvent>(); if (!all.length) { failures = 0; return; }

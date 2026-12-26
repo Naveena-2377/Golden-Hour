@@ -7,7 +7,9 @@
     "dev:helper": "pnpm --filter helper dev",
     "dev:dashboard": "pnpm --filter dashboard dev",
     "e2e": "playwright test -c tests/e2e/playwright.config.ts",
-    "e2e:install": "playwright install --with-deps chromium"
+    "e2e:live": "playwright test -c tests/e2e/playwright.live.config.ts",
+    "e2e:install": "playwright install --with-deps chromium",
+    "e2e:audio": "playwright test -c tests/e2e/playwright.live.config.ts audio.live.spec.ts"
   },
   "packageManager": "pnpm@9.12.0",
   "devDependencies": {

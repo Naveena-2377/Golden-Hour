@@ -5,15 +5,22 @@ and speech output call. Tests inject a transport, so they never touch the shared
 """
 from __future__ import annotations
 
+import asyncio
+
 import httpx
 
 _shared: httpx.AsyncClient | None = None
+_shared_loop: asyncio.AbstractEventLoop | None = None
 
 
 def shared_client() -> httpx.AsyncClient:
-    global _shared
-    if _shared is None or _shared.is_closed:
+    """Return the client for the running event loop. An httpx client is bound to the loop that created it, so a
+    client made under one loop (for example a test runner's loop) is replaced when another loop calls in."""
+    global _shared, _shared_loop
+    loop = asyncio.get_running_loop()
+    if _shared is None or _shared.is_closed or _shared_loop is not loop:
         _shared = httpx.AsyncClient(timeout=30.0)
+        _shared_loop = loop
     return _shared
 
 

@@ -1,6 +1,6 @@
 // OWNER: M4. M4-07: fetch manifest (3 s timeout), fetch pack, verify SHA-256, atomic swap, keep previous good pack on ANY failure.
 import type { ApiException, ExceptionsFile, Manifest, Pack } from 'engine';
-import { API_BASE, CORRIDOR_ID } from '../lib/api';
+import { API_BASE, CORRIDOR_ID, SERVER_MODE } from '../lib/api';
 import { kvGet, kvSet } from '../lib/idb';
 
 export const MANIFEST_TIMEOUT_MS = 3000;
@@ -10,7 +10,7 @@ export interface Source { manifestUrl: string; packUrl: (m: Manifest) => string;
 /** API first (when configured), then the files bundled with the app so a serverless deployment still works. */
 export function defaultSources(): Source[] {
   const bundled: Source = { manifestUrl: '/packs/manifest.json', packUrl: (m) => `/packs/${m.pack_id}.json`, exceptionsUrl: '/exceptions.json' };
-  if (!API_BASE) return [bundled];
+  if (!SERVER_MODE) return [bundled];
   return [{ manifestUrl: `${API_BASE}/v1/packs/${CORRIDOR_ID}/manifest`, packUrl: (m) => `${API_BASE}${m.pack_url}`, exceptionsUrl: `${API_BASE}/v1/exceptions/${CORRIDOR_ID}` }, bundled];
 }
 

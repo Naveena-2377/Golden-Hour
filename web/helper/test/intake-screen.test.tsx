@@ -20,7 +20,7 @@ function renderScreen(answers: Answers, onAnswer = vi.fn(), onFacts = vi.fn()) {
   return { onAnswer, onFacts };
 }
 
-vi.mock('../src/lib/api', () => ({ API_BASE: 'http://server.test', apiUrl: (p: string) => p }));
+vi.mock('../src/lib/api', () => ({ API_BASE: 'http://server.test', SERVER_MODE: true, apiUrl: (p: string) => p }));
 
 describe('intake screen', () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });

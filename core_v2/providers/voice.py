@@ -5,7 +5,7 @@ Implements the VoiceService protocol from core_v2/interfaces.py with the real ad
   streaming, so there are no partial transcripts in this build.
 - Anthropic Haiku (AnthropicLLMExtractor) proposes observations from the transcript, inside the controlled
   vocabulary. Every proposal is status "reported" until the user sends observation.confirm.
-- Sarvam Bulbul (SarvamTTS) speaks a fixed, non-clinical prompt asking the user to review the proposals.
+- Vakyam AI (VakyamTTS, with SarvamTTS as fallback before any audio) speaks a fixed, non-clinical prompt asking the user to review the proposals.
 
 Rules:
 - Disabled unless ENABLE_REAL_VOICE=true. open_session then raises ProviderUnavailable (reason
@@ -50,7 +50,8 @@ from core_v2.providers.base import (
 )
 from core_v2.providers.llm import AnthropicLLMExtractor, InvalidModelOutput, to_domain_observation
 from core_v2.providers.stt import MAX_BUFFER_BYTES, SarvamSTT
-from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ, SarvamTTS
+from core_v2.providers.tts import TTS_SAMPLE_RATE_HZ
+from core_v2.providers.tts_fallback import FallbackTTS
 
 Wire = dict[str, Any]
 _LOG = logging.getLogger("golden_hour.voice.live")
@@ -67,6 +68,12 @@ ASSISTANT_REVIEW_TEXT = {
     "en": "Please review and confirm the reported observations on screen.",
     "ta": "திரையில் உள்ள பதிவுகளைச் சரிபார்த்து உறுதிப்படுத்தவும்.",
     "tanglish": "Screen-la irukkura pathivugalai paarthu urudhi pannunga.",
+}
+# Asked when a turn yields no observation, so the bystander is never left in silence. DRAFT, like the above.
+ASSISTANT_RETRY_TEXT = {
+    "en": "I did not catch a clear observation. Please say it again, or type it.",
+    "ta": "தெளிவான தகவல் கிடைக்கவில்லை. மீண்டும் சொல்லுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
+    "tanglish": "Clear-ah onnum puriyala. Innoru thadava sollunga, illana type pannunga.",
 }
 _SAFE_REASONS = frozenset({"provider_disabled", "not_configured"})
 
@@ -127,7 +134,7 @@ class LiveVoiceService:
     ) -> None:
         self._llm: LLMExtractor = llm or AnthropicLLMExtractor(timeout_s=provider_timeout_s)
         self._stt: SpeechToText = stt or SarvamSTT(timeout_s=provider_timeout_s)
-        self._tts: TextToSpeech = tts or SarvamTTS(timeout_s=provider_timeout_s)
+        self._tts: TextToSpeech = tts or FallbackTTS(timeout_s=provider_timeout_s)
         self._clock = clock
         self._provider_timeout_s = provider_timeout_s
         self._counter = 0
@@ -299,6 +306,7 @@ class LiveVoiceService:
         if result.dropped:
             _LOG.info("voice proposals outside vocabulary dropped count=%s", result.dropped)
         if not result.observations:
+            await self._speak(session, turn, ASSISTANT_RETRY_TEXT.get(session.language, ASSISTANT_RETRY_TEXT["en"]))
             return
         room = MAX_OBSERVATIONS - len(conv.proposed)
         stamp = self._clock()

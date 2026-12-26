@@ -10,8 +10,10 @@
   --fs-heading: 26px;   /* the only heading size */
   --lh: 1.45;
   /* colour */
-  --bg: #ffffff; --fg: #14171a; --muted: #4a5560; --line: #c9d1d9; --surface: #f4f6f8;
-  --accent: #0b4fa8;            /* the one accent (contrast 8.1:1 on white) */
+  /* 2026-12-26 redesign: same palette as the phone app (DESIGN_SPEC section 0) */
+  --bg: #ffffff; --fg: #0b1f44; --muted: #4d5e78; --line: #d9e2f0; --surface: #eff4fd;
+  --navy: #071a3d;              /* header bar */
+  --accent: #1b4f85;            /* the one accent (contrast 8.9:1 on white) */
   --accent-fg: #ffffff;
   --focus: #ffbf00;             /* focus ring */
   /* urgency: colour + icon shape + word, never colour alone */

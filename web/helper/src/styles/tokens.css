@@ -1,27 +1,35 @@
 /* Golden Hour 2.0 design tokens. Source: docs/v2/design/DESIGN_SPEC.md sections 1-3. Do not add colours without updating the spec. */
 :root {
-  /* colour (sampled from the reference) */
-  --gh-white: #FDFCFD;          /* screen background */
-  --gh-surface: #F5F6F6;        /* grouped cards, sheet background, quick-action tiles */
-  --gh-surface-2: #F3F3F3;      /* map chrome, input background */
-  --gh-ink: #1B1B1A;            /* primary text, primary buttons, active nav capsule text */
-  --gh-ink-2: #222222;          /* route line on map */
-  --gh-grey-600: #6B6B6B;       /* secondary text (4.5:1 on white) */
-  --gh-line: #E6E6E6;           /* hairlines and radio outlines only */
-  --gh-red: #DB090D;            /* emergency primary: Start emergency assistance, Call 108 */
-  --gh-red-2: #E32C35;          /* badges (Recommended), mic button */
-  --gh-red-text: #DD0000;       /* ETA numbers in red */
-  --gh-red-tint: #FEF8F9;       /* background behind an emergency row or sheet */
+  /* colour: sampled from "Golden Hour Emergency Care Dashboard" (2026-12-26 redesign, see DESIGN_SPEC section 0) */
+  --gh-white: #FFFFFF;          /* cards, sheets, radio rows */
+  --gh-page: #F3F6FC;           /* screen background */
+  --gh-surface: #EFF4FD;        /* grouped cards, quick-action tiles */
+  --gh-surface-2: #F3F6FC;      /* map chrome, input background */
+  --gh-ink: #0B1F44;            /* primary text, primary buttons, active nav text */
+  --gh-ink-2: #0B1F44;          /* route line on map */
+  --gh-navy: #071A3D;           /* hero panel, Gap Map card, dark nav surfaces */
+  --gh-navy-2: #1B4F85;         /* Gap Map illustration tint */
+  --gh-grey-600: #5A6B85;       /* secondary text (5.4:1 on white) */
+  --gh-line: #D9E2F0;           /* hairlines and radio outlines only */
+  --gh-red: #D8242C;            /* emergency primary: Start emergency assistance, Call 108 */
+  --gh-red-2: #E5383F;          /* mic button, SOS, badges (Recommended) */
+  --gh-red-text: #C81E26;       /* ETA numbers in red */
+  --gh-red-tint: #FDEEF0;       /* background behind an emergency row or sheet */
   --gh-green: #1E8E3E;          /* check marks for documented items only */
   --gh-blue: #1A73E8;           /* user position dot on the map only */
+  --gh-blue-soft: #D3E6FC;      /* feature card tint: find hospitals, active nav capsule */
+  --gh-rose-soft: #FDEAEE;      /* feature card tint: live navigation, call 108 */
+  --gh-amber-soft: #FEF0DC;     /* feature card tint: voice assistant */
+  --gh-violet-soft: #EAE6FD;    /* feature card tint: recommended care */
 
   /* shape */
-  --gh-radius-card: 22px;
+  --gh-radius-card: 24px;
   --gh-radius-input: 14px;
   --gh-radius-sheet: 28px;
   --gh-radius-pill: 999px;
-  --gh-shadow-1: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .08);
-  --gh-shadow-nav: 0 10px 30px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .12);
+  --gh-shadow-1: 0 2px 6px rgba(7, 26, 61, .05), 0 12px 28px rgba(7, 26, 61, .09);
+  --gh-shadow-nav: 0 14px 36px rgba(7, 26, 61, .22), 0 2px 8px rgba(7, 26, 61, .10);
+  --gh-shadow-lift: 0 18px 40px rgba(7, 26, 61, .16);
 
   /* spacing */
   --gh-s-1: 4px; --gh-s-2: 8px; --gh-s-3: 12px; --gh-s-4: 16px; --gh-s-5: 20px; --gh-s-6: 24px; --gh-s-8: 32px;

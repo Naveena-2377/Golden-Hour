@@ -714,7 +714,7 @@ def test_missing_suitable_destination_stores_nulls_and_excludes_from_stats(tmp_p
     conn.commit()
     collection = compute_gaps(
         "yellow", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
-        pack_version="2026.12.1",
+        pack_version="2026.12.1", write_file=False,
     )
     assert collection["summary"]["total_km"] == 2.0
     assert collection["summary"]["km_with_gap"] == 0.0
@@ -747,7 +747,7 @@ def test_missing_emergency_baseline_stores_null_emergency_and_gap(tmp_path):
     conn.commit()
     collection = compute_gaps(
         "red", "day", conn, corridor_id="corridor-x", run_id=RUN_ID,
-        pack_version="2026.12.1",
+        pack_version="2026.12.1", write_file=False,
     )
     assert collection["summary"]["median_gap_min"] is None
     assert collection["summary"]["worst_gap_min"] is None

@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { browserSpeak, prefetchSpeech, speakReply, stopSpeech } from '../src/intake/speak';
 
-vi.mock('../src/lib/api', () => ({ API_BASE: 'http://server.test' }));
+vi.mock('../src/lib/api', () => ({ API_BASE: 'http://server.test', SERVER_MODE: true }));
 
 class FakeSource {
   buffer: unknown = null;

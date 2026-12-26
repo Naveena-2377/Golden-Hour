@@ -67,8 +67,9 @@ describe('documented facts only', () => {
   it('lists trauma, specialists and fastest arrival as claims that are unknown unless documented', () => {
     expect(CLAIMS.map((c) => c.key)).toEqual(['trauma', 'specialists', 'fastest']);
   });
-  it('maps the pack verification to the documented evidence label', () => {
-    expect(evidenceForVerification('designated_not_verified')).toBe('documented');
+  it('maps unverified pack hospitals to the provisional label, never documented-verified', () => {
+    expect(evidenceForVerification('designated_not_verified')).toBe('provisional');
+    expect(evidenceForVerification('verified_recent')).toBe('documented');
     expect(evidenceForVerification(undefined)).toBe('unknown');
   });
 });

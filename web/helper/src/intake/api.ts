@@ -1,6 +1,6 @@
 // Calls to the Golden Hour server's intake routes. Each returns null on any failure: the screen then keeps working
 // with the tap buttons. Timeouts keep a slow network from blocking an emergency.
-import { API_BASE } from '../lib/api';
+import { API_BASE, SERVER_MODE } from '../lib/api';
 import type { Extracted } from './mapping';
 
 export interface TurnResult {
@@ -11,7 +11,7 @@ export interface TurnResult {
 }
 
 async function call(path: string, init: RequestInit, timeoutMs: number, signal?: AbortSignal): Promise<Response | null> {
-  if (!API_BASE || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
+  if (!SERVER_MODE || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
   const ctl = new AbortController(); const id = setTimeout(() => ctl.abort(), timeoutMs);
   let fetchSignal: AbortSignal = ctl.signal;
   if (signal) {
@@ -52,8 +52,9 @@ export async function postTurn(body: { transcript: string; language: 'en' | 'ta'
   try { return (await r.json()) as TurnResult; } catch { return null; }
 }
 
-export async function postTranscribe(pcm: Uint8Array): Promise<string | null> {
-  const r = await call('/v2/intake/transcribe', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Blob([pcm as BlobPart], { type: 'application/octet-stream' }) }, 20000);
+export async function postTranscribe(pcm: Uint8Array, language?: 'en' | 'ta' | 'tanglish'): Promise<string | null> {
+  const q = language ? `?language=${language}` : '';
+  const r = await call(`/v2/intake/transcribe${q}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Blob([pcm as BlobPart], { type: 'application/octet-stream' }) }, 20000);
   if (!r) return null;
   try { const j = (await r.json()) as { transcript?: string }; return j.transcript ?? null; } catch { return null; }
 }

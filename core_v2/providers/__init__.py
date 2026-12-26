@@ -18,7 +18,9 @@ from core_v2.providers.llm import (
 )
 from core_v2.providers.mock import MockLLMExtractor, MockSTT, MockTTS
 from core_v2.providers.stt import SarvamSTT
-from core_v2.providers.tts import SarvamTTS
+from core_v2.providers.tts import SarvamTTS  # kept for rollback; TTS now uses VakyamTTS
+from core_v2.providers.tts_fallback import FallbackTTS
+from core_v2.providers.vakyam_tts import VakyamTTS
 from core_v2.providers.voice import LiveVoiceService
 
 __all__ = [
@@ -35,6 +37,8 @@ __all__ = [
     "MockTTS",
     "SarvamSTT",
     "SarvamTTS",
+    "VakyamTTS",
+    "FallbackTTS",
     "SpeechToText",
     "StaleRevision",
     "TextToSpeech",

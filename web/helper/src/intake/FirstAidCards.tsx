@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Answers } from 'engine';
 import { useT } from '../i18n';
-import { API_BASE } from '../lib/api';
+import { API_BASE, SERVER_MODE } from '../lib/api';
 import { firstAidCardIds } from './firstAid';
 
 interface Card { card_id: string; title: string; passages: string[]; source: { name: string; section: string } }
@@ -16,7 +16,7 @@ export function FirstAidCards({ answers, facts }: { answers: Answers; facts: Rec
   useEffect(() => {
     let alive = true;
     if (!ids.length) { setCards([]); setState('ready'); return; }
-    if (!API_BASE) { setState('unavailable'); return; }
+    if (!SERVER_MODE) { setState('unavailable'); return; }
     Promise.all(ids.map(async (id) => {
       try {
         const r = await fetch(`${API_BASE}/v2/first-aid/cards/${id}`);

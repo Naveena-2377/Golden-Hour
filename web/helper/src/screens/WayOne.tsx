@@ -11,7 +11,7 @@ import { Chip } from '../components/Chip';
 import { EvidenceChip } from '../components/Evidence';
 import { IconBack } from '../components/Icons';
 import { dataLang, useLang, useT } from '../i18n';
-import { evidenceForVerification } from '../lib/evidence';
+import { evidenceForVerification, showsEmergencyLabel } from '../lib/evidence';
 import { EtaText } from '../components/EtaText';
 import { formatTime } from '../lib/time';
 import { countKey, signKeys } from '../lib/handover';
@@ -107,7 +107,7 @@ export function WayOneScreen({ state, wf, referral, onStatus, onSelect, onOverri
       <section className="gh-stack" aria-label={t('way1.candidates')} data-testid="way1-candidates">
         <h2 className="gh-card__title">{t('way1.candidates')}</h2>
         {candidates.length === 0 && <p className="gh-small">{t('referral.none')}</p>}
-        {candidates.map((c, i) => {
+        {candidates.map((c) => {
           const selected = (wf.destinationId ?? candidates[0]?.id) === c.id;
           return (
             <button key={c.id} type="button" className="gh-list-row" aria-pressed={selected} data-testid={`way1-cand-${c.id}`} onClick={() => pick(c.id)}>
@@ -115,7 +115,7 @@ export function WayOneScreen({ state, wf, referral, onStatus, onSelect, onOverri
                 <span style={{ fontWeight: 600, display: 'block' }}>{c.hospital.name[dataLang(lang)]}</span>
                 <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
                   <EvidenceChip kind={evidenceForVerification(c.hospital.verification)} />
-                  {i === 0 && <Chip tone="grey">{t('referral.emergency')}</Chip>}
+                  {showsEmergencyLabel(c.hospital) && <Chip tone="grey">{t('referral.emergency')}</Chip>}
                 </span>
               </span>
               <span style={{ textAlign: 'right', fontSize: 14 }}>

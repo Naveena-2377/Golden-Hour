@@ -36,7 +36,7 @@ import { useT } from '../i18n';
 import { initState, reducer } from './state';
 import { IntakeScreen } from '../intake/IntakeScreen';
 import { prefetchSpeech } from '../intake/speak';
-import { API_BASE } from '../lib/api';
+import { SERVER_MODE } from '../lib/api';
 
 const newCaseId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -79,7 +79,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const [intakeDone, setIntakeDone] = useState(false);
   const t = useT();
   // Fetch the greeting's speech while the landing screen is up, so the intake greeting plays at once.
-  useEffect(() => { if (API_BASE) prefetchSpeech(t('intake.greetingSpoken'), lang); }, [lang]);
+  useEffect(() => { if (SERVER_MODE) prefetchSpeech(t('intake.greetingSpoken'), lang); }, [lang]);
 
   const handleFix = useCallback((f: Fix) => {
     const cur = stateRef.current.loc;
@@ -127,7 +127,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   // Result needs a usable location: route to km entry / off-coverage instead of guessing.
   useEffect(() => {
     if (state.screen !== 'RESULT') return;
-    if (API_BASE && !intakeDone) return;
+    if (SERVER_MODE && !intakeDone) return;
     if (state.loc.status === 'OFF_COVERAGE') dispatch({ type: 'GOTO', screen: 'OFF_COVERAGE' });
     else if (state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' || state.loc.status === 'UNAVAILABLE') dispatch({ type: 'GOTO', screen: 'KM_ENTRY' });
   }, [state.screen, state.loc.status]);
@@ -162,7 +162,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
   const locProblem = state.loc.status === 'DENIED' || state.loc.status === 'INACCURATE' || state.loc.status === 'UNAVAILABLE' ? state.loc.status : undefined;
   const assessment = () => {
     const engineDone = state.screen === 'RESULT' || state.screen === 'OFF_COVERAGE';
-    if (API_BASE && !intakeDone && (state.screen === 'HOME' || state.screen === 'ASKING' || engineDone)) {
+    if (SERVER_MODE && !intakeDone && (state.screen === 'HOME' || state.screen === 'ASKING' || engineDone)) {
       return <IntakeScreen answers={state.answers} facts={facts} onFacts={setFacts} onBack={onAssessBack}
         offCoverage={state.loc.status === 'OFF_COVERAGE'} onPickLandmark={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
         engineReady={engineDone} onShowResult={() => setIntakeDone(true)}
@@ -172,7 +172,7 @@ function Main({ data, hasPending, applyPending, lang, setLang }: { data: Data; h
       case 'HOME':
       case 'ASKING': {
         // With a server configured, the bystander talks to the intake model. Without one, the tap questions below are used.
-        if (API_BASE) {
+        if (SERVER_MODE) {
           return <IntakeScreen answers={state.answers} facts={facts} onFacts={setFacts} onBack={onAssessBack}
             engineReady={false} onShowResult={() => setIntakeDone(true)}
             offCoverage={state.loc.status === 'OFF_COVERAGE'} onPickLandmark={() => dispatch({ type: 'GOTO', screen: 'KM_ENTRY' })}
