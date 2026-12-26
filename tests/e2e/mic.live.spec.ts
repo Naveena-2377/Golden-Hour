@@ -2,15 +2,26 @@
 // Real chain: getUserMedia -> PCM segments -> /v2/intake/transcribe (Sarvam STT) -> /v2/intake/turn (Claude).
 // Speech replies are blocked here so the test spends no Vakyam credits; playback is covered by audio.live.spec.ts.
 import { test, expect } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
-const SAMPLE_WAV = 'C:/Users/MAGESH ANAND U/Golden Hour/voice-samples/Anand_ta-IN.wav';
+// The recorded sample is not in the repository. Point VOICE_SAMPLE_DIR at a folder that contains Anand_ta-IN.wav.
+// Without it the test is skipped rather than failing on a missing file.
+const SAMPLE_DIR = process.env.VOICE_SAMPLE_DIR;
+const SAMPLE_WAV = SAMPLE_DIR ? join(SAMPLE_DIR, 'Anand_ta-IN.wav') : undefined;
+const HAS_SAMPLE = !!SAMPLE_WAV && existsSync(SAMPLE_WAV);
+// Chromium takes the capture file as a forward-slash path.
+const SAMPLE_ARG = HAS_SAMPLE ? `--use-file-for-fake-audio-capture=${SAMPLE_WAV!.replace(/\\/g, '/')}` : undefined;
 
 test.use({
   permissions: ['microphone'],
-  launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${SAMPLE_WAV}`] },
+  launchOptions: {
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(SAMPLE_ARG ? [SAMPLE_ARG] : [])],
+  },
 });
 
 test('Tamil speech from the microphone is transcribed and answered', async ({ page }) => {
+  test.skip(!HAS_SAMPLE, 'Set VOICE_SAMPLE_DIR to a folder that contains Anand_ta-IN.wav to run this test.');
   test.setTimeout(120_000);
   const transcribeStatus: number[] = [];
   const turnStatus: number[] = [];
