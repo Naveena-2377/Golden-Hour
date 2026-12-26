@@ -53,7 +53,7 @@ describe('landing screen', () => {
     const rows = within(list).getAllByTestId('hospital-row');
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
-      expect(r.textContent).toMatch(/Documented in source|Unknown/);
+      expect(r.textContent).toMatch(/Provisional|Documented in source|Unknown/);
       expect(r.textContent).toMatch(/Pack data, not current status/);
       expect(r.textContent).toMatch(/ETA unavailable/);
     }

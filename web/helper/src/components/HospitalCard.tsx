@@ -3,7 +3,7 @@
 import { useLang, useT, dataLang } from '../i18n';
 import type { LegView } from '../lib/resultView';
 import { EtaText } from './EtaText';
-import { evidenceForVerification } from '../lib/evidence';
+import { evidenceForVerification, showsEmergencyLabel } from '../lib/evidence';
 import { EvidenceChip } from './Evidence';
 import { IconHospital } from './Icons';
 
@@ -17,7 +17,10 @@ export function HospitalCard({ leg, primary, recommended, dataDate }: { leg: Leg
         <span className="gh-hcard__icon"><IconHospital size={24} /></span>
         <div style={{ paddingRight: recommended ? 92 : 0 }}>
           <h2 className="gh-card__title" data-testid="hospital-name">{h.name[dataLang(lang)]}</h2>
-          <p className="gh-small">{t('hospitals.level', { n: h.level })} · {t(h.ownership === 'gov' ? 'hospitals.gov' : 'hospitals.private')} · {t('referral.emergency')}</p>
+          <p className="gh-small">
+            {[t('hospitals.level', { n: h.level }), t(h.ownership === 'gov' ? 'hospitals.gov' : 'hospitals.private'), showsEmergencyLabel(h) ? t('referral.emergency') : null]
+              .filter(Boolean).join(' · ')}
+          </p>
         </div>
       </div>
       <div className="gh-facts">
